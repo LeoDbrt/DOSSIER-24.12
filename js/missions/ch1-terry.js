@@ -2,7 +2,7 @@
 import { el } from '../ui/dom.js';
 import { checkAnswer } from '../lib/codes.js';
 import { createTapGuard } from '../lib/tapguard.js';
-import { feedback, say } from './_ui.js';
+import { feedback, say } from './common.js';
 
 export function mount(root, { mission, done }) {
   const guard = createTapGuard(400);

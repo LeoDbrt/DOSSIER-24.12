@@ -43,7 +43,8 @@ export async function mountMissions(container, { chapter, player, state }) {
       const cleanup = mod.mount(body, { mission, state, player, audio: audioPlayer, done,
         askQuit: (target, onContinue) => mountQuitChoice(target, { player, state, onContinue }) });
       if (typeof cleanup === 'function') cleanups.push(cleanup);
-    } catch {
+    } catch (err) {
+      console.error(`Mission ${mission.id} : chargement impossible`, err);
       clear(body).append(el('p', { class: 'muted' }, 'Cette mission arrive bientôt.'));
     }
   }

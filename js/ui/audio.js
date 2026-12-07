@@ -12,7 +12,11 @@ export function createAudioPlayer(AudioCtor = globalThis.Audio) {
       const sound = new AudioCtor(src);
       current = sound;
       try { await sound.play(); return 'played'; }
-      catch { if (current === sound) current = null; return 'blocked'; }
+      catch (err) {
+        if (current === sound) current = null;
+        // NotAllowedError : le navigateur veut un nouveau toucher. Autre erreur : fichier absent ou illisible.
+        return err?.name === 'NotAllowedError' ? 'blocked' : 'unavailable';
+      }
     },
     stop,
   };
@@ -30,8 +34,9 @@ export function mountAudioButtons(el, src, labels, player = createAudioPlayer())
     const i = document.createElement('img'); i.src = img(iconId); i.alt = ''; b.append(i);
     b.addEventListener('click', async () => {
       const result = await player.play(src);
-      message.hidden = result !== 'blocked';
+      message.hidden = result === 'played';
       if (result === 'blocked') message.textContent = 'Touche encore pour écouter.';
+      if (result === 'unavailable') message.textContent = 'Le son n’est pas encore disponible.';
     });
     return b;
   };

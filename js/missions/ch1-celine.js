@@ -4,7 +4,7 @@ import { img } from '../../data/assets.js';
 import { isInsideHotspot, toContentPoint } from '../lib/hotspot.js';
 import { createTapGuard } from '../lib/tapguard.js';
 import { MISSIONS } from '../../data/missions.js';
-import { feedback, say } from './_ui.js';
+import { feedback, say } from './common.js';
 
 export const LETTER_ASPECT = 400 / 300; // proportions du dessin assets/img/scenes/letter.svg
 export const LETTER_HOTSPOT = MISSIONS.find((m) => m.id === 'ch1-celine').hotspot;
