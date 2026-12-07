@@ -68,3 +68,18 @@ test('anti-appuis rapides', () => {
   let t = 0; const ok = createTapGuard(400, () => t);
   assert.equal(ok(), true); t = 100; assert.equal(ok(), false); t = 500; assert.equal(ok(), true);
 });
+
+import { toContentPoint } from '../js/lib/hotspot.js';
+test('toContentPoint : sans marge, le clic est simplement normalisé', () => {
+  const p = toContentPoint({ x: 150, y: 75 }, { left: 0, top: 0, width: 300, height: 150 }, 2);
+  assert.deepEqual(p, { x: 0.5, y: 0.5 });
+});
+test('toContentPoint : cadre plus large que le dessin, marges latérales ignorées', () => {
+  const box = { left: 100, top: 0, width: 600, height: 150 };           // dessin 4/3 -> 200 de large, centré
+  assert.deepEqual(toContentPoint({ x: 400, y: 75 }, box, 4 / 3), { x: 0.5, y: 0.5 });
+  assert.ok(toContentPoint({ x: 120, y: 75 }, box, 4 / 3).x < 0);        // dans la marge gauche
+});
+test('toContentPoint : cadre plus haut que le dessin, marges verticales ignorées', () => {
+  const box = { left: 0, top: 0, width: 200, height: 400 };             // dessin 2/1 -> 100 de haut, centré
+  assert.deepEqual(toContentPoint({ x: 100, y: 200 }, box, 2), { x: 0.5, y: 0.5 });
+});

@@ -13,7 +13,7 @@ export function iconButton(iconId, label, onClick, cls = '') {
 
 export function confirmScreen(app, player, { onYes, onNo }) {
   clear(app).append(el('section', { class: 'screen center' },
-    el('h1', {}, `C’est bien toi, ${player.firstName} ?`),
+    el('h1', {}, `C’est bien toi, ${player.firstName}\u00a0?`),
     el('div', { class: 'row' }, iconButton('ui-yes', 'Oui', onYes), iconButton('ui-no', 'Non', onNo))));
 }
 
