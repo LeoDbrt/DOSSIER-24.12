@@ -1,0 +1,44 @@
+/* Écran commun : pensé pour 1920x1080, marge de sécurité, grandes polices, aucun survol. */
+body.tv { --safe: 4%; font-size: clamp(14px, 1.15vw, 30px); overflow: hidden; height: 100vh; }
+body.tv #app { height: 100vh; padding: var(--safe); }
+.wall { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; text-align: center; }
+.wall h1 { font-size: 3.4rem; margin: 0; color: var(--gold); }
+.sub { font-size: 1.5rem; color: var(--muted); margin: 0; }
+.wall-grid { display: flex; gap: 2rem; justify-content: center; }
+.wall-card { margin: 0; background: #fff; border-radius: 24px; padding: 1rem; color: #10253b; }
+.wall-card figcaption { font-size: 1.8rem; font-weight: 800; padding-top: .4rem; }
+.qr svg { display: block; width: 100%; height: auto; }
+.wall-card .qr { width: 13rem; }
+.big-btn { font: inherit; font-size: 1.8rem; font-weight: 700; color: #fff; background: var(--green); border: 0; border-radius: 24px; padding: 1rem 2.5rem; cursor: pointer; }
+.play { height: 100%; display: grid; grid-template-columns: 22rem 1fr; grid-template-rows: auto 1fr auto; gap: 1.2rem 2rem; }
+.bar { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.bar h1 { font-size: 2.2rem; margin: 0; }
+.ctl { display: flex; gap: .6rem; }
+.ctl button { font: inherit; font-size: .9rem; color: var(--muted); background: var(--bg2); border: 2px solid var(--card); border-radius: 12px; padding: .4rem .8rem; cursor: pointer; }
+.scan { background: #fff; color: #10253b; border-radius: 24px; padding: 1rem; text-align: center; align-self: start; }
+.scan .qr { width: 100%; } .scan p { margin: .6rem 0 0; font-size: 1.1rem; font-weight: 600; }
+.flash { color: var(--green); font-size: 1.4rem !important; }
+.board { background: var(--bg2); border-radius: 24px; padding: 1.2rem 1.6rem; display: flex; flex-direction: column; gap: .8rem; overflow: hidden; }
+.board-section h3 { margin: 0 0 .3rem; font-size: 1.05rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.board-slots { display: flex; flex-wrap: wrap; gap: .6rem; }
+.slot { min-width: 7.5rem; padding: .5rem .8rem; border-radius: 14px; background: var(--bg); border: 2px dashed var(--card); color: var(--muted);
+  display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; }
+.slot.found { border-style: solid; border-color: var(--gold); color: var(--text); }
+.slot.cleared { opacity: .55; text-decoration: line-through; }
+.slot img { width: 2.2rem; height: 2.2rem; } .slot small { color: var(--gold); text-decoration: none; }
+.entry { grid-column: 1 / -1; background: var(--bg2); border-radius: 24px; padding: 1rem 1.6rem; display: grid; grid-template-columns: auto 1fr auto; gap: .6rem 1.6rem; align-items: center; }
+.entry h3 { grid-column: 1 / -1; margin: 0; font-size: 1.3rem; }
+.entry .muted { grid-column: 1 / -1; margin: 0; font-size: 1.2rem; }
+.kp-shown { display: flex; gap: .5rem; }
+.kp-slot { width: 4rem; height: 4rem; border-radius: 14px; background: var(--bg); border: 3px solid var(--card); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; }
+.kp-slot.filled { border-color: var(--gold); } .kp-slot img { width: 3rem; height: 3rem; }
+.kp-keys { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.kp-key { width: 4.4rem; height: 4.4rem; border-radius: 16px; border: 3px solid var(--card); background: var(--card); color: var(--text); font: inherit; font-size: 2rem; font-weight: 700; cursor: pointer; padding: .3rem; }
+.kp-key img { width: 100%; height: 100%; }
+.kp-actions { display: flex; flex-direction: column; gap: .5rem; }
+.kp-act { font: inherit; font-size: 1.2rem; font-weight: 700; color: var(--text); background: var(--card); border: 3px solid var(--red); border-radius: 14px; padding: .5rem 1rem; display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.kp-act.go { border-color: var(--green); } .kp-act img { width: 2rem; height: 2rem; }
+.kp-msg { grid-column: 1 / -1; margin: 0; font-size: 1.4rem; min-height: 1.6em; } .kp-msg.ok { color: #7be0a1; } .kp-msg.ko { color: #ffb3a8; }
+
+.warn { max-width: 70rem; margin: 0; padding: .8rem 1.4rem; font-size: 1.2rem; font-weight: 600; background: #5a1f19; border: 3px solid var(--red); border-radius: 16px; }
+.addr { margin: 0; font-size: 1rem; color: var(--muted); }

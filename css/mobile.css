@@ -1,0 +1,23 @@
+body.detective { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+@media (max-width: 480px) { :root { font-size: 17px; } .screen { padding: 1rem; } }
+@media (min-width: 900px) { body.detective #app { max-width: 52rem; margin: 0 auto; } }
+
+/* Missions du chapitre 1 */
+.intro { font-size: 1.1rem; margin: 0 0 1rem; }
+.voice-row { display: flex; gap: .8rem; margin-bottom: 1rem; }
+.pairs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.big-card { aspect-ratio: 1; border: 4px solid transparent; border-radius: 24px; background: var(--card); padding: .8rem; cursor: pointer; }
+.big-card img { width: 100%; height: 100%; }
+.big-card.picked { border-color: var(--gold); } .big-card.right { border-color: var(--green); background: var(--bg2); }
+.shake { animation: shake .4s; } @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.word-row { display: flex; flex-wrap: wrap; gap: .6rem; min-height: 3.5rem; margin-bottom: 1rem; }
+.word-row.line { background: var(--bg2); border-radius: var(--radius); padding: .5rem; }
+.btn.word { font-size: 1.3rem; min-height: 52px; padding: .4rem 1.1rem; }
+.bytes { font: 1.4rem/1.6 ui-monospace, Menlo, Consolas, monospace; background: var(--bg2); border-radius: var(--radius); padding: .8rem 1rem; margin: 0 0 1rem; letter-spacing: .08em; }
+.reminder { background: var(--bg2); border-radius: var(--radius); padding: .6rem 1rem; margin-bottom: 1rem; } .reminder summary { cursor: pointer; font-weight: 600; }
+input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.4rem; padding: .7rem 1rem; border-radius: var(--radius); border: 3px solid var(--card); background: var(--bg2); color: var(--text); margin-bottom: .8rem; }
+.scene-frame { border-radius: var(--radius); overflow: hidden; border: 3px solid var(--card); }
+.scene { display: block; width: 100%; height: auto; }
+.note-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin: 1rem 0; }
+.btn.note { font-size: 1.6rem; min-height: 64px; }
+.feedback { min-height: 1.6em; margin: .6rem 0 0; font-size: 1.1rem; } .feedback.ok { color: #7be0a1; } .feedback.ko { color: #ffb3a8; }

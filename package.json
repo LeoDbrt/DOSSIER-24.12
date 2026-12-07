@@ -1,0 +1,11 @@
+{
+  "name": "grand-jeu-noel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "dev": "node scripts/dev-server.mjs",
+    "serve": "npx serve .",
+    "release-check": "node scripts/release-check.mjs"
+  }
+}

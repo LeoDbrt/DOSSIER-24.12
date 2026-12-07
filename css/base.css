@@ -1,0 +1,43 @@
+:root {
+  --bg: #0f2a47; --bg2: #16385e; --card: #1c4572; --text: #f6f9fc; --muted: #b7c9dc;
+  --gold: #f4c542; --green: #2e8b57; --red: #c0392b; --radius: 20px;
+  --safe: 0px; font-size: 18px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.4; }
+img { max-width: 100%; display: block; }
+h1, h2 { margin: 0 0 .6rem; line-height: 1.15; }
+h1 { font-size: 1.8rem; } h2 { font-size: 1.3rem; }
+.screen { padding: 1.2rem; max-width: 44rem; margin: 0 auto; }
+.center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem; min-height: 80vh; justify-content: center; }
+.row { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+.btn { font: inherit; color: var(--text); background: var(--card); border: 3px solid transparent; border-radius: var(--radius);
+  padding: .8rem 1.2rem; min-height: 64px; min-width: 64px; cursor: pointer; touch-action: manipulation; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.primary { background: var(--green); }
+.btn.selected { border-color: var(--gold); background: var(--bg2); }
+.icon-btn { display: inline-flex; align-items: center; gap: .7rem; justify-content: center; }
+.icon-btn img { width: 56px; height: 56px; }
+.btn-label { font-weight: 600; font-size: 1.1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.chip { font: inherit; color: var(--text); background: var(--bg2); border: 2px solid var(--card); border-radius: 999px; padding: .4rem .9rem; min-height: 44px; }
+input[type=text], input[type=tel], input[type=number] { font: inherit; width: 100%; max-width: 22rem; padding: .8rem 1rem; border-radius: 14px;
+  border: 3px solid var(--card); background: #fff; color: #10253b; }
+.avatars { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; width: 100%; max-width: 24rem; }
+.avatars .btn { padding: .5rem; } .avatars img { width: 100%; height: auto; }
+.header { display: flex; align-items: center; gap: .8rem; padding: .8rem 1.2rem; background: var(--bg2); }
+.header img { width: 56px; height: 56px; }
+.header .who { font-weight: 700; } .header .role { color: var(--muted); font-size: .9rem; }
+.tabs { display: flex; gap: .5rem; padding: .6rem 1.2rem 0; flex-wrap: wrap; }
+.tabs .btn { min-height: 44px; padding: .3rem .9rem; }
+.mission { background: var(--bg2); border-radius: var(--radius); padding: 1.1rem; margin: 1rem 0; }
+.reward { text-align: center; padding: 1rem 0; }
+.reward img { width: 160px; height: 160px; margin: 0 auto; }
+.reward .digit { font-size: 5rem; font-weight: 800; color: var(--gold); line-height: 1; }
+.hint { background: var(--card); border-radius: 14px; padding: .6rem .9rem; margin: .5rem 0 0; }
+.muted { color: var(--muted); }
+.audio-btn { background: none; border: 0; padding: 0; margin-right: .5rem; cursor: pointer; }
+.audio-btn img { width: 72px; height: 72px; }
+.audio-msg { color: var(--gold); }
+.error { color: #ffb3a8; }

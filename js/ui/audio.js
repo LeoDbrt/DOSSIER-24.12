@@ -1,0 +1,42 @@
+// Lecteur audio : un seul son à la fois, jamais de lecture automatique.
+import { img } from '../../data/assets.js';
+
+export function createAudioPlayer(AudioCtor = globalThis.Audio) {
+  let current = null;
+  const stop = () => {
+    if (current) { current.pause(); current.currentTime = 0; current = null; }
+  };
+  return {
+    async play(src) {
+      stop();
+      const sound = new AudioCtor(src);
+      current = sound;
+      try { await sound.play(); return 'played'; }
+      catch { if (current === sound) current = null; return 'blocked'; }
+    },
+    stop,
+  };
+}
+
+// Boutons « écouter » et « rejouer » (images, sans texte obligatoire). Renvoie un nettoyeur.
+export function mountAudioButtons(el, src, labels, player = createAudioPlayer()) {
+  el.innerHTML = '';
+  const message = document.createElement('p');
+  message.className = 'audio-msg';
+  message.hidden = true;
+  const make = (iconId, label) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'audio-btn'; b.setAttribute('aria-label', label);
+    const i = document.createElement('img'); i.src = img(iconId); i.alt = ''; b.append(i);
+    b.addEventListener('click', async () => {
+      const result = await player.play(src);
+      message.hidden = result !== 'blocked';
+      if (result === 'blocked') message.textContent = 'Touche encore pour écouter.';
+    });
+    return b;
+  };
+  el.append(make('ui-play', labels.play), make('ui-replay', labels.replay), message);
+  const onHidden = () => { if (document.hidden) player.stop(); };
+  document.addEventListener('visibilitychange', onHidden);
+  return () => { document.removeEventListener('visibilitychange', onHidden); player.stop(); };
+}

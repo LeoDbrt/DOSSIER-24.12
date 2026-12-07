@@ -1,0 +1,45 @@
+// Manifeste des images et des sons : chaque fichier est appelé par son identifiant.
+// Le script release-check vérifie que tous les fichiers existent.
+export const IMAGES = {
+  'symbol-star': 'assets/img/symbols/star.svg',
+  'symbol-bell': 'assets/img/symbols/bell.svg',
+  'symbol-snowflake': 'assets/img/symbols/snowflake.svg',
+  'symbol-tree': 'assets/img/symbols/tree.svg',
+  'symbol-gift': 'assets/img/symbols/gift.svg',
+  'symbol-candle': 'assets/img/symbols/candle.svg',
+  'symbol-candy': 'assets/img/symbols/candy.svg',
+  'symbol-sled': 'assets/img/symbols/sled.svg',
+  'symbol-mitten': 'assets/img/symbols/mitten.svg',
+  'symbol-moon': 'assets/img/symbols/moon.svg',
+  'scene-letter': 'assets/img/scenes/letter.svg',
+  'ui-play': 'assets/img/ui/play.svg',
+  'ui-replay': 'assets/img/ui/replay.svg',
+  'ui-hint': 'assets/img/ui/hint.svg',
+  'ui-continue': 'assets/img/ui/continue.svg',
+  'ui-quit': 'assets/img/ui/quit.svg',
+  'ui-yes': 'assets/img/ui/yes.svg',
+  'ui-no': 'assets/img/ui/no.svg',
+  'avatar-lutin': 'assets/img/avatars/lutin.svg',
+  'avatar-renne': 'assets/img/avatars/renne.svg',
+  'avatar-pingouin': 'assets/img/avatars/pingouin.svg',
+  'avatar-bonhomme': 'assets/img/avatars/bonhomme.svg',
+  'avatar-ours': 'assets/img/avatars/ours.svg',
+  'avatar-assistant': 'assets/img/avatars/assistant.svg',
+};
+export const AUDIO = {
+  'voice-ch1-charly-intro': 'assets/audio/voice-ch1-charly-intro.mp3',
+  'voice-ch1-charly-hint1': 'assets/audio/voice-ch1-charly-hint1.mp3',
+  'voice-ch1-charly-hint2': 'assets/audio/voice-ch1-charly-hint2.mp3',
+  'voice-ch1-charly-hint3': 'assets/audio/voice-ch1-charly-hint3.mp3',
+  'voice-ch4-charly-hint1': 'assets/audio/voice-ch4-charly-hint1.mp3',
+  'voice-ch4-charly-hint2': 'assets/audio/voice-ch4-charly-hint2.mp3',
+  'voice-ch4-charly-hint3': 'assets/audio/voice-ch4-charly-hint3.mp3',
+};
+export function img(id) {
+  if (!(id in IMAGES)) throw new Error(`image inconnue : ${id}`);
+  return IMAGES[id];
+}
+export function audio(id) {
+  if (!(id in AUDIO)) throw new Error(`son inconnu : ${id}`);
+  return AUDIO[id];
+}

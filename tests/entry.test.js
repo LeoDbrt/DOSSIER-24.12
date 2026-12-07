@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { decideEntry } from '../js/lib/entry.js';
+const terry = { playerId: 'terry', detectiveName: 'T', avatarId: 'a' };
+test('premier scan de son QR : confirmation « c’est bien toi ? »', () => assert.equal(decideEntry({ playerId: 'lou' }, null), 'confirm-player'));
+test('appareil déjà attribué à quelqu’un d’autre', () => assert.equal(decideEntry({ playerId: 'lou' }, terry), 'switch-player'));
+test('re-scan de son propre QR : on reprend', () => assert.equal(decideEntry({ playerId: 'terry' }, terry), 'resume'));
+test('QR de chapitre sur un appareil identifié : on reprend', () => assert.equal(decideEntry({ chapter: 3 }, terry), 'resume'));
+test('état perdu puis QR de chapitre : on redemande qui est le joueur', () => assert.equal(decideEntry({ chapter: 3 }, null), 'pick-player'));
+test('aucun lien, aucune identité', () => assert.equal(decideEntry({}, null), 'pick-player'));

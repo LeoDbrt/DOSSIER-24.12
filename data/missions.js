@@ -1,0 +1,50 @@
+// Contenu des missions. draft: true = texte ou média pas encore prêt (bloque release-check).
+// Les missions des chapitres 2, 3, 5 et 6 sont ajoutées dans leurs tâches.
+const voice = (ch, who, n) => ({ voice: `voice-${ch}-${who}-hint${n}` });
+
+export const MISSIONS = [
+  // ---- Chapitre 1 : les badges (un symbole chacun)
+  { id: 'ch1-charly', chapter: 1, player: 'charly', kind: 'pairs', symbol: 'star', answers: [],
+    hints: [voice('ch1', 'charly', 1), voice('ch1', 'charly', 2), voice('ch1', 'charly', 3)] },
+  { id: 'ch1-lou', chapter: 1, player: 'lou', kind: 'ordering', symbol: 'bell',
+    scrambled: ['sonne', 'la', 'cloche'], correct: ['la', 'cloche', 'sonne'], answers: ['la cloche sonne'],
+    hints: [{ text: 'Le mot de passe est une phrase très courte.' },
+            { text: 'Pense à ce qui fait « ding dong » au Pôle Nord.' },
+            { text: 'Ça commence par « la » et ça finit par « sonne ».' }] },
+  { id: 'ch1-terry', chapter: 1, player: 'terry', kind: 'binary', symbol: 'snowflake',
+    bytes: '01001110 01000101 01001001 01000111 01000101', answers: ['neige'],
+    hints: [{ text: 'Chaque groupe de 8 chiffres est un nombre : additionne 128, 64, 32… là où il y a un 1.' },
+            { text: 'Le premier groupe vaut 78. Cherche 78 dans la table ASCII.' },
+            { text: 'Le mot commence par N.' }] },
+  { id: 'ch1-celine', chapter: 1, player: 'celine', kind: 'hotspot', symbol: 'tree',
+    hotspot: { x: 0.68, y: 0.47, r: 0.09 }, answers: [],
+    hints: [{ text: 'Regarde bien tous les détails de la lettre.' },
+            { text: 'Un seul détail n’a rien à faire au Pôle Nord.' },
+            { text: 'Il se trouve plutôt sur le côté droit.' }] },
+  { id: 'ch1-johan', chapter: 1, player: 'johan', kind: 'wrongNote', symbol: 'gift',
+    wrongNoteIndex: 5, notes: 8, answers: ['5'],
+    hints: [{ text: 'Écoute la mélodie en entier avant de répondre.' },
+            { text: 'La fausse note est dans la deuxième moitié.' },
+            { text: 'C’est la cinquième note.' }] },
+
+  // ---- Chapitre 4 : les archives (un chiffre chacun, code final 56431)
+  { id: 'ch4-terry', chapter: 4, player: 'terry', kind: 'caesar', digitFor: 'terry', digit: 4,
+    cipher: 'XBHAYL', knownCipher: 'UVLS', knownPlain: 'NOEL', shift: 7, answers: ['quatre'],
+    hints: [{ text: 'Un mot du dossier est déjà chiffré : compare-le à l’original.' },
+            { text: 'NOEL devient UVLS : de combien de lettres a-t-on avancé ?' },
+            { text: 'Recule de 7 lettres pour chaque lettre du message.' }] },
+  { id: 'ch4-celine', chapter: 4, player: 'celine', kind: 'grid', digitFor: 'celine', digit: 3, answers: [],
+    hints: [{ text: 'Commence par les indices qui écartent le plus de soins.' },
+            { text: 'Comète n’a qu’un seul soin possible une fois deux indices utilisés.' },
+            { text: 'Flocon ne peut recevoir que le vernis.' }], draft: true },
+  { id: 'ch4-johan', chapter: 4, player: 'johan', kind: 'ordering', digitFor: 'johan', digit: 1, answers: [],
+    hints: [{ text: 'Réécoute chaque extrait deux fois.' },
+            { text: 'Cherche le début et la fin de la mélodie en premier.' },
+            { text: 'Les deux extraits du milieu se ressemblent : compare leurs dernières notes.' }], draft: true },
+  { id: 'ch4-lou', chapter: 4, player: 'lou', kind: 'simon', digitFor: 'lou', digit: 6, answers: [],
+    hints: [{ text: 'Regarde et écoute d’abord, puis rejoue dans le même ordre.' },
+            { text: 'Si tu te trompes, la suite recommence doucement.' },
+            { text: 'Chaque couleur a son propre son : aide-toi de ton oreille.' }], draft: true },
+  { id: 'ch4-assistant', chapter: 4, player: 'charly', kind: 'assistant', digitFor: 'charly', digit: 5, answers: [],
+    hints: [voice('ch4', 'charly', 1), voice('ch4', 'charly', 2), voice('ch4', 'charly', 3)], draft: true },
+];
