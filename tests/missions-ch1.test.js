@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MISSIONS } from '../data/missions.js';
+import { GLYPHS } from '../data/glyphs.js';
+import { NOTES } from '../data/notes.js';
 import { binaryToText } from '../js/lib/ciphers.js';
 import { checkAnswer } from '../js/lib/codes.js';
-import { isCorrectOrder } from '../js/lib/ordering.js';
-import { isInsideHotspot } from '../js/lib/hotspot.js';
-import { MELODY, WRONG_INDEX } from '../js/missions/ch1-johan.js';
+import { isSymbolSet } from '../js/lib/symbols.js';
+import { decodeGlyphs } from '../js/lib/glyphs.js';
+import { noteWord } from '../js/lib/notes.js';
 import { DECK, isPair } from '../js/missions/ch1-charly.js';
-import { LETTER_HOTSPOT } from '../js/missions/ch1-celine.js';
 
 const m = (id) => MISSIONS.find((x) => x.id === id);
 
@@ -17,11 +18,54 @@ test('Terry : le binaire donne bien NEIGE et la réponse est acceptée', () => {
   assert.equal(checkAnswer('Neige', t.answers), true);
   assert.equal(checkAnswer('noel', t.answers), false);
 });
-test('Lou : la bonne phrase se reconstitue et le désordre ne suffit pas', () => {
+
+test('Lou : le message décodé de droite à gauche donne CLOCHE, pas en lecture directe', () => {
   const l = m('ch1-lou');
-  assert.equal(isCorrectOrder(l.correct, l.correct), true);
-  assert.equal(isCorrectOrder(l.scrambled, l.correct), false);
-  assert.equal(l.correct.join(' '), 'la cloche sonne');
+  assert.equal(decodeGlyphs(l.message, l.key, { reversed: true }), 'CLOCHE');
+  assert.equal(decodeGlyphs(l.message, l.key, { reversed: false }), 'EHCOLC');
+  assert.equal(checkAnswer('Cloche', l.answers), true);
+  assert.equal(checkAnswer('EHCOLC', l.answers), false);
+});
+test('Lou : la clé a des pictogrammes tous différents (par la forme, pas seulement la couleur) et des leurres', () => {
+  const l = m('ch1-lou');
+  const ids = Object.keys(l.key);
+  assert.equal(new Set(ids.map((id) => GLYPHS.find((g) => g.id === id).shape)).size, ids.length);
+  assert.equal(new Set(Object.values(l.key)).size, ids.length);          // une lettre par signe
+  assert.ok(ids.length - new Set(l.message).size >= 3, 'au moins 3 signes inutiles dans la clé');
+  assert.ok(l.message.every((g) => ids.includes(g)));
+});
+test('Céline : exactement 3 erreurs, chacune contredit une ligne de la fiche', () => {
+  const c = m('ch1-celine');
+  const wrong = c.letter.filter((x) => x.wrong);
+  assert.equal(wrong.length, 3);
+  for (const x of wrong) assert.ok(Number.isInteger(x.contradicts) && c.sheet[x.contradicts], x.id);
+  assert.equal(new Set(wrong.map((x) => x.contradicts)).size, 3, 'trois lignes de fiche différentes');
+  assert.ok(c.letter.length >= 7 && c.letter.length <= 9);
+});
+test('Céline : la bonne sélection est acceptée, une sélection partielle ou fausse non', () => {
+  const c = m('ch1-celine');
+  const good = c.letter.filter((x) => x.wrong).map((x) => x.id);
+  assert.equal(isSymbolSet(good, good), true);
+  assert.equal(isSymbolSet(good.slice(0, 2), good), false);
+  assert.equal(isSymbolSet([...good.slice(0, 2), c.letter.find((x) => !x.wrong).id], good), false);
+});
+test('Céline : le calcul des rennes est cohérent (la fiche dit 9, la lettre fausse en annonce 7 + Rudolph)', () => {
+  const c = m('ch1-celine');
+  assert.ok(c.sheet.some((l) => /neuf rennes/.test(l)));
+  assert.ok(c.letter.some((x) => x.wrong && /sept rennes/.test(x.text)));
+});
+test('Johan : les 6 notes forment BAGAGE, toutes valides, et la réponse est acceptée sans accent ni casse', () => {
+  const j = m('ch1-johan');
+  assert.equal(noteWord(j.notes), 'BAGAGE');
+  assert.ok(j.notes.every((n) => NOTES[n]));
+  assert.equal(checkAnswer('bagage', j.answers), true);
+  assert.equal(checkAnswer('Bagages', j.answers), false);
+});
+test('Johan : les 7 notes de référence sont toutes différentes et croissantes', () => {
+  const hz = Object.values(NOTES).map((n) => n.hz).sort((a, b) => a - b);
+  assert.equal(new Set(hz).size, 7);
+  assert.equal(Object.keys(NOTES).sort().join(''), 'ABCDEFG');
+  assert.equal(NOTES.A.solfege, 'la'); assert.equal(NOTES.C.solfege, 'do');
 });
 test('Charly : exactement une paire de cartes identiques, et pas son symbole', () => {
   const ids = DECK;
@@ -33,20 +77,6 @@ test('Charly : exactement une paire de cartes identiques, et pas son symbole', (
   assert.equal(isPair(ids, a, b), true);
   assert.equal(isPair(ids, a, a), false);
   assert.equal(isPair(ids, 0, ids.findIndex((x) => x !== ids[0])), false);
-});
-test('Johan : 8 notes, la 5e est la seule hors mélodie', () => {
-  const j = m('ch1-johan');
-  assert.equal(MELODY.length, j.notes);
-  assert.equal(WRONG_INDEX, j.wrongNoteIndex);
-  assert.equal(j.answers[0], String(j.wrongNoteIndex));
-  assert.equal(MELODY.filter((n) => n.wrong).length, 1);
-  assert.equal(MELODY[WRONG_INDEX - 1].wrong, true);
-});
-test('Céline : la zone se trouve bien dans l’image et vaut la zone de la mission', () => {
-  const c = m('ch1-celine');
-  assert.deepEqual(LETTER_HOTSPOT, c.hotspot);
-  assert.equal(isInsideHotspot({ x: c.hotspot.x, y: c.hotspot.y }, LETTER_HOTSPOT), true);
-  assert.equal(isInsideHotspot({ x: 0.1, y: 0.1 }, LETTER_HOTSPOT), false);
 });
 test('les 5 missions du chapitre 1 ne sont plus des brouillons', () => {
   for (const x of MISSIONS.filter((x) => x.chapter === 1)) assert.notEqual(x.draft, true, x.id);

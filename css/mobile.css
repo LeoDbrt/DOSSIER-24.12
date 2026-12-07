@@ -34,3 +34,29 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
   .mission { padding: .6rem .9rem; margin: .5rem 0; } .intro { font-size: 1rem; margin: 0 0 .5rem; }
   .scene { max-height: calc(100vh - 8.5rem); max-height: calc(100dvh - 8.5rem); }
 }
+
+/* Chapitre 1 : énigmes de Lou, Céline et Johan */
+.sub-title { font-size: 1rem; margin: 1rem 0 .4rem; color: var(--muted); font-weight: 600; }
+.glyph { display: inline-flex; } .glyph svg { display: block; max-width: 100%; height: auto; }
+.glyph-key { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: .5rem; margin-bottom: .5rem; }
+.key-cell { display: flex; align-items: center; justify-content: center; gap: .4rem; background: var(--bg); border-radius: 12px; padding: .35rem .2rem; min-width: 0; }
+.key-letter { font-size: 1.3rem; font-weight: 800; }
+.glyph-message { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.msg-cell { background: var(--bg); border-radius: 14px; padding: .5rem; }
+.sheet { margin: .3rem 0 0; padding-left: 1.2rem; } .sheet li { margin: .25rem 0; }
+.letter { display: flex; flex-direction: column; gap: .5rem; margin: .8rem 0; }
+.letter-line { display: flex; gap: .7rem; align-items: flex-start; text-align: left; font: inherit; color: var(--text); background: var(--card); border: 3px solid transparent; border-radius: 14px; padding: .7rem .8rem; min-height: 52px; cursor: pointer; width: 100%; touch-action: manipulation; }
+.letter-line.flagged { border-color: var(--gold); background: var(--bg); }
+.line-no { flex: none; min-width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--bg); text-align: center; font-weight: 700; line-height: 1.6rem; }
+.note-row-mission { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr)); gap: .5rem; }
+.btn.note-play { display: flex; align-items: center; justify-content: center; gap: .3rem; min-width: 0; padding: .3rem; font-size: 1.2rem; }
+.btn.note-play img { width: 1.6rem; height: 1.6rem; }
+.ref-keyboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.6rem, 1fr)); gap: .4rem; margin-bottom: 1rem; }
+.btn.ref-key { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 76px; padding: .4rem .1rem; }
+.ref-letter { font-size: 1.4rem; font-weight: 800; } .ref-solfege { font-size: .8rem; color: var(--muted); }
+
+/* Menus dépliables (rappels, fiche) : flèche visible qui pivote à l'ouverture */
+.reminder summary { cursor: pointer; list-style: none; }
+.reminder summary::-webkit-details-marker { display: none; }
+.reminder summary::before { content: ''; flex: none; margin-right: .6rem; border: solid transparent; border-width: .35em 0 .35em .6em; border-left-color: currentColor; transition: transform .15s; }
+.reminder[open] > summary::before { transform: rotate(90deg); }

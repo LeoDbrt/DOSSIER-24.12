@@ -621,10 +621,10 @@ Run: `npm test`. Expected: PASS. Brancher le PC sur la TV en HDMI et ouvrir `ind
 - [ ] **Step 1: Ajouter les données au contenu (retirer `draft` quand c'est écrit)**
 
 - Charly : 6 images, deux identiques à trouver ; puis son symbole `star` en grand avec une petite animation (environ une minute). Voix : consigne, félicitation, 3 aides.
-- Lou : trois mots à remettre dans l'ordre `['la','cloche','sonne']`, symbole `bell`.
+- Lou : « code des lutins » : décoder 6 pictogrammes avec une clé (9 signes, 3 leurres), message à lire de droite à gauche, mot `CLOCHE`, symbole `bell` (relevé de difficulté demandé par Léo).
 - Terry : `01001110 01000101 01001001 01000111 01000101`, réponse `neige`, symbole `snowflake` ; carte de rappel dépliable avec les puissances de 2 (128, 64, 32, 16, 8, 4, 2, 1) et l'exemple `01000001` = 65 = A, A=65 à Z=90.
-- Céline : illustration de la lettre du Père Noël avec une zone intruse (par défaut `{x:.62,y:.4,r:.08}`, à recaler sur l'illustration), symbole `tree`.
-- Johan : mélodie de Noël de 8 notes numérotées avec une fausse note en 5ᵉ position (`wrongNoteIndex: 5`), symbole `gift` ; boutons ▶ et ↻.
+- Céline : lettre du Père Noël à comparer à sa fiche d'identité : 3 phrases sur 8 la contredisent (lieu, calcul des rennes, objet), symbole `tree`.
+- Johan : mot caché dans 6 notes (B A G A G E = `BAGAGE`), chaque note est une lettre ; il compare à un clavier de référence do-si, symbole `gift`.
 
 - [ ] **Step 2: Implémenter les cinq modules `mount`**
 
