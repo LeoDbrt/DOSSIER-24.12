@@ -9,12 +9,15 @@ import { img } from '../../data/assets.js';
 import { el, clear } from '../ui/dom.js';
 import { confirmScreen, switchScreen, pickScreen, profileScreen, roleScreen } from '../ui/identity.js';
 import { mountMissions } from '../ui/mission-host.js';
+import { consumeReset } from '../lib/reset.js';
 
 const playerOf = (id) => PLAYERS.find((p) => p.id === id);
 
 export function bootDetective(win = window) {
   const app = win.document.getElementById('app');
-  const state = createGameState(createStore());
+  const store = createStore();
+  consumeReset(win, store);
+  const state = createGameState(store);
   let link = parseLink(win.location.href);
   let viewChapter = null;
   let stopMissions = () => {};

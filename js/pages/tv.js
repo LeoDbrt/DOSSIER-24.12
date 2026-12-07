@@ -12,6 +12,7 @@ import { renderQr } from '../ui/qr.js';
 import { mountKeypad } from '../ui/keypad.js';
 import { createBoard } from '../ui/board.js';
 import { mountStage } from '../lib/stage.js';
+import { consumeReset } from '../lib/reset.js';
 
 const REGISTRY_SYMBOLS = MISSIONS.filter((m) => m.chapter === 1).map((m) => m.symbol);
 const DECOYS = ['candle', 'candy', 'sled', 'mitten', 'moon'];
@@ -42,6 +43,7 @@ export function bootTv(win = window) {
   const app = win.document.getElementById('app');
   mountStage(win, win.document.getElementById('stage'));
   const store = createStore();
+  consumeReset(win, store);
   const board = createBoard(store);
   const base = new URL('./', win.location.href).href;
   let view = store.get('tv.view', 'wall');
