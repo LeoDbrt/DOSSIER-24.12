@@ -13,3 +13,28 @@ export function checkTaps(sequence, taps) {
 export function playbackIntervalMs(errorCount) {
   return errorCount >= 2 ? 1000 : 700;
 }
+
+// Chapitre 2 : une seule suite qui s'allonge d'une note à chaque manche.
+export function createGrowingSequence(length, rng = Math.random) {
+  return Array.from({ length }, () => Math.min(PADS - 1, Math.floor(rng() * PADS)));
+}
+// tap() renvoie 'partial', 'wrong' (on rejoue la même manche), 'round' (manche réussie) ou 'complete'.
+export function createGrowingGame(sequence) {
+  let round = 1;
+  let taps = [];
+  return {
+    round: () => round,
+    current: () => sequence.slice(0, round),
+    restart: () => { taps = []; },
+    tap(pad) {
+      taps = [...taps, pad];
+      const result = checkTaps(sequence.slice(0, round), taps);
+      if (result === 'partial') return 'partial';
+      taps = [];
+      if (result === 'wrong') return 'wrong';
+      if (round === sequence.length) return 'complete';
+      round += 1;
+      return 'round';
+    },
+  };
+}

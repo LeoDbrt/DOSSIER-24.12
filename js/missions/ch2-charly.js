@@ -1,4 +1,4 @@
-// Charly (3 ans) : moment de héros. Retrouver le cadeau parmi 4 grandes images, puis voir où il est caché.
+// Charly (3 ans) : moment de héros. Trouver l'image qui va avec la grande ombre, puis voir où est caché le cadeau.
 import { el } from '../ui/dom.js';
 import { img, audio } from '../../data/assets.js';
 import { createTapGuard } from '../lib/tapguard.js';
@@ -8,12 +8,14 @@ export function mount(root, { mission, audio: player, done, askQuit }) {
   const guard = createTapGuard(400);
   const voice = el('div', { class: 'voice-row' });
   const grid = el('div', { class: 'pairs-grid' });
+  const shadow = el('div', { class: 'shadow-box' }, el('img', { src: img(`symbol-${mission.correct}`), alt: '' }));
   const cards = mission.choices.map((id) => {
     const card = el('button', { type: 'button', class: 'big-card', 'aria-label': 'image' }, el('img', { src: img(`symbol-${id}`), alt: '' }));
     card.addEventListener('click', () => {
       if (!guard()) return;
       if (id === mission.correct) {
         card.classList.add('right');
+        shadow.classList.add('found');
         setTimeout(() => done({ afterReward: (card2) => {
           card2.classList.add('party');
           const giftVoice = el('div', { class: 'voice-row' });
@@ -27,6 +29,6 @@ export function mount(root, { mission, audio: player, done, askQuit }) {
     return card;
   });
   grid.append(...cards);
-  root.append(voice, grid);
+  root.append(voice, shadow, grid);
   return mountAudioButtons(voice, audio('voice-ch2-charly-intro'), { play: 'Écouter', replay: 'Réécouter' }, player);
 }
