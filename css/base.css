@@ -44,3 +44,15 @@ input[type=text], input[type=tel], input[type=number] { font: inherit; width: 10
 .audio-btn img { width: 72px; height: 72px; }
 .audio-msg { color: var(--gold); }
 .error { color: #ffb3a8; }
+
+/* ---- Chapitre 2 ---- */
+.glitch-lines { font-family: ui-monospace, Menlo, Consolas, monospace; background: #0b1020; color: #7CFFB2; padding: 1rem; border-radius: 12px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+.field { display: grid; gap: .4rem; margin-block: .8rem; font-weight: 700; }
+.pad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-block: 1rem; }
+.pad { min-height: 5.5rem; border-radius: 18px; border: 4px solid #fff3; font-size: 2.4rem; color: #fff; cursor: pointer; opacity: .75; transition: transform .1s, opacity .1s; }
+.pad.lit, .pad:active { opacity: 1; transform: scale(1.06); box-shadow: 0 0 22px #fff8; }
+.pad-0 { background: #d6342b; } .pad-1 { background: #2f6fd6; } .pad-2 { background: #2e9b4f; } .pad-3 { background: #c9a227; }
+.reward-text { font-weight: 700; text-align: center; margin: .8rem 0; }
+.reward .hideout { width: min(100%, 22rem); height: auto; border-radius: 14px; }
+.mission.party { animation: party 1.2s ease-out 2; }
+@keyframes party { 0% { box-shadow: 0 0 0 0 #ffd24a; } 100% { box-shadow: 0 0 0 28px #ffd24a00; } }

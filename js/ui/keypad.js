@@ -2,10 +2,11 @@
 import { el, clear } from './dom.js';
 import { img } from '../../data/assets.js';
 
-export const pushValue = (values, v, max) => (values.length >= max ? values : [...values, v]);
+export const pushValue = (values, v, max, unique = false) =>
+  (values.length >= max || (unique && values.includes(v)) ? values : [...values, v]);
 export const popValue = (values) => values.slice(0, -1);
 
-export function mountKeypad(container, { mode, symbols = [], max, submit, onOk = () => {} }) {
+export function mountKeypad(container, { mode, symbols = [], max, submit, onOk = () => {}, unique = false }) {
   let values = [];
   const shown = el('div', { class: 'kp-shown', 'aria-live': 'polite' });
   const message = el('p', { class: 'kp-msg', role: 'status' });
@@ -17,13 +18,13 @@ export function mountKeypad(container, { mode, symbols = [], max, submit, onOk =
         v === undefined ? '' : mode === 'symbols' ? el('img', { src: img(`symbol-${v}`), alt: v }) : String(v)));
     }
   };
-  const add = (v) => { values = pushValue(values, v, max); message.textContent = ''; draw(); };
+  const add = (v) => { values = pushValue(values, v, max, unique); message.textContent = ''; draw(); };
   const erase = () => { values = popValue(values); message.textContent = ''; draw(); };
   const send = () => {
     const result = submit(values);
     message.className = `kp-msg ${result.ok ? 'ok' : 'ko'}`;
     message.textContent = result.ok ? 'Bravo !' : 'Pas tout à fait… essayez encore.';
-    if (result.ok) { values = []; draw(); onOk(); }
+    if (result.ok) { values = []; draw(); onOk(result); }
   };
   const keys = mode === 'symbols'
     ? symbols.map((s) => el('button', { type: 'button', class: 'kp-key', 'aria-label': s, onclick: () => add(s) }, el('img', { src: img(`symbol-${s}`), alt: '' })))

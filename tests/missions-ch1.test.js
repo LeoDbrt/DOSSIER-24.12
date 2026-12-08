@@ -49,10 +49,26 @@ test('Céline : la bonne sélection est acceptée, une sélection partielle ou f
   assert.equal(isSymbolSet(good.slice(0, 2), good), false);
   assert.equal(isSymbolSet([...good.slice(0, 2), c.letter.find((x) => !x.wrong).id], good), false);
 });
-test('Céline : le calcul des rennes est cohérent (la fiche dit 9, la lettre fausse en annonce 7 + Rudolph)', () => {
+test('Céline : la fiche dit neuf rennes ; la phrase fausse en compte huit avec Rudolph, la phrase piège huit plus Rudolph', () => {
   const c = m('ch1-celine');
   assert.ok(c.sheet.some((l) => /neuf rennes/.test(l)));
-  assert.ok(c.letter.some((x) => x.wrong && /sept rennes/.test(x.text)));
+  assert.ok(c.letter.some((x) => x.wrong && /huit rennes, Rudolph compris/.test(x.text)));
+  assert.ok(c.letter.some((x) => x.trap && /huit rennes/.test(x.text) && /Rudolph en plus/.test(x.text)));
+});
+test('Céline : les erreurs se déduisent (pas de mots de la fiche) et il y a au moins 2 pièges justes', () => {
+  const c = m('ch1-celine');
+  const lieu = c.letter.find((x) => x.wrong && x.contradicts === 0);
+  assert.ok(!/Pôle|Nord|Sud/.test(lieu.text));
+  assert.ok(/Antarctique/.test(lieu.text));
+  const heure = c.letter.find((x) => x.wrong && x.contradicts === 2);
+  assert.ok(!/minuit|nuit/.test(heure.text));
+  assert.ok(c.letter.filter((x) => x.trap).length >= 2);
+  assert.ok(c.letter.filter((x) => x.trap).every((x) => !x.wrong));
+  assert.deepEqual(c.letter.filter((x) => x.wrong).map((x) => x.id), ['l1', 'l4', 'l6']);
+});
+test('Céline : la 3e aide donne les numéros des phrases fausses', () => {
+  const c = m('ch1-celine');
+  assert.match(c.hints[2].text, /1, 4 et 6/);
 });
 test('Johan : les 6 notes forment BAGAGE, toutes valides, et la réponse est acceptée sans accent ni casse', () => {
   const j = m('ch1-johan');

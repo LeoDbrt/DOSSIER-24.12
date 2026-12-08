@@ -48,3 +48,19 @@ test('adresse locale : détectée, l’adresse Wi-Fi ne l’est pas', () => {
   for (const h of ['localhost', '127.0.0.1', '[::1]']) assert.equal(isLocalHost(h), true, h);
   for (const h of ['192.168.1.42', 'leo.github.io']) assert.equal(isLocalHost(h), false, h);
 });
+
+test('clavier de symboles : un symbole déjà posé est ignoré (unique)', () => {
+  assert.deepEqual(pushValue(['star'], 'star', 5, true), ['star']);
+  assert.deepEqual(pushValue(['star'], 'bell', 5, true), ['star', 'bell']);
+  assert.deepEqual(pushValue(['1'], '1', 5), ['1', '1']);
+});
+test('l’ordre libre des symboles est expliqué à la TV et sur la page du joueur', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { TEXTS } = await import('../data/texts.js');
+  assert.match(TEXTS.tvSymbolsOrder, /n’importe quel ordre/);
+  assert.match(TEXTS.rewardSymbolOrder, /L’ordre n’a pas d’importance/);
+  const tv = readFileSync(new URL('../js/pages/tv.js', import.meta.url), 'utf8');
+  const host = readFileSync(new URL('../js/ui/mission-host.js', import.meta.url), 'utf8');
+  assert.ok(tv.includes('TEXTS.tvSymbolsOrder') && tv.includes('unique: true'));
+  assert.ok(host.includes('TEXTS.rewardSymbolOrder'));
+});

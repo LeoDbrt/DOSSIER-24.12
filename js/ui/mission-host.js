@@ -3,6 +3,7 @@ import { el, clear } from './dom.js';
 import { img } from '../../data/assets.js';
 import { MISSIONS } from '../../data/missions.js';
 import { CODE_ORDER } from '../../data/config.js';
+import { TEXTS } from '../../data/texts.js';
 import { createAudioPlayer } from './audio.js';
 import { mountHints } from './hints-ui.js';
 import { mountQuitChoice } from './quit.js';
@@ -10,7 +11,10 @@ import { mountQuitChoice } from './quit.js';
 function renderReward(box, mission) {
   clear(box).className = 'reward';
   if (mission.symbol) box.append(el('img', { src: img(`symbol-${mission.symbol}`), alt: '' }),
-    el('p', { class: 'muted' }, 'Montre ce symbole à l’écran commun.'));
+    el('p', { class: 'muted' }, 'Montre ce symbole à l’écran commun.'),
+    el('p', { class: 'muted' }, TEXTS.rewardSymbolOrder));
+  if (mission.rewardImage) box.append(el('img', { class: 'hideout', src: img(mission.rewardImage), alt: '' }));
+  if (mission.rewardText) box.append(el('p', { class: 'reward-text' }, mission.rewardText));
   if (mission.digit !== undefined) box.append(el('div', { class: 'digit' }, String(mission.digit)),
     el('p', { class: 'muted' }, `Ton chiffre. Place numéro ${CODE_ORDER.indexOf(mission.digitFor) + 1} du code.`));
 }

@@ -1,6 +1,7 @@
 // Écran commun (TV) : mur de QR codes, QR du chapitre, tableau d'enquête, saisie des codes.
 import { createStore } from '../lib/storage.js';
 import { isSymbolSet } from '../lib/symbols.js';
+import { TEXTS } from '../../data/texts.js';
 import { normalizeDigits, checkAnswer } from '../lib/codes.js';
 import { buildPlayerLink, buildChapterLink } from '../lib/links.js';
 import { MISSIONS } from '../../data/missions.js';
@@ -73,8 +74,8 @@ export function bootTv(win = window) {
   function entryPanel(panel) {
     stopKeypad();
     if (chapter === 1) {
-      panel.append(el('h3', {}, 'Ouvrir le registre : les 5 symboles'));
-      stopKeypad = mountKeypad(panel, { mode: 'symbols', symbols: KEYPAD_SYMBOLS, max: 5,
+      panel.append(el('h3', {}, 'Ouvrir le registre : les 5 symboles'), el('p', { class: 'muted' }, TEXTS.tvSymbolsOrder));
+      stopKeypad = mountKeypad(panel, { mode: 'symbols', symbols: KEYPAD_SYMBOLS, max: 5, unique: true,
         submit: (v) => acceptCode('registry', v),
         onOk: () => { board.discover('registry', 'suspects-open', ...REGISTRY_SYMBOLS.map((s) => `sym-${s}`)); goChapter(2, 'Le registre est ouvert !'); } });
     } else if (chapter === 5) {
@@ -82,6 +83,18 @@ export function bootTv(win = window) {
       stopKeypad = mountKeypad(panel, { mode: 'digits', max: 5,
         submit: (v) => acceptCode('ch5', v),
         onOk: () => { board.discover(...[1, 2, 3, 4, 5].map((i) => `digit-${i}`)); goChapter(6, 'La carte du Pôle Nord s’ouvre.'); } });
+    } else if (chapter === 2) {
+      panel.append(el('h3', {}, 'Preuves du registre'), el('p', { class: 'muted' }, 'Tapez l’heure de la modification, puis le code du studio.'));
+      stopKeypad = mountKeypad(panel, { mode: 'digits', max: 3,
+        submit: (v) => {
+          const hit = Object.keys(PROOFS).find((id) => !board.discovered().includes(id) && acceptCode('proof', { id, answer: v.join('') }).ok);
+          return hit ? { ok: true, id: hit } : { ok: false };
+        },
+        onOk: ({ id }) => {
+          board.discover(id);
+          const all = Object.keys(PROOFS).every((p) => board.discovered().includes(p));
+          if (all) goChapter(3, 'Le registre est réparé !'); else { flash = 'Preuve notée sur le tableau.'; save(); render(); }
+        } });
     } else {
       panel.append(el('p', { class: 'muted' }, 'Les indices de ce chapitre se saisissent ici bientôt.'));
     }

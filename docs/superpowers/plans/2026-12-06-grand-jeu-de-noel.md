@@ -33,6 +33,7 @@
 3. **Son bloqué ou superposé** (iOS silencieux, deux sons en même temps, onglet en arrière-plan) : un seul son à la fois, un message clair et un bouton pour réessayer. Testé à la Task 7.
 4. **Appuis maladroits des enfants** (double appui, appuis rapides, rafraîchissement en cours de mission) : pas de double validation ni de perte de progression. Testé aux Tasks 2 et 6.
 5. **QR de chapitre scanné dans le désordre, ou TV mal calée** (marges de dépassement, résolution inattendue) : le chapitre s'ouvre sans erreur, l'interface reste lisible. Testé aux Tasks 2 et 15.
+6. **Symbole tapé deux fois sur la TV, ou règle d'ordre inconnue des joueurs** : un doublon est ignoré, la TV et la page du joueur disent que l'ordre est libre. Testé à la Task 10b.
 
 ---
 
@@ -623,7 +624,7 @@ Run: `npm test`. Expected: PASS. Brancher le PC sur la TV en HDMI et ouvrir `ind
 - Charly : 6 images, deux identiques à trouver ; puis son symbole `star` en grand avec une petite animation (environ une minute). Voix : consigne, félicitation, 3 aides.
 - Lou : « code des lutins » : décoder 6 pictogrammes avec une clé (9 signes, 3 leurres), message à lire de droite à gauche, mot `CLOCHE`, symbole `bell` (relevé de difficulté demandé par Léo).
 - Terry : `01001110 01000101 01001001 01000111 01000101`, réponse `neige`, symbole `snowflake` ; carte de rappel dépliable avec les puissances de 2 (128, 64, 32, 16, 8, 4, 2, 1) et l'exemple `01000001` = 65 = A, A=65 à Z=90.
-- Céline : lettre du Père Noël à comparer à sa fiche d'identité : 3 phrases sur 8 la contredisent (lieu, calcul des rennes, objet), symbole `tree`.
+- Céline : lettre du Père Noël à comparer à sa fiche d'identité : 3 phrases sur 8 la contredisent, symbole `tree`. Les contradictions demandent une déduction (lieu, calcul des rennes, heure) et la lettre contient des pièges cohérents (voir Task 10b).
 - Johan : mot caché dans 6 notes (B A G A G E = `BAGAGE`), chaque note est une lettre ; il compare à un clavier de référence do-si, symbole `gift`.
 
 - [ ] **Step 2: Implémenter les cinq modules `mount`**
@@ -640,32 +641,120 @@ Parcourir le chapitre sur 5 appareils (ou 5 onglets avec des identités différe
 
 ---
 
-### Task 11: Chapitre 2, le registre qui bugue
+### Task 10b: Reprise du chapitre 1, lettre de Céline et ordre des symboles
+
+Retours de Léo : Lou et Johan sont validés. Céline : « beaucoup trop évident, il suffit de lire l'énoncé et les phrases déjà trouvées » ; elle doit réfléchir un peu, sans plus (première épreuve, adulte). Question : « comment sait-on à quelle position mettre le symbole sur l'écran principal ? »
+
+**Décisions :**
+- La lettre de Céline ne se résout plus par ressemblance de mots. Chaque phrase fausse demande une déduction, et deux phrases justes ressemblent à des erreurs (pièges). Difficulté visée : 3 à 5 minutes, aides à 2, 4 et 6 minutes.
+- Ordre des symboles : il reste libre (aucun joueur ne connaît sa place dans la suite). Ce qui manquait, c'est de le dire : la TV l'affiche, la page du joueur aussi, et le clavier refuse de poser deux fois le même symbole. Le code à chiffres du chapitre 5 a, lui, un ordre fixe, déjà expliqué par « Ton chiffre : N, place k » (Task 13). Alternative écartée : numéroter les symboles de 1 à 5, ce qui ajoute une règle à retenir pour un gain nul.
 
 **Files:**
-- Create: `js/missions/ch2-terry.js`, `ch2-celine-johan.js`, `ch2-lou.js`, `ch2-charly.js`, images et audio
-- Modify: `data/missions.js`, `data/suspects.js`, `data/assets.js`
+- Modify: `data/missions.js` (mission `ch1-celine`), `js/missions/ch1-celine.js` (inchangé si les champs `sheet`, `letter`, `hints` gardent leur forme), `js/ui/keypad.js`, `js/pages/tv.js`, `js/ui/mission-host.js`, `css/tv.css`
+- Test: `tests/missions-ch1.test.js`, `tests/tv-codes.test.js`, `tests/smoke.test.js`
 
 **Interfaces:**
-- Consumes: `normalizeAnswer`, `remainingSuspects`, `createSequence`, `checkTaps`, `playbackIntervalMs`, `MODIFICATION_HOUR`.
-- Produces: preuves à saisir à la TV : `alibi22h` (donnée par Terry puis exploitée par Céline et Johan), `studio` (Lou), puis le symbole de Charly qui ouvre le registre.
+- Consumes: `isSymbolSet`, `mountKeypad`, `pushValue`, `createTapGuard`.
+- Produces:
+  - `ch1-celine.letter: { id: string, text: string, wrong: boolean, contradicts?: number, trap?: true }[]` (le champ `trap` marque une phrase juste qui ressemble à une erreur).
+  - `pushValue(values: string[], v: string, max: number, unique = false): string[]` : avec `unique = true`, un symbole déjà présent est ignoré. `mountKeypad(container, { mode, symbols, max, submit, onOk, unique })` transmet `unique`.
 
-- [ ] **Step 1: Contenu**
+- [ ] **Step 1: Écrire les tests qui échouent**
 
-- Terry : texte « glitché » où l'heure de modification est lisible une fois les caractères parasites retirés ; réponse `22` (valeur de `MODIFICATION_HOUR`).
-- Céline et Johan : cinq témoignages (un par lutin) avec des alibis ; avec l'heure 22, `sauveteur` et `coiffeur` ont un alibi solide et sont écartés (preuve `alibi22h`).
-- Lou : rythme sur 4 pastilles (réutilise `createSequence(1)`) ; sa réussite écarte `popstar` (preuve `studio`).
-- Charly (héros) : sur son propre écran, la tache d'encre du 5ᵉ symbole en haut et trois grands symboles tous différents de ceux déjà visibles dans le code ; une voix demande « Lequel est caché sous la tache ? ». Succès : fête, le registre s'ouvre. Ensuite, un écran « cadeau » avec l'image de la cachette à l'étage et une voix qui dit qu'un adulte l'accompagne (c'est Léo, vers 15 min) ; puis « Je continue » ou « Je quitte » (code de sortie).
+Dans `tests/missions-ch1.test.js`, remplacer le test « le calcul des rennes est cohérent » par :
 
-- [ ] **Step 2: Implémenter les modules**
+```js
+test('Céline : la fiche dit neuf rennes ; la phrase fausse en compte huit avec Rudolph, la phrase piège huit plus Rudolph', () => {
+  const c = m('ch1-celine');
+  assert.ok(c.sheet.some((l) => /neuf rennes/.test(l)));
+  assert.ok(c.letter.some((x) => x.wrong && /huit rennes, Rudolph compris/.test(x.text)));
+  assert.ok(c.letter.some((x) => x.trap && /huit rennes/.test(x.text) && /Rudolph en plus/.test(x.text)));
+});
+test('Céline : aucune phrase fausse ne répète les mots de la fiche, et au moins 2 pièges justes', () => {
+  const c = m('ch1-celine');
+  const lieu = c.letter.find((x) => x.wrong && x.contradicts === 0);
+  assert.ok(!/Pôle|Nord|Sud/.test(lieu.text));              // le lieu se déduit (Antarctique, manchots)
+  const heure = c.letter.find((x) => x.wrong && x.contradicts === 2);
+  assert.ok(!/minuit|nuit/.test(heure.text));               // l'heure se déduit (20 h)
+  assert.ok(c.letter.filter((x) => x.trap).length >= 2);
+  assert.ok(c.letter.filter((x) => x.trap).every((x) => !x.wrong));
+});
+```
 
-- [ ] **Step 3: Vérification manuelle**
+Dans `tests/tv-codes.test.js` :
 
-Jouer le chapitre à plusieurs. Expected : tant que Charly n'a pas répondu, la TV reste bloquée sur le symbole effacé ; aucun adulte ne peut deviner le bon symbole sans regarder l'écran de Charly.
+```js
+test('clavier de symboles : un symbole déjà posé est ignoré (unique)', () => {
+  assert.deepEqual(pushValue(['star'], 'star', 5, true), ['star']);
+  assert.deepEqual(pushValue(['star'], 'bell', 5, true), ['star', 'bell']);
+  assert.deepEqual(pushValue(['1'], '1', 5), ['1', '1']);   // chiffres : doublon permis
+});
+```
 
-- [ ] **Step 4: Commit**
+Dans `tests/smoke.test.js` (ou le test de rendu existant) : la page d'un détective ayant réussi sa mission de chapitre 1 contient le texte « L’ordre n’a pas d’importance » ; la TV au chapitre 1 contient « dans n’importe quel ordre ».
 
-`git add . && git commit -m "feat: chapitre 2, le registre qui bugue" && git push`
+- [ ] **Step 2: Lancer `npm test`**
+
+Run: `npm test`. Expected: FAIL (nouveaux textes de lettre, `unique` et messages absents).
+
+- [ ] **Step 3: Réécrire la mission `ch1-celine` dans `data/missions.js`**
+
+Fiche (`sheet`, 6 lignes, indices 0 à 5) : 0 « Il habite au Pôle Nord. » ; 1 « Il a neuf rennes en tout, Rudolph compris. » ; 2 « Il distribue les cadeaux entre minuit et six heures, dans la nuit du 24 au 25 décembre. » ; 3 « Il a une barbe blanche et un manteau rouge. » ; 4 « Il écrit toujours à la plume, avec de l’encre. » ; 5 « Ses lutins fabriquent les jouets toute l’année. »
+
+Lettre (`letter`, 8 phrases) :
+
+| id | texte | wrong | remarque |
+|---|---|---|---|
+| l1 | « Je vous écris depuis mon chalet, perdu parmi les manchots et les icebergs de l’Antarctique. » | oui, `contradicts: 0` | déduction : manchots et Antarctique = Pôle Sud |
+| l2 | « Mes huit rennes sont déjà harnachés, et Rudolph en plus attend son tour. » | non, `trap: true` | 8 + Rudolph = 9, cohérent |
+| l3 | « Mes lutins n’ont pas pris un seul jour de congé depuis janvier. » | non, `trap: true` | ressemble à une erreur de durée, cohérent avec « toute l’année » |
+| l4 | « Mon traîneau est tiré par huit rennes, Rudolph compris. » | oui, `contradicts: 1` | calcul : 8 en tout ≠ 9 |
+| l5 | « Excusez mon écriture : ma plume a laissé des taches d’encre violette. » | non | |
+| l6 | « Je serai chez vous le 24 à 20 h, avant même le dessert. » | oui, `contradicts: 2` | déduction : pas entre minuit et six heures |
+| l7 | « Vous dormirez encore quand je glisserai vos cadeaux sous le sapin. » | non | |
+| l8 | « Ma barbe est toute givrée, mais mon manteau rouge est prêt. » | non | |
+
+Les textes de `l2` et `l4` doivent contenir exactement « huit rennes » et « Rudolph en plus » / « huit rennes, Rudolph compris » (les tests les cherchent). Le texte de `l6` reste sans « minuit » ni « nuit ».
+
+Aides (`hints`, trois niveaux) : 1 « Pour chaque phrase, demande-toi si elle est compatible avec la fiche, pas si elle utilise les mêmes mots. » ; 2 « Une erreur concerne un lieu (quels animaux vivent où ?), une autre un calcul, une autre une heure. » ; 3 « Les trois phrases fausses sont les numéros 1, 4 et 6. »
+
+Dans `js/missions/ch1-celine.js`, le texte d’intro ne change pas (« 3 erreurs ») et le calcul de `expected` reste `letter.filter(wrong)`.
+
+- [ ] **Step 4: Implémenter l’ordre libre, expliqué**
+
+`pushValue(values, v, max, unique = false)` dans `js/ui/keypad.js` ; `mountKeypad` accepte `unique` et le passe à `pushValue`. `js/pages/tv.js`, chapitre 1 : passer `unique: true` et ajouter sous le titre la ligne `el('p', { class: 'muted' }, 'Posez les 5 symboles dans n’importe quel ordre.')`. `js/ui/mission-host.js` : sous « Montre ce symbole à l’écran commun. » ajouter « L’ordre n’a pas d’importance. » quand la mission porte un `symbol`. Pas de numéro de place sur les cases du clavier de la TV.
+
+- [ ] **Step 5: Tests, audit et vérification manuelle**
+
+Run: `npm test`. Expected: PASS (tous les tests, dont les nouveaux). Dans le navigateur (Playwright), sur `?p=celine&c=1` : sélectionner l1, l4, l6 réussit et affiche le symbole `tree` ; sélectionner l2 avec l1 et l4 est refusé ; l'audit mobile (12 formats) ne signale aucun débordement. Sur la TV, appuyer deux fois sur `star` ne remplit qu’une case.
+
+- [ ] **Step 6: Commit**
+
+`git add . && git commit -m "feat: lettre de Céline plus fine, ordre des symboles expliqué" && git push`
+
+---
+
+### Task 11: Chapitre 2, le registre qui bugue
+
+**Décision (Léo) :** le chapitre 1 reste tel quel (les 5 symboles ouvrent le registre). Au chapitre 2, Charly n'ouvre donc pas le registre : son moment de héros est de retrouver le cadeau parmi 4 grandes images, puis il reçoit l'image de sa cachette.
+
+**Files:**
+- Create: `js/lib/glitch.js`, `js/lib/alibis.js`, `js/missions/ch2-terry.js`, `ch2-celine-johan.js` (logique partagée), `ch2-celine.js`, `ch2-johan.js` (réexportent `mount`), `ch2-lou.js`, `ch2-charly.js`, `assets/img/scenes/hideout-charly.svg`
+- Modify: `data/missions.js`, `data/config.js` (`PROOFS.studio = ['417']`), `data/assets.js`, `js/ui/keypad.js` (`onOk(result)`), `js/pages/tv.js` (saisie des preuves au chapitre 2), `js/ui/mission-host.js` (`rewardText`, `rewardImage`), `css/base.css`, `css/mobile.css`
+- Test: `tests/missions-ch2.test.js`
+
+**Interfaces:**
+- `cleanGlitch(text: string): string` : retire `# % § & @ $` et réduit les espaces.
+- `hasSolidAlibi(t: { from: number, to: number, witness: boolean }, hour: number): boolean` : couvre l'heure ET un témoin.
+- `solidAlibis(testimonies, hour): string[]` : identifiants des lutins à alibi solide.
+- Mission : `rewardText?: string`, `rewardImage?: string` (affichés à la réussite).
+- `mountKeypad(..., { onOk(result) })` : reçoit l'objet retourné par `submit`.
+- `acceptCode('proof', { id: 'alibi22h' | 'studio', answer })`.
+
+- [ ] **Step 1: Tests qui échouent** (`tests/missions-ch2.test.js`) : bruit retiré, heure 22 parmi les leurres 21 et 23 ; alibis solides à 22 h = `sauveteur` (Céline) et `coiffeur` (Johan), égaux à `EVIDENCES.alibi22h.clears`, et différents à 21 h 15 ; Lou : séquence de 3 notes, preuve `studio` = `417` ; Charly : une seule bonne image, aucun texte, voix seulement ; chaque mission du chapitre 2 a son module ; la TV accepte `studio`/`alibi22h` et refuse les autres.
+- [ ] **Step 2: Implémenter** les modules et la saisie TV (clavier de 3 chiffres, deux preuves, puis « Le registre est réparé » et passage au chapitre 3).
+- [ ] **Step 3: Vérification** : `npm test`, parcours Playwright des 5 missions, audit mobile, vérifier que rien ne dépasse à 320 px.
+- [ ] **Step 4: Commit** : `git add . && git commit -m "feat: chapitre 2, le registre qui bugue" && git push`
 
 ---
 
