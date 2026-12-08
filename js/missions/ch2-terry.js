@@ -15,7 +15,7 @@ export function mount(root, { mission, done }) {
   };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
   root.append(
-    el('p', { class: 'intro' }, 'Le registre des lutins bugue. Quelqu’un l’a modifié à la main. À quelle heure, en vrai ?'),
+    el('p', { class: 'intro' }, 'Le registre des lutins bugue. Quelqu’un l’a modifié. À quelle heure a-t-il été modifié ?'),
     el('div', { class: 'glitch-lines', 'aria-label': 'Journal du registre' }, mission.lines.map((line) => el('div', { class: 'log-line' }, line))),
     el('p', { class: 'hint' }, mission.note),
     el('label', { class: 'field' }, 'Heure réelle (le nombre d’heures seulement) :', input),
