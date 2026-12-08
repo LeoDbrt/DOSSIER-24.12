@@ -1,5 +1,7 @@
 // Contenu des missions. draft: true = texte ou média pas encore prêt (bloque release-check).
 // Les missions des chapitres 2, 3, 5 et 6 sont ajoutées dans leurs tâches.
+import { ALIBI_CODE } from './config.js';
+
 const voice = (ch, who, n) => ({ voice: `voice-${ch}-${who}-hint${n}` });
 
 export const MISSIONS = [
@@ -83,7 +85,7 @@ export const MISSIONS = [
       { about: 'coiffeur', name: 'Le palefrenier', text: 'À 21 h 45, des ciseaux dorés claquaient déjà dans l’écurie. Leur propriétaire est reparti avec moi à 23 h.' },
       { about: 'pompon', name: 'La voisine', text: 'J’ai vu Pompon sortir de la répétition à 21 h. Ensuite, j’ai dormi.' }],
     answers: [],
-    rewardText: 'Le lutin sauveteur est écarté. Pour le noter sur le tableau, tape l’heure 22 à l’écran commun.',
+    rewardText: `Le lutin sauveteur est écarté. Ton chiffre : ${ALIBI_CODE[0]} (le premier). Johan a le second : tapez les deux à l’écran commun.`,
     hints: [{ text: 'Cherchez ensemble quel témoin parle de quel lutin : un détail les relie.' },
             { text: 'Pour chaque lutin, notez de quelle heure à quelle heure un témoin était avec lui.' },
             { text: 'Demandez-vous si le témoin a vraiment vu le lutin au moment de la modification.' }] },
@@ -96,7 +98,7 @@ export const MISSIONS = [
       { about: 'technicien', name: 'Le veilleur', text: 'Pendant ma ronde de 22 h, j’ai vu une lumière verte sous la porte des serveurs. Je ne suis pas entré.' },
       { about: 'sauveteur', name: 'La cheffe des secours', text: 'Départ pour le lac gelé à 21 h, avec le renne Comète et un lutin au casque rouge. Retour tous ensemble à 23 h.' }],
     answers: [],
-    rewardText: 'Le lutin coiffeur est écarté. Pour le noter sur le tableau, tape l’heure 22 à l’écran commun.',
+    rewardText: `Le lutin coiffeur est écarté. Ton chiffre : ${ALIBI_CODE[1]} (le second). Céline a le premier : tapez les deux à l’écran commun.`,
     hints: [{ text: 'Cherchez ensemble quel témoin parle de quel lutin : un détail les relie.' },
             { text: 'Pour chaque lutin, notez de quelle heure à quelle heure un témoin était avec lui.' },
             { text: 'Demandez-vous si le témoin a vraiment vu le lutin au moment de la modification.' }] },

@@ -1,4 +1,4 @@
-// Écran commun (TV) : mur de QR codes, QR du chapitre, tableau d'enquête, saisie des codes.
+// Écran commun (TV) : mur de QR codes, puis par chapitre ce qu'il faut faire maintenant et les suspects.
 import { createStore } from '../lib/storage.js';
 import { isSymbolSet } from '../lib/symbols.js';
 import { TEXTS } from '../../data/texts.js';
@@ -18,6 +18,8 @@ import { consumeReset } from '../lib/reset.js';
 const REGISTRY_SYMBOLS = MISSIONS.filter((m) => m.chapter === 1).map((m) => m.symbol);
 const DECOYS = ['candle', 'candy', 'sled', 'mitten', 'moon'];
 const KEYPAD_SYMBOLS = ['moon', 'star', 'candy', 'bell', 'mitten', 'snowflake', 'sled', 'tree', 'candle', 'gift'];
+// Cartes du chapitre 2 : noms neutres, pour ne rien révéler avant la découverte.
+const PROOF_CARDS = { alibi22h: ['Les alibis', '2 chiffres'], studio: ['Le studio pop', '3 chiffres'] };
 const FINAL_CODE = CODE_ORDER.map((p) => MISSIONS.find((m) => m.chapter === 4 && m.digitFor === p).digit).join('');
 
 // Un QR code qui pointe vers « localhost » est illisible pour un téléphone : il faut l'adresse Wi-Fi du PC.
@@ -67,24 +69,23 @@ export function bootTv(win = window) {
         queueMicrotask(() => renderQr(qr, buildPlayerLink(base, p.id), 300));
         return el('figure', { class: 'wall-card' }, qr, el('figcaption', {}, p.firstName));
       })),
-      el('p', { class: 'addr' }, `Adresse encodée : ${base}`),
       el('button', { type: 'button', class: 'big-btn', onclick: () => { view = 'play'; chapter = 1; save(); render(); } }, 'Commencer l’enquête')));
   }
 
+  // Remplit le panneau de saisie. Renvoie false si ce chapitre n'a rien à saisir.
   function entryPanel(panel) {
     stopKeypad();
     if (chapter === 1) {
-      panel.append(el('h3', {}, 'Ouvrir le registre : les 5 symboles'), el('p', { class: 'muted' }, TEXTS.tvSymbolsOrder));
+      panel.append(el('h2', {}, 'Ouvrez le registre avec vos 5 symboles'), el('p', { class: 'help' }, TEXTS.tvSymbolsOrder));
       stopKeypad = mountKeypad(panel, { mode: 'symbols', symbols: KEYPAD_SYMBOLS, max: 5, unique: true,
         submit: (v) => acceptCode('registry', v),
         onOk: () => { board.discover('registry', 'suspects-open', ...REGISTRY_SYMBOLS.map((s) => `sym-${s}`)); goChapter(2, 'Le registre est ouvert !'); } });
-    } else if (chapter === 5) {
-      panel.append(el('h3', {}, 'Code secret du Pôle Nord : 5 chiffres'));
-      stopKeypad = mountKeypad(panel, { mode: 'digits', max: 5,
-        submit: (v) => acceptCode('ch5', v),
-        onOk: () => { board.discover(...[1, 2, 3, 4, 5].map((i) => `digit-${i}`)); goChapter(6, 'La carte du Pôle Nord s’ouvre.'); } });
     } else if (chapter === 2) {
-      panel.append(el('h3', {}, 'Preuves du registre'), el('p', { class: 'muted' }, 'Tapez l’heure de la modification, puis le code du studio.'));
+      const found = board.discovered();
+      panel.append(el('h2', {}, 'Réparez le registre'),
+        el('div', { class: 'proofs' }, Object.entries(PROOF_CARDS).map(([id, [title, size]]) =>
+          el('div', { class: `proof${found.includes(id) ? ' done' : ''}`, 'data-proof': id },
+            el('strong', {}, title), el('span', {}, found.includes(id) ? '✓ Trouvé' : `Code à ${size}`)))));
       stopKeypad = mountKeypad(panel, { mode: 'digits', max: 3,
         submit: (v) => {
           const hit = Object.keys(PROOFS).find((id) => !board.discovered().includes(id) && acceptCode('proof', { id, answer: v.join('') }).ok);
@@ -93,29 +94,45 @@ export function bootTv(win = window) {
         onOk: ({ id }) => {
           board.discover(id);
           const all = Object.keys(PROOFS).every((p) => board.discovered().includes(p));
-          if (all) goChapter(3, 'Le registre est réparé !'); else { flash = 'Preuve notée sur le tableau.'; save(); render(); }
+          if (all) goChapter(3, 'Le registre est réparé !'); else { flash = 'Preuve notée !'; save(); render(); }
         } });
-    } else {
-      panel.append(el('p', { class: 'muted' }, 'Les indices de ce chapitre se saisissent ici bientôt.'));
-    }
+    } else if (chapter === 5) {
+      panel.append(el('h2', {}, 'Code secret du Pôle Nord'), el('p', { class: 'help' }, '5 chiffres, un par détective.'));
+      stopKeypad = mountKeypad(panel, { mode: 'digits', max: 5,
+        submit: (v) => acceptCode('ch5', v),
+        onOk: () => { board.discover(...[1, 2, 3, 4, 5].map((i) => `digit-${i}`)); goChapter(6, 'La carte du Pôle Nord s’ouvre.'); } });
+    } else return false;
+    return true;
   }
 
+  const qrBox = (size) => {
+    const box = el('div', { class: 'qr' });
+    queueMicrotask(() => renderQr(box, buildChapterLink(base, chapter), size));
+    return box;
+  };
+
   function renderPlay() {
-    const qr = el('div', { class: 'qr big' });
-    queueMicrotask(() => renderQr(qr, buildChapterLink(base, chapter), 380));
-    const boardBox = el('div', { class: 'board' });
+    const suspects = el('section', { class: 'suspect-panel' });
     const panel = el('section', { class: 'entry' });
+    const hasEntry = [1, 2, 5].includes(chapter);
     clear(app).append(el('main', { class: 'play' },
-      el('header', { class: 'bar' }, el('h1', {}, `Chapitre ${chapter} : ${CHAPTERS[chapter - 1].title}`),
-        el('nav', { class: 'ctl' },
-          el('button', { type: 'button', onclick: () => goChapter(chapter - 1) }, 'Chapitre précédent'),
-          el('button', { type: 'button', onclick: () => goChapter(chapter + 1) }, 'Chapitre suivant'),
-          el('button', { type: 'button', onclick: () => { view = 'wall'; save(); render(); } }, 'Accueil'))),
-      el('aside', { class: 'scan' }, qr, el('p', {}, 'Scannez pour ouvrir votre mission'),
-        flash ? el('p', { class: 'flash', role: 'status' }, flash) : null),
-      boardBox, panel));
-    board.render(boardBox);
-    entryPanel(panel);
+      el('header', { class: 'bar' },
+        el('div', {}, el('p', { class: 'kicker' }, `Chapitre ${chapter} sur ${CHAPTERS.length}`), el('h1', {}, CHAPTERS[chapter - 1].title)),
+        flash ? el('p', { class: 'flash', role: 'status' }, flash) : null,
+        el('ol', { class: 'steps', 'aria-hidden': 'true' }, CHAPTERS.map((c) =>
+          el('li', { class: c.n < chapter ? 'done' : c.n === chapter ? 'now' : '' })))),
+      el('div', { class: 'focus' },
+        hasEntry ? panel
+          : el('div', { class: 'scan-hero' }, qrBox(480), el('p', {}, 'Scannez pour ouvrir votre mission'))),
+      el('aside', { class: 'side' }, suspects,
+        hasEntry ? el('div', { class: 'scan' }, qrBox(220), el('p', {}, 'Scannez pour ouvrir votre mission')) : null),
+      // Boutons du meneur de jeu : volontairement discrets (les flèches du clavier marchent aussi).
+      el('nav', { class: 'ctl' },
+        el('button', { type: 'button', onclick: () => goChapter(chapter - 1) }, '‹ Précédent'),
+        el('button', { type: 'button', onclick: () => goChapter(chapter + 1) }, 'Suivant ›'),
+        el('button', { type: 'button', onclick: () => { view = 'wall'; save(); render(); } }, 'Accueil'))));
+    board.render(suspects);
+    if (hasEntry) entryPanel(panel);
   }
 
   function render() { stopKeypad(); stopKeypad = () => {}; return view === 'wall' ? renderWall() : renderPlay(); }

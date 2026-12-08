@@ -17,10 +17,10 @@ test('code du chapitre 5 : 56431, saisie tolérante', () => {
   assert.equal(acceptCode('ch5', '56432').ok, false);
   assert.equal(acceptCode('ch5', '').ok, false);
 });
-test('preuve : l’heure de la modification', () => {
-  assert.equal(acceptCode('proof', { id: 'alibi22h', answer: '22' }).ok, true);
-  assert.equal(acceptCode('proof', { id: 'alibi22h', answer: '21' }).ok, false);
-  assert.equal(acceptCode('proof', { id: 'inconnue', answer: '22' }).ok, false);
+test('preuve : le code à deux chiffres des alibis, pas l’heure', () => {
+  assert.equal(acceptCode('proof', { id: 'alibi22h', answer: '58' }).ok, true);
+  assert.equal(acceptCode('proof', { id: 'alibi22h', answer: '22' }).ok, false);
+  assert.equal(acceptCode('proof', { id: 'inconnue', answer: '58' }).ok, false);
 });
 test('un stage inconnu est refusé sans exception', () => assert.equal(acceptCode('nimporte', 'x').ok, false));
 test('clavier : limite, effacement', () => {

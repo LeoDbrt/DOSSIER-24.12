@@ -1,8 +1,7 @@
 // Tableau d'enquête : calcule ce qui est visible (boardView, testable) et l'affiche (render).
 import { BOARD_SECTIONS } from '../../data/board.js';
-import { EVIDENCES } from '../../data/suspects.js';
+import { SUSPECTS, EVIDENCES } from '../../data/suspects.js';
 import { el, clear } from './dom.js';
-import { img } from '../../data/assets.js';
 
 export function boardView(discovered) {
   const found = new Set(discovered);
@@ -28,16 +27,23 @@ export function createBoard(store) {
     },
     discovered: () => store.get(key, []),
     reset() { store.remove(key); },
+    // À l'écran, seuls les suspects restent affichés ; la preuve qui écarte un lutin est notée sur sa fiche.
     render(container) {
-      clear(container);
-      for (const section of boardView(store.get(key, []))) {
-        container.append(el('section', { class: 'board-section' }, el('h3', {}, section.title),
-          el('div', { class: 'board-slots' }, section.slots.map((slot) =>
-            el('div', { class: `slot${slot.found ? ' found' : ''}${slot.cleared ? ' cleared' : ''}`, 'data-slot': slot.id },
-              slot.image ? el('img', { src: img(slot.image), alt: '' }) : null,
-              el('span', {}, slot.found ? slot.label : '?'),
-              slot.cleared ? el('small', {}, 'Écarté') : null)))));
-      }
+      const discovered = store.get(key, []);
+      const view = boardView(discovered);
+      const slots = view.find((s) => s.id === 'suspects').slots;
+      const proofNames = BOARD_SECTIONS.find((s) => s.id === 'evidence').items;
+      const open = slots.every((s) => s.found);
+      const left = slots.filter((s) => s.found && !s.cleared).length;
+      clear(container).append(
+        el('h2', {}, 'Les suspects', el('small', {}, open ? `${left} encore possible${left > 1 ? 's' : ''}` : 'dossier verrouillé')),
+        el('ul', {}, slots.map((slot) => {
+          const proof = slot.cleared && EVIDENCES.find((e) => discovered.includes(e.id) && e.clears.includes(slot.id));
+          return el('li', { class: `suspect-card${slot.found ? ' found' : ''}${slot.cleared ? ' cleared' : ''}`, 'data-slot': slot.id },
+            el('div', {}, el('strong', {}, slot.found ? slot.label : '?'),
+              slot.found ? el('span', {}, SUSPECTS.find((s) => s.id === slot.id).place) : null),
+            proof ? el('em', {}, 'Écarté', el('small', {}, proofNames.find((p) => p.id === proof.id).label)) : null);
+        })));
     },
   };
 }

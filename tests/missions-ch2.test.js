@@ -96,5 +96,12 @@ test('chaque mission du chapitre 2 a son module, un joueur et 3 aides', () => {
 test('TV : les deux preuves du chapitre 2, rien d’autre', () => {
   assert.equal(acceptCode('proof', { id: 'studio', answer: '417' }).ok, true);
   assert.equal(acceptCode('proof', { id: 'studio', answer: '22' }).ok, false);
-  assert.equal(acceptCode('proof', { id: 'alibi22h', answer: '22' }).ok, true);
+  assert.equal(acceptCode('proof', { id: 'alibi22h', answer: '58' }).ok, true);
+  assert.equal(acceptCode('proof', { id: 'alibi22h', answer: '22' }).ok, false);
+});
+test('Céline et Johan : chacun reçoit un seul chiffre du code TV', () => {
+  assert.match(m('ch2-celine').rewardText, /Ton chiffre : 5 \(le premier\)/);
+  assert.match(m('ch2-johan').rewardText, /Ton chiffre : 8 \(le second\)/);
+  assert.doesNotMatch(m('ch2-celine').rewardText, /58|8/);
+  assert.doesNotMatch(m('ch2-johan').rewardText, /58|5/);
 });
