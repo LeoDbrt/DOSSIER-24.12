@@ -1,0 +1,19 @@
+// Texte de chaque voix du Père Noël, pour l'enregistrement. null = texte pas encore écrit.
+export const VOICES = {
+  'voice-ch1-charly-intro': 'Ho ho ho ! Bonjour Charly, c’est le Père Noël ! J’ai besoin de toi. Regarde bien les images. Il y en a deux pareilles. Touche-les !',
+  'voice-ch1-charly-hint1': 'Ho ho ! Regarde toutes les images. Où sont les deux pareilles ?',
+  'voice-ch1-charly-hint2': 'Cherche ce qui glisse sur la neige. Il y en a deux !',
+  'voice-ch1-charly-hint3': 'C’est les traîneaux, Charly ! Touche les deux.',
+  'voice-ch2-charly-intro': null,
+  'voice-ch2-charly-hint1': null,
+  'voice-ch2-charly-hint2': null,
+  'voice-ch2-charly-hint3': null,
+  'voice-ch2-charly-gift': null,
+  'voice-ch4-charly-hint1': null,
+  'voice-ch4-charly-hint2': null,
+  'voice-ch4-charly-hint3': null,
+};
+// Texte validé mais pas encore relié à un bouton du jeu.
+export const VOICE_PENDING = [
+  { label: 'Bravo du chapitre 1', text: 'Ho ho ho ! Bravo Charly ! Tu as trouvé une étoile. Montre-la à Léo !' },
+];

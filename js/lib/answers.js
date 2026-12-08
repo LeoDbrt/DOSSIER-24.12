@@ -1,0 +1,60 @@
+// Feuille de réponses du meneur de jeu, calculée à partir des données du jeu (donc toujours à jour).
+import { MISSIONS } from '../../data/missions.js';
+import { PLAYERS } from '../../data/players.js';
+import { CHAPTERS } from '../../data/chapters.js';
+import { CODE_ORDER, PROOFS, MODIFICATION_HOUR } from '../../data/config.js';
+import { VOICES } from '../../data/voices.js';
+import { solidAlibis } from './alibis.js';
+import { DECK } from '../missions/ch1-charly.js';
+
+const SYMBOLS = { star: 'Étoile', bell: 'Cloche', snowflake: 'Flocon', tree: 'Sapin', gift: 'Cadeau',
+  candle: 'Bougie', candy: 'Bonbon', sled: 'Traîneau', mitten: 'Moufle', moon: 'Lune' };
+
+const ANSWER = {
+  pairs: () => `Toucher les deux images « ${SYMBOLS[DECK.find((s, i) => DECK.indexOf(s) !== i)]} »`,
+  glyphs: (m) => m.answers[0].toUpperCase(),
+  binary: (m) => m.answers[0].toUpperCase(),
+  noteWord: (m) => m.answers[0].toUpperCase(),
+  inconsistencies: (m) => `Phrases ${m.letter.map((l, i) => (l.wrong ? i + 1 : null)).filter(Boolean).join(', ')}`,
+  shadow: (m) => `Toucher l’image « ${SYMBOLS[m.correct]} »`,
+  rhythm: (m) => `Réussir les ${m.length} manches, et le code ${PROOFS.studio[0]} s’affiche`,
+  glitch: (m) => `${m.answers[0]} h`,
+  alibis: (m) => {
+    const [id] = solidAlibis(m.testimonies, MODIFICATION_HOUR);
+    const name = m.testimonies.find((t) => t.id === id).name;
+    const digit = PROOFS.alibi22h[0][m.player === 'celine' ? 0 : 1];
+    return `Choisir « ${name} » et l’heure ${MODIFICATION_HOUR} h : reçoit le chiffre ${digit}`;
+  },
+  caesar: (m) => m.answers[0].toUpperCase(),
+};
+
+const voiceText = (id) => (VOICES[id] ? `(voix) ${VOICES[id]}` : '(voix) texte à écrire');
+
+function describe(m) {
+  const player = PLAYERS.find((p) => p.id === m.player).firstName;
+  const rewards = [];
+  if (m.symbol) rewards.push(`symbole ${SYMBOLS[m.symbol]}`);
+  if (m.digit !== undefined) rewards.push(`chiffre ${m.digit} (place ${CODE_ORDER.indexOf(m.digitFor) + 1})`);
+  return { id: m.id, player, draft: Boolean(m.draft),
+    answer: m.draft && m.kind !== 'caesar' ? 'En préparation' : ANSWER[m.kind](m),
+    reward: rewards.join(', '),
+    hints: m.hints.map((h) => h.text ?? voiceText(h.voice)) };
+}
+
+function tvCodes(n) {
+  if (n === 1) {
+    const symbols = MISSIONS.filter((m) => m.chapter === 1).map((m) => SYMBOLS[m.symbol]);
+    return [{ label: 'Les 5 symboles (ordre libre)', code: symbols.join(', ') }];
+  }
+  if (n === 2) return [{ label: 'Les alibis (Céline puis Johan)', code: PROOFS.alibi22h[0] }, { label: 'Le studio pop (Lou)', code: PROOFS.studio[0] }];
+  if (n === 5) {
+    const code = CODE_ORDER.map((p) => MISSIONS.find((m) => m.chapter === 4 && m.digitFor === p).digit).join('');
+    return [{ label: 'Code secret du Pôle Nord', code }];
+  }
+  return [];
+}
+
+export function answerSheet() {
+  return CHAPTERS.map((c) => ({ n: c.n, title: c.title, minutes: `${c.startMin} à ${c.endMin} min`,
+    missions: MISSIONS.filter((m) => m.chapter === c.n).map(describe), tv: tvCodes(c.n) }));
+}

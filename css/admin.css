@@ -1,0 +1,43 @@
+/* Page du meneur de jeu : lisible sur téléphone et sur PC. */
+body.admin #app { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+.admin header { position: sticky; top: 0; background: var(--bg); padding: .6rem 0; z-index: 1; }
+.admin nav { display: flex; gap: .5rem; flex-wrap: wrap; }
+.admin nav a { color: var(--text); text-decoration: none; background: var(--bg2); border: 2px solid var(--card); border-radius: 999px; padding: .5rem 1.1rem; }
+.admin nav a.selected { border-color: var(--gold); background: var(--card); font-weight: 700; }
+.admin .card { background: var(--bg2); border-radius: var(--radius); padding: 1rem 1.2rem; margin: 1rem 0; }
+.admin h3 { margin: .8rem 0 .3rem; font-size: 1.05rem; color: var(--gold); }
+.admin p { margin: .3rem 0; }
+.admin a { color: var(--gold); }
+.admin .code { color: var(--gold); font-size: 1.2rem; overflow-wrap: anywhere; }
+.admin .mission-answer { border-top: 1px solid var(--card); padding-top: .2rem; }
+.admin .answer-line { font-weight: 700; }
+.admin .tag { display: inline-block; margin-inline: .5rem; padding: 0 .5rem; border-radius: 999px; background: var(--card); font-size: .8rem; color: var(--text); }
+.admin .tag.ok { background: var(--green); } .admin .tag.ko { background: var(--red); }
+.admin details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--muted); }
+.admin .action, .admin .small { font: inherit; color: var(--text); background: var(--card); border: 2px solid transparent; border-radius: 12px; min-height: 44px; padding: .4rem 1rem; margin: .3rem .5rem .3rem 0; cursor: pointer; }
+.admin .small { font-size: .9rem; }
+.admin .small:disabled { opacity: .4; cursor: default; }
+.admin .action.danger { background: var(--red); }
+.admin .checklist, .admin .sounds, .admin .diag { list-style: none; margin: 0; padding: 0; }
+.admin .checklist label { display: flex; gap: .8rem; align-items: flex-start; min-height: 44px; padding: .4rem 0; }
+.admin .checklist input { width: 1.4rem; height: 1.4rem; flex: none; }
+.admin .checklist small { display: block; color: var(--muted); }
+.admin .sound { border-top: 1px solid var(--card); padding: .5rem 0; }
+.admin .diag li { display: flex; flex-direction: column; border-left: 6px solid var(--green); padding-left: .7rem; margin-bottom: .6rem; }
+.admin .diag li.ko { border-left-color: var(--red); }
+.admin p.ok { color: #7be0a1; }
+.admin .warn { background: #5a1f19; border: 2px solid var(--red); border-radius: 12px; padding: .5rem .8rem; }
+.admin .qr-grid { display: flex; flex-wrap: wrap; gap: .8rem; }
+.admin figure { margin: 0; width: 9rem; background: #fff; color: #10253b; border-radius: 14px; padding: .4rem; text-align: center; font-weight: 700; break-inside: avoid; }
+.admin .qr svg { display: block; width: 100%; height: auto; }
+.admin .images { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .6rem; }
+.admin .images a { display: flex; flex-direction: column; align-items: center; gap: .3rem; background: var(--bg); border-radius: 12px; padding: .5rem; text-decoration: none; font-size: .75rem; text-align: center; overflow-wrap: anywhere; }
+.admin .images img { width: 4rem; height: 4rem; object-fit: contain; }
+
+@media print {
+  body.admin, body.admin #app { background: #fff; color: #000; }
+  .admin header, .admin .card:not(.printable), .admin .no-print, .admin .warn { display: none; }
+  .admin .card.printable { background: #fff; padding: 0; }
+  .admin figure { border: 1px solid #999; width: 40mm; }
+  .admin .qr-group { break-inside: avoid; }
+}
