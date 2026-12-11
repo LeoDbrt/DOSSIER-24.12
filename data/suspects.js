@@ -9,6 +9,9 @@ export const SUSPECTS = [
 export const EVIDENCES = [
   { id: 'alibi22h', clears: ['sauveteur', 'coiffeur'] },
   { id: 'studio', clears: ['popstar'] },
-  { id: 'empreintes', clears: ['technicien'] },
+  // Les empreintes ne décident rien : technicien et Pompon portent les mêmes bottes (duel jusqu'au chapitre 6).
+  { id: 'empreintes', clears: [], marks: ['technicien', 'pompon'] },
+  // Le planning montre des allées et venues autour du technicien et de Pompon, sans trancher non plus.
+  { id: 'planning', clears: [], marks: ['technicien', 'pompon'] },
   { id: 'melodie', clears: [] },
 ];

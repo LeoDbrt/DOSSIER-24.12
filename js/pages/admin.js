@@ -91,7 +91,8 @@ export function bootAdmin(win = window) {
         el('a', { href: path, download: path.split('/').pop() }, el('img', { src: path, alt: '', loading: 'lazy' }), el('span', {}, id))))),
       card('Pages du jeu', el('ul', {},
         el('li', {}, el('a', { href: 'index.html' }, 'Écran commun (TV)')),
-        el('li', {}, el('a', { href: 'detective.html' }, 'Carnet de détective')))),
+        el('li', {}, el('a', { href: 'detective.html' }, 'Carnet de détective')),
+        el('li', {}, el('a', { href: 'print.html' }, 'Kit d’impression (chapitre 3 et sous-sol)')))),
     ];
   }
 

@@ -760,30 +760,23 @@ Run: `npm test`. Expected: PASS (tous les tests, dont les nouveaux). Dans le nav
 
 ### Task 12: Chapitre 3, les traces et kit d'impression
 
+**Décisions (Léo) :** l'enveloppe est cachée au rez-de-chaussée (un indice sur la TV désigne la pièce) ; les empreintes ne décident rien (duel technicien contre Pompon jusqu'au chapitre 6) ; Charly a une mission facultative « pièce mystérieuse », reprise par Terry s'il a quitté le jeu. Les détails ci-dessous (cartes, bandes, écarts de temps, codes) sont la proposition de Claude, à valider par Léo.
+
 **Files:**
-- Create: `js/missions/ch3-lou.js`, `ch3-chronologie.js`, `ch3-piece.js`, `print.html`, images
-- Modify: `data/missions.js`, `data/assets.js`
+- Create: `data/ch3.js` (pièce de l'enveloppe et énigmes, zone de l'objet, semelles, chronologies, bandes), `js/lib/soles.js`, `js/lib/timeline.js`, `js/ui/order-board.js`, `js/missions/ch3-lou.js`, `ch3-chrono.js` (réexporté par `ch3-terry.js`, `ch3-celine.js`, `ch3-johan.js`), `ch3-charly.js` (réexporté par `ch3-terry-botte.js`), `print.html`, `js/pages/print.js`, `css/print.css`, `assets/img/scenes/mystery-room.svg`, `boot.svg`, `assets/img/silhouettes/*.svg` (5)
+- Modify: `data/missions.js`, `data/config.js` (`PRINTS_CODE`, `PLANNING_CODE`, `CHAPTER_PROOFS`), `data/suspects.js` (`empreintes` et `planning` : `clears: []`, `marks`), `data/assets.js`, `data/voices.js`, `data/material.js`, `js/pages/tv.js` (deux preuves au chapitre 3, énigme de l'enveloppe), `js/ui/board.js` (pistes), `js/lib/answers.js`, `js/pages/admin.js` (lien vers `print.html`)
+- Test: `tests/soles.test.js`, `tests/missions-ch3.test.js`
 
 **Interfaces:**
-- Consumes: `isCorrectOrder`, `remainingSuspects`.
-- Produces: la preuve `empreintes` (écarte `technicien`) ; `print.html` : page à imprimer avec le contenu de l'enveloppe (silhouettes d'empreintes, feuille de planning déchirée) et le QR du sous-sol (`buildFinalLink`).
+- `soleSvg(sole: { toe, studs, notch, band }): string`, `sameSole(a, b)`, `differences(a, b): string[]`, `matchingSuspects(target, soles): string[]`.
+- `resolveTimes(clues): Record<string, number>` : indices `{ kind: 'at', event, at }` ou `{ kind: 'shift', from, to, minutes }`, `orderOf(times): string[]`.
+- `mountOrderBoard(container, { items: { id, label }[] }): { order(): string[], count: number }`.
+- Preuves TV : `acceptCode('proof', { id: 'empreintes' | 'planning', answer })`. `CHAPTER_PROOFS = { 2: [...], 3: ['empreintes', 'planning'] }`.
 
-- [ ] **Step 1: Contenu**
-
-- Énigme d'accès : un indice sur le site désigne la pièce où cacher l'enveloppe (matériel n°1).
-- Lou : associer l'empreinte à une silhouette parmi celles de l'enveloppe.
-- Terry, Céline, Johan : remettre en ordre les événements du planning déchiré (chronologie des alibis).
-- « Pièce mystérieuse » : sur l'écran de Charly, une image de pièce avec un objet qui n'a rien à faire là ; il le cherche dans la vraie pièce, l'objet contient l'indice. Si Charly a quitté le jeu, la mission est affichée sur l'écran de Terry avec la même image.
-
-- [ ] **Step 2: Implémenter les modules et `print.html`**
-
-- [ ] **Step 3: Vérification manuelle**
-
-Imprimer `print.html`, cacher l'enveloppe, jouer le chapitre sans Charly (qui monte à l'étage). Expected : la mission avance avec Terry, Céline, Johan et Lou.
-
-- [ ] **Step 4: Commit**
-
-`git add . && git commit -m "feat: chapitre 3 et kit d'impression" && git push`
+- [x] **Step 1: Tests qui échouent** : deux cartes identiques à l'empreinte et trois leurres à un détail près ; chaque chronologie a une seule heure par événement, chaque indice est indispensable, la bande, les aides et la page disent la même chose ; la bande de Johan est dans la botte ; la zone de l'objet est assez grande pour Charly ; les deux preuves TV ; le tableau d'enquête marque deux pistes sans écarter personne.
+- [x] **Step 2: Implémenter** missions, TV, images, voix, kit d'impression.
+- [x] **Step 3: Vérification** : `npm test` (134 réussis), parcours Playwright des 5 joueurs et de la TV, aucun dépassement à 320, 768 et 844×390 px, TV 1920×1080 sans débordement.
+- [ ] **Step 4: Commit** : à faire par Léo (`git add . && git commit -m "feat: chapitre 3 et kit d'impression" && git push`). Il reste à imprimer `print.html`, cacher l'enveloppe et la botte, et jouer le chapitre sans Charly.
 
 ---
 

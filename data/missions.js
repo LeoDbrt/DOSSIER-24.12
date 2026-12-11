@@ -1,6 +1,7 @@
 // Contenu des missions. draft: true = texte ou média pas encore prêt (bloque release-check).
-// Les missions des chapitres 2, 3, 5 et 6 sont ajoutées dans leurs tâches.
-import { ALIBI_CODE } from './config.js';
+// Les missions des chapitres 5 et 6 sont ajoutées dans leurs tâches.
+import { ALIBI_CODE, PRINTS_CODE, PLANNING_CODE } from './config.js';
+import { SOLE_TARGET, TIMELINES } from './ch3.js';
 
 const voice = (ch, who, n) => ({ voice: `voice-${ch}-${who}-hint${n}` });
 
@@ -102,6 +103,29 @@ export const MISSIONS = [
     hints: [{ text: 'Cherchez ensemble quel témoin parle de quel lutin : un détail les relie.' },
             { text: 'Pour chaque lutin, notez de quelle heure à quelle heure un témoin était avec lui.' },
             { text: 'Demandez-vous si le témoin a vraiment vu le lutin au moment de la modification.' }] },
+
+  // ---- Chapitre 3 : les traces (preuves : empreintes, planning)
+  { id: 'ch3-charly', chapter: 3, player: 'charly', kind: 'mystery', rewardImage: 'scene-boot', answers: [],
+    hints: [voice('ch3', 'charly', 1), voice('ch3', 'charly', 2), voice('ch3', 'charly', 3)] },
+  { id: 'ch3-lou', chapter: 3, player: 'lou', kind: 'footprints', target: SOLE_TARGET,
+    suspects: ['sauveteur', 'popstar', 'technicien', 'coiffeur', 'pompon'], correct: ['technicien', 'pompon'], answers: [],
+    rewardText: `Preuve des empreintes : deux lutins portent ces bottes. Code : ${PRINTS_CODE}. Dis-le à l’écran commun.`,
+    hints: [{ text: 'Compare l’empreinte avec chaque carte de l’enveloppe, détail par détail : la pointe, les points, la bande, l’entaille.' },
+            { text: 'Trois cartes ressemblent beaucoup à l’empreinte mais il leur manque ou il leur change un détail.' },
+            { text: 'Deux cartes sont exactement pareilles que l’empreinte. Retourne-les : le lutin est dessiné au dos.' }] },
+  ...['terry', 'celine', 'johan'].map((who, i) => {
+    const clues = TIMELINES[who].clues.filter((c) => !c.given).map((c) => c.text);
+    return { id: `ch3-${who}`, chapter: 3, player: who, kind: 'chrono', timeline: who, answers: [],
+      rewardText: `Ton chiffre : ${PLANNING_CODE[i]} (${['le premier', 'le deuxième', 'le troisième'][i]}). Les deux autres détectives ont les autres chiffres : tapez les trois à l’écran commun.`,
+      hints: [{ text: 'Ton point de départ est écrit sur ta page. Chaque ligne de ta bande relie deux événements par un écart de temps : calcule l’heure de chacun.' },
+              { text: `Voici les deux premières lignes de ta bande. ${clues.slice(0, 2).join(' ')}` },
+              { text: `Voici la suite de ta bande. ${clues.slice(2).join(' ')}` }] };
+  }),
+  // Si Charly a quitté le jeu, Terry fait la même mission avec la même image (sa page l'explique).
+  { id: 'ch3-terry-botte', chapter: 3, player: 'terry', substituteFor: 'charly', kind: 'mystery', rewardImage: 'scene-boot', answers: [],
+    hints: [{ text: 'Regarde l’image comme si tu entrais dans la pièce : un objet n’a rien à y faire.' },
+            { text: 'Cherche un objet qui se porte aux pieds.' },
+            { text: 'C’est une botte de lutin. Retrouve la même dans la vraie pièce : elle cache une bande de papier.' }] },
 
   // ---- Chapitre 4 : les archives (un chiffre chacun, code final 56431)
   { id: 'ch4-terry', chapter: 4, player: 'terry', kind: 'caesar', digitFor: 'terry', digit: 4,

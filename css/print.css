@@ -1,0 +1,23 @@
+body.print { background: #fff; color: #10253b; }
+.print main { max-width: 60rem; margin: 0 auto; padding: 1.2rem; }
+.print h1, .print h2 { color: #10253b; }
+.print .action { font: inherit; font-size: 1.1rem; color: #fff; background: var(--green); border: 0; border-radius: 14px; padding: .7rem 1.4rem; cursor: pointer; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.sole-card { display: grid; grid-template-columns: 1fr 1fr; border: 2px dashed #7a8aa0; border-radius: 12px; overflow: hidden; break-inside: avoid; background: #fff; }
+.sole-face svg { display: block; width: 100%; height: auto; }
+.sole-back { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; padding: .4rem; background: #16385e; color: #fff; text-align: center; font-size: .85rem; border-left: 2px dashed #7a8aa0; }
+.sole-back img { width: 70%; height: auto; }
+.strips { display: flex; flex-direction: column; gap: .8rem; }
+.strip { display: flex; align-items: center; gap: .9rem; padding: .7rem 1.1rem; background: #f4efe6; border: 2px dashed #7a8aa0; break-inside: avoid;
+  clip-path: polygon(0 8%, 3% 0, 6% 9%, 9% 0, 12% 8%, 100% 0, 100% 100%, 12% 92%, 9% 100%, 6% 91%, 3% 100%, 0 92%); }
+.strip img { width: 3rem; height: 3rem; flex: none; }
+.strip ul { margin: 0; padding-left: 1.1rem; flex: 1; }
+.strip .where { flex: none; font-size: .8rem; color: #5a6b80; }
+.cellar figure { margin: 0; display: inline-block; text-align: center; } .cellar .qr { width: 13rem; }
+.cellar figcaption { font-weight: 800; font-size: 1.2rem; }
+@media print {
+  .print .no-print { display: none; }
+  .print main { padding: 0; max-width: none; }
+  .print section { break-before: auto; margin-bottom: 1.2rem; }
+}
+.print section { margin-top: 1.6rem; }

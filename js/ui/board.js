@@ -11,8 +11,10 @@ export function boardView(discovered) {
       const open = section.opensWith ? found.has(section.opensWith) : found.has(item.id);
       const cleared = section.id === 'suspects'
         && EVIDENCES.some((e) => found.has(e.id) && e.clears.includes(item.id));
+      const marks = open && section.id === 'suspects'
+        ? EVIDENCES.filter((e) => found.has(e.id) && e.marks?.includes(item.id)).map((e) => e.id) : [];
       return { id: item.id, found: open, label: open ? item.label : null,
-        image: open ? item.image ?? null : null, cleared: open && cleared };
+        image: open ? item.image ?? null : null, cleared: open && cleared, marks };
     }),
   }));
 }
@@ -42,7 +44,8 @@ export function createBoard(store) {
           return el('li', { class: `suspect-card${slot.found ? ' found' : ''}${slot.cleared ? ' cleared' : ''}`, 'data-slot': slot.id },
             el('div', {}, el('strong', {}, slot.found ? slot.label : '?'),
               slot.found ? el('span', {}, SUSPECTS.find((s) => s.id === slot.id).place) : null),
-            proof ? el('em', {}, 'Écarté', el('small', {}, proofNames.find((p) => p.id === proof.id).label)) : null);
+            proof ? el('em', {}, 'Écarté', el('small', {}, proofNames.find((p) => p.id === proof.id).label))
+              : slot.marks.length ? el('em', { class: 'mark' }, 'Piste', el('small', {}, slot.marks.map((id) => proofNames.find((p) => p.id === id).label).join(', '))) : null);
         })));
     },
   };

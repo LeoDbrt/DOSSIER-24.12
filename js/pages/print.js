@@ -1,0 +1,46 @@
+// Kit d'impression du meneur de jeu : cartes « dessous de botte », bandes du planning, QR code de la porte du sous-sol.
+import { el } from '../ui/dom.js';
+import { renderQr } from '../ui/qr.js';
+import { buildFinalLink } from '../lib/links.js';
+import { soleSvg } from '../lib/soles.js';
+import { img } from '../../data/assets.js';
+import { SUSPECTS } from '../../data/suspects.js';
+import { SOLES, STRIPS, ROOMS, ENVELOPE_ROOM } from '../../data/ch3.js';
+
+export function bootPrint(win = window) {
+  const app = win.document.getElementById('app');
+  const base = new URL('./', win.location.href).href;
+
+  const soleCard = (id) => {
+    const front = el('div', { class: 'sole-face' });
+    front.innerHTML = soleSvg(SOLES[id]);
+    return el('div', { class: 'sole-card', 'data-suspect': id },
+      front,
+      el('div', { class: 'sole-back' }, el('img', { src: img(`silhouette-${id}`), alt: '' }),
+        el('span', {}, SUSPECTS.find((s) => s.id === id).label)));
+  };
+  const strip = (s) => el('div', { class: 'strip', 'data-strip': s.id },
+    el('img', { src: img(`symbol-${s.mark}`), alt: '' }),
+    el('ul', {}, s.lines.map((line) => el('li', {}, line))),
+    el('span', { class: 'where no-print' }, s.inBoot ? 'À glisser dans la botte' : 'À mettre dans l’enveloppe'));
+  const qr = el('div', { class: 'qr' });
+  queueMicrotask(() => renderQr(qr, buildFinalLink(base), 260));
+
+  app.replaceChildren(
+    el('header', { class: 'no-print' },
+      el('h1', {}, 'Kit d’impression'),
+      el('p', {}, `Imprime cette page, découpe suivant les pointillés, puis cache l’enveloppe dans ${ROOMS[ENVELOPE_ROOM].label}. Pose la botte (avec la bande de Johan) à l’endroit montré sur l’image de la pièce mystérieuse.`),
+      el('button', { type: 'button', class: 'action', onclick: () => win.print() }, 'Imprimer')),
+    el('section', {},
+      el('h2', {}, 'Enveloppe : 5 cartes « dessous de botte »'),
+      el('p', { class: 'no-print' }, 'Plie chaque carte en deux (semelle devant, lutin derrière) ou imprime en recto-verso.'),
+      el('div', { class: 'cards' }, Object.keys(SOLES).map(soleCard))),
+    el('section', {},
+      el('h2', {}, 'Planning déchiré : 6 bandes'),
+      el('p', { class: 'no-print' }, '5 bandes vont dans l’enveloppe. La bande marquée du cadeau (Johan) va dans la botte.'),
+      el('div', { class: 'strips' }, STRIPS.map(strip))),
+    el('section', { class: 'cellar' },
+      el('h2', {}, 'Porte du sous-sol'),
+      el('p', { class: 'no-print' }, 'À coller sur la porte, côté joueurs.'),
+      el('figure', {}, qr, el('figcaption', {}, 'L’atelier secret'))));
+}

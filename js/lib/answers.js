@@ -2,7 +2,9 @@
 import { MISSIONS } from '../../data/missions.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
-import { CODE_ORDER, PROOFS, MODIFICATION_HOUR } from '../../data/config.js';
+import { CODE_ORDER, PROOFS, MODIFICATION_HOUR, PRINTS_CODE, PLANNING_CODE } from '../../data/config.js';
+import { SUSPECTS } from '../../data/suspects.js';
+import { TIMELINES } from '../../data/ch3.js';
 import { VOICES } from '../../data/voices.js';
 import { solidAlibis } from './alibis.js';
 import { DECK } from '../missions/ch1-charly.js';
@@ -26,6 +28,13 @@ const ANSWER = {
     return `Choisir « ${name} » et l’heure ${MODIFICATION_HOUR} h : reçoit le chiffre ${digit}`;
   },
   caesar: (m) => m.answers[0].toUpperCase(),
+  mystery: () => 'Toucher la botte dans l’image de la pièce, puis retrouver la vraie botte : elle contient la bande de Johan',
+  footprints: (m) => `Choisir ${m.correct.map((id) => SUSPECTS.find((s) => s.id === id).label).join(' et ')} : reçoit le code ${PRINTS_CODE}`,
+  chrono: (m) => {
+    const t = TIMELINES[m.timeline];
+    const label = (id) => t.events.find((e) => e.id === id).label;
+    return `${t.order.map(label).join(' → ')} : reçoit le chiffre ${PLANNING_CODE[['terry', 'celine', 'johan'].indexOf(m.player)]}`;
+  },
 };
 
 const voiceText = (id) => (VOICES[id] ? `(voix) ${VOICES[id]}` : '(voix) texte à écrire');
@@ -47,6 +56,7 @@ function tvCodes(n) {
     return [{ label: 'Les 5 symboles (ordre libre)', code: symbols.join(', ') }];
   }
   if (n === 2) return [{ label: 'Les alibis (Céline puis Johan)', code: PROOFS.alibi22h[0] }, { label: 'Le studio pop (Lou)', code: PROOFS.studio[0] }];
+  if (n === 3) return [{ label: 'Les empreintes (Lou)', code: PRINTS_CODE }, { label: 'Le planning (Terry, Céline, Johan)', code: PLANNING_CODE }];
   if (n === 5) {
     const code = CODE_ORDER.map((p) => MISSIONS.find((m) => m.chapter === 4 && m.digitFor === p).digit).join('');
     return [{ label: 'Code secret du Pôle Nord', code }];

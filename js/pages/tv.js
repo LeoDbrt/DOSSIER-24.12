@@ -7,7 +7,8 @@ import { buildPlayerLink, buildChapterLink } from '../lib/links.js';
 import { MISSIONS } from '../../data/missions.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
-import { CODE_ORDER, PROOFS } from '../../data/config.js';
+import { CODE_ORDER, PROOFS, CHAPTER_PROOFS } from '../../data/config.js';
+import { ROOMS, ENVELOPE_ROOM } from '../../data/ch3.js';
 import { el, clear } from '../ui/dom.js';
 import { renderQr } from '../ui/qr.js';
 import { mountKeypad } from '../ui/keypad.js';
@@ -18,8 +19,11 @@ import { consumeReset } from '../lib/reset.js';
 const REGISTRY_SYMBOLS = MISSIONS.filter((m) => m.chapter === 1).map((m) => m.symbol);
 const DECOYS = ['candle', 'candy', 'sled', 'mitten', 'moon'];
 const KEYPAD_SYMBOLS = ['moon', 'star', 'candy', 'bell', 'mitten', 'snowflake', 'sled', 'tree', 'candle', 'gift'];
-// Cartes du chapitre 2 : noms neutres, pour ne rien révéler avant la découverte.
-const PROOF_CARDS = { alibi22h: ['Les alibis', '2 chiffres'], studio: ['Le studio pop', '3 chiffres'] };
+// Cartes des preuves (chapitres 2 et 3) : noms neutres, pour ne rien révéler avant la découverte.
+const PROOF_CARDS = { alibi22h: ['Les alibis', '2 chiffres'], studio: ['Le studio pop', '3 chiffres'],
+  empreintes: ['Les empreintes', '3 chiffres'], planning: ['Le planning', '3 chiffres'] };
+const PROOF_PANELS = { 2: { title: 'Réparez le registre', done: 'Le registre est réparé !' },
+  3: { title: 'Rassemblez les traces', done: 'Les traces sont rassemblées !' } };
 const FINAL_CODE = CODE_ORDER.map((p) => MISSIONS.find((m) => m.chapter === 4 && m.digitFor === p).digit).join('');
 
 // Un QR code qui pointe vers « localhost » est illisible pour un téléphone : il faut l'adresse Wi-Fi du PC.
@@ -80,21 +84,27 @@ export function bootTv(win = window) {
       stopKeypad = mountKeypad(panel, { mode: 'symbols', symbols: KEYPAD_SYMBOLS, max: 5, unique: true,
         submit: (v) => acceptCode('registry', v),
         onOk: () => { board.discover('registry', 'suspects-open', ...REGISTRY_SYMBOLS.map((s) => `sym-${s}`)); goChapter(2, 'Le registre est ouvert !'); } });
-    } else if (chapter === 2) {
+    } else if (CHAPTER_PROOFS[chapter]) {
+      const ids = CHAPTER_PROOFS[chapter];
       const found = board.discovered();
-      panel.append(el('h2', {}, 'Réparez le registre'),
-        el('div', { class: 'proofs' }, Object.entries(PROOF_CARDS).map(([id, [title, size]]) =>
-          el('div', { class: `proof${found.includes(id) ? ' done' : ''}`, 'data-proof': id },
-            el('strong', {}, title), el('span', {}, found.includes(id) ? '✓ Trouvé' : `Code à ${size}`)))));
+      if (chapter === 3) panel.classList.add('compact');
+      panel.append(el('h2', {}, PROOF_PANELS[chapter].title),
+        chapter === 3 ? el('div', { class: 'riddle' }, el('strong', {}, 'Où le lutin a-t-il caché son enveloppe ?'),
+          el('p', {}, ROOMS[ENVELOPE_ROOM].riddle)) : null,
+        el('div', { class: 'proofs' }, ids.map((id) => {
+          const [title, size] = PROOF_CARDS[id];
+          return el('div', { class: `proof${found.includes(id) ? ' done' : ''}`, 'data-proof': id },
+            el('strong', {}, title), el('span', {}, found.includes(id) ? '✓ Trouvé' : `Code à ${size}`));
+        })));
       stopKeypad = mountKeypad(panel, { mode: 'digits', max: 3,
         submit: (v) => {
-          const hit = Object.keys(PROOFS).find((id) => !board.discovered().includes(id) && acceptCode('proof', { id, answer: v.join('') }).ok);
+          const hit = ids.find((id) => !board.discovered().includes(id) && acceptCode('proof', { id, answer: v.join('') }).ok);
           return hit ? { ok: true, id: hit } : { ok: false };
         },
         onOk: ({ id }) => {
           board.discover(id);
-          const all = Object.keys(PROOFS).every((p) => board.discovered().includes(p));
-          if (all) goChapter(3, 'Le registre est réparé !'); else { flash = 'Preuve notée !'; save(); render(); }
+          if (ids.every((p) => board.discovered().includes(p))) goChapter(chapter + 1, PROOF_PANELS[chapter].done);
+          else { flash = 'Preuve notée !'; save(); render(); }
         } });
     } else if (chapter === 5) {
       panel.append(el('h2', {}, 'Code secret du Pôle Nord'), el('p', { class: 'help' }, '5 chiffres, un par détective.'));
@@ -114,7 +124,7 @@ export function bootTv(win = window) {
   function renderPlay() {
     const suspects = el('section', { class: 'suspect-panel' });
     const panel = el('section', { class: 'entry' });
-    const hasEntry = [1, 2, 5].includes(chapter);
+    const hasEntry = [1, 2, 3, 5].includes(chapter);
     clear(app).append(el('main', { class: 'play' },
       el('header', { class: 'bar' },
         el('div', {}, el('p', { class: 'kicker' }, `Chapitre ${chapter} sur ${CHAPTERS.length}`), el('h1', {}, CHAPTERS[chapter - 1].title)),

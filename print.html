@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Kit d’impression</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body class="print">
+  <main id="app"><p>Chargement…</p></main>
+  <script type="module">
+    import { bootPrint } from './js/pages/print.js';
+    bootPrint();
+  </script>
+</body>
+</html>

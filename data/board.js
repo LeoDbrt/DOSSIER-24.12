@@ -9,7 +9,7 @@ export const BOARD_SECTIONS = [
     items: Object.entries(SYMBOL_LABELS).map(([s, label]) => ({ id: `sym-${s}`, label, image: `symbol-${s}` })) },
   { id: 'evidence', title: 'Preuves',
     items: EVIDENCES.map((e) => ({ id: e.id, label: { alibi22h: 'Alibis de 22 h', studio: 'Dossier du studio pop',
-      empreintes: 'Empreintes', melodie: 'Mélodie' }[e.id] ?? e.id })) },
+      empreintes: 'Empreintes', planning: 'Planning de la nuit', melodie: 'Mélodie' }[e.id] ?? e.id })) },
   { id: 'suspects', title: 'Suspects', opensWith: 'suspects-open',
     items: SUSPECTS.map((s) => ({ id: s.id, label: s.label })) },
   { id: 'code', title: 'Code secret',
