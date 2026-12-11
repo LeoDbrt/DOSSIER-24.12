@@ -63,3 +63,18 @@ input[type=text], input[type=tel], input[type=number] { font: inherit; width: 10
 .round-count { font-weight: 800; font-size: 1.2rem; color: var(--gold); }
 .log-line { font-size: .85rem; line-height: 1.5; padding: .35rem 0; border-bottom: 1px dashed #7CFFB255; }
 .log-line:last-child { border-bottom: 0; }
+
+/* Scanner de QR codes */
+.header .who-box { flex: 1; min-width: 0; }
+.header .who, .header .role { overflow-wrap: anywhere; }
+.header .scan-btn { flex: none; min-height: 48px; min-width: 48px; padding: .3rem .7rem; display: inline-flex; align-items: center; gap: .4rem; }
+.header .scan-btn img { width: 32px; height: 32px; }
+body.scanning { overflow: hidden; }
+.scanner { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; background: rgba(8, 12, 26, .96); overflow-y: auto; }
+.scan-box { position: relative; width: min(100%, 26rem); aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: #000; }
+.scan-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scan-frame { position: absolute; inset: 14%; border: 4px solid var(--gold); border-radius: 14px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .35); pointer-events: none; }
+.scan-msg { margin: 0; min-height: 3em; max-width: 26rem; text-align: center; font-size: 1.05rem; }
+.scan-photo { position: relative; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.scan-file { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font-size: 0; }
+@media (max-height: 480px) and (orientation: landscape) { .scanner { flex-direction: row; flex-wrap: wrap; } .scan-box { width: min(46vh, 14rem); } }

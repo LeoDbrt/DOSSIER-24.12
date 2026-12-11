@@ -10,6 +10,7 @@ import { el, clear } from '../ui/dom.js';
 import { confirmScreen, switchScreen, pickScreen, profileScreen, roleScreen } from '../ui/identity.js';
 import { mountMissions } from '../ui/mission-host.js';
 import { consumeReset } from '../lib/reset.js';
+import { openScanner, scanButton } from '../ui/scanner.js';
 
 const playerOf = (id) => PLAYERS.find((p) => p.id === id);
 
@@ -69,7 +70,8 @@ export function bootDetective(win = window) {
     const content = el('div', { class: 'screen' });
     clear(app).append(
       el('header', { class: 'header' }, el('img', { src: img(`avatar-${identity.avatarId}`), alt: '' }),
-        el('div', {}, el('div', { class: 'who' }, identity.detectiveName), el('div', { class: 'role' }, player.roleName))),
+        el('div', { class: 'who-box' }, el('div', { class: 'who' }, identity.detectiveName), el('div', { class: 'role' }, player.roleName)),
+        scanButton(() => openScanner({ win }))),
       ...(opened.length > 1 ? [el('nav', { class: 'tabs' }, opened.map((n) => el('button', { type: 'button',
         class: `btn${n === chapter ? ' selected' : ''}`, onclick: () => { viewChapter = n; home(); } }, `Chapitre ${n}`)))] : []),
       content);

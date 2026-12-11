@@ -20,6 +20,7 @@ export const IMAGES = {
   'ui-quit': 'assets/img/ui/quit.svg',
   'ui-yes': 'assets/img/ui/yes.svg',
   'ui-no': 'assets/img/ui/no.svg',
+  'ui-camera': 'assets/img/ui/camera.svg',
   'avatar-lutin': 'assets/img/avatars/lutin.svg',
   'avatar-renne': 'assets/img/avatars/renne.svg',
   'avatar-pingouin': 'assets/img/avatars/pingouin.svg',
