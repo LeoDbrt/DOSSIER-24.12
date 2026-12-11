@@ -41,3 +41,6 @@ body.admin #app { max-width: 60rem; margin: 0 auto; padding: 1rem; }
   .admin figure { border: 1px solid #999; width: 40mm; }
   .admin .qr-group { break-inside: avoid; }
 }
+.admin .chapter-fold > summary { color: var(--text); justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.admin .chapter-fold > summary h2 { margin: 0; font-size: 1.2rem; }
+.admin .chapter-fold[open] > summary { margin-bottom: .4rem; }

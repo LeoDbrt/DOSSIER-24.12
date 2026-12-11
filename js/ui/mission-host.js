@@ -2,7 +2,9 @@
 import { el, clear } from './dom.js';
 import { img } from '../../data/assets.js';
 import { MISSIONS } from '../../data/missions.js';
-import { CODE_ORDER } from '../../data/config.js';
+import { CODE_ORDER, EXIT_CODE } from '../../data/config.js';
+import { verifyExitCode } from '../lib/codes.js';
+import { iconButton } from './identity.js';
 import { TEXTS } from '../../data/texts.js';
 import { createAudioPlayer } from './audio.js';
 import { mountHints } from './hints-ui.js';
@@ -29,10 +31,9 @@ export async function mountMissions(container, { chapter, player, state }) {
   const cleanups = [() => audioPlayer.stop()];
   const list = missionsFor(player.id, chapter);
   if (list.length === 0) container.append(el('p', { class: 'muted' }, 'Rien à faire ici pour le moment. Écoute les autres !'));
-  for (const mission of list) {
-    const card = el('section', { class: 'mission', 'data-mission': mission.id });
-    container.append(card);
-    if (state.isMissionDone(mission.id)) { const r = el('div'); card.append(r); renderReward(r, mission); continue; }
+  async function mountOne(mission, card) {
+    clear(card);
+    if (state.isMissionDone(mission.id)) { const r = el('div'); card.append(r); renderReward(r, mission); return; }
     const body = el('div');
     const hintsBox = el('div');
     card.append(body, hintsBox);
@@ -51,6 +52,27 @@ export async function mountMissions(container, { chapter, player, state }) {
       console.error(`Mission ${mission.id} : chargement impossible`, err);
       clear(body).append(el('p', { class: 'muted' }, 'Cette mission arrive bientôt.'));
     }
+  }
+
+  // Mission qui remplace celle d'un petit parti du jeu : cachée tant qu'un adulte n'entre pas le code.
+  // (Les appareils ne se parlent pas : le téléphone de Terry ne peut pas savoir que Charly a quitté.)
+  function lockedCard(mission, card) {
+    const message = el('p', { class: 'error', role: 'status' });
+    const input = el('input', { type: 'tel', inputmode: 'numeric', maxlength: '8', placeholder: 'Code des grands', 'aria-label': 'Code des grands' });
+    clear(card).append(el('div', { class: 'center-block' },
+      el('p', { class: 'muted' }, 'Mission en plus, seulement si un petit a quitté le jeu. Demande à un grand.'),
+      input, message,
+      iconButton('ui-yes', 'Débloquer', () => {
+        if (verifyExitCode(input.value, EXIT_CODE) && input.value.trim() !== '') { state.unlockSubstitute(mission.id); mountOne(mission, card); }
+        else message.textContent = 'Ce n’est pas le bon code.';
+      })));
+  }
+
+  for (const mission of list) {
+    const card = el('section', { class: 'mission', 'data-mission': mission.id });
+    container.append(card);
+    if (mission.substituteFor && !state.isMissionDone(mission.id) && !state.isSubstituteUnlocked(mission.id)) { lockedCard(mission, card); continue; }
+    await mountOne(mission, card);
   }
   return () => cleanups.forEach((fn) => fn());
 }

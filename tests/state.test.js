@@ -32,3 +32,12 @@ test('l’état retient le départ du jeu (bouton quitter)', () => {
   assert.equal(g.hasQuit(), false); g.setQuit(true); assert.equal(g.hasQuit(), true);
   g.reset(); assert.equal(g.hasQuit(), false);
 });
+
+test('une mission de remplacement reste verrouillée tant qu’un adulte ne l’a pas débloquée sur cet appareil', () => {
+  const store = createStore(null);
+  const state = createGameState(store);
+  assert.equal(state.isSubstituteUnlocked('ch3-terry-botte'), false);
+  state.unlockSubstitute('ch3-terry-botte');
+  assert.equal(createGameState(store).isSubstituteUnlocked('ch3-terry-botte'), true);
+  assert.equal(createGameState(store).isSubstituteUnlocked('autre'), false);
+});

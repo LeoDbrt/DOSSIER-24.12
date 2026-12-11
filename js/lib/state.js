@@ -16,6 +16,9 @@ export function createGameState(store) {
       if (!list.includes(id)) store.set('missionsDone', [...list, id]);
     },
     isMissionDone: (id) => missionsDone().includes(id),
+    // Missions de remplacement (ex. Terry reprend la mission de Charly) : débloquées par un adulte, appareil par appareil.
+    isSubstituteUnlocked: (id) => store.get('subUnlocked', []).includes(id),
+    unlockSubstitute(id) { const l = store.get('subUnlocked', []); if (!l.includes(id)) store.set('subUnlocked', [...l, id]); },
     hasQuit: () => store.get('quit', false) === true,
     setQuit(value) { store.set('quit', Boolean(value)); },
     reset() {
