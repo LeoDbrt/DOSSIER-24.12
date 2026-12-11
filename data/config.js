@@ -13,3 +13,6 @@ export const PLANNING_CODE = '729';
 export const PROOFS = { alibi22h: [ALIBI_CODE], studio: ['417'], empreintes: [PRINTS_CODE], planning: [PLANNING_CODE] };
 // Preuves demandées à la TV pendant chaque chapitre : le chapitre suivant s'ouvre quand elles sont toutes trouvées.
 export const CHAPTER_PROOFS = { 2: ['alibi22h', 'studio'], 3: ['empreintes', 'planning'] };
+// Porte du sous-sol : le QR code collé dessus ouvre l'atelier secret seulement avec ce code.
+// Il s'affichera sur l'écran commun à la fin de l'enquête (chapitre 6) ; il est aussi dans la page admin.
+export const CAVE_CODE = '3607';

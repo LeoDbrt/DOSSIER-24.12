@@ -11,7 +11,7 @@ import { melodyToWav } from '../lib/wav.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
 import { MISSIONS } from '../../data/missions.js';
-import { EXIT_CODE } from '../../data/config.js';
+import { EXIT_CODE, CAVE_CODE } from '../../data/config.js';
 import { IMAGES, AUDIO } from '../../data/assets.js';
 import { NOTES } from '../../data/notes.js';
 import { VOICES, VOICE_PENDING } from '../../data/voices.js';
@@ -30,6 +30,7 @@ export function bootAdmin(win = window) {
     return [
       card('À garder sous la main',
         el('p', {}, 'Code pour quitter le jeu (Charly et Lou) : ', el('strong', { class: 'code' }, EXIT_CODE)),
+        el('p', {}, 'Code de la porte du sous-sol (QR de l’atelier secret) : ', el('strong', { class: 'code' }, CAVE_CODE)),
         el('ul', {}, PLAYERS.filter((p) => p.giftAtMinute).map((p) => el('li', {}, `Cadeau de ${p.firstName} : vers ${p.giftAtMinute} min`)),
           el('li', {}, 'Les autres cadeaux : à la fin, puis les 2 bonus'))),
       ...answerSheet().map((c) => card(`Chapitre ${c.n} : ${c.title}`,

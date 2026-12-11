@@ -11,6 +11,9 @@ import { confirmScreen, switchScreen, pickScreen, profileScreen, roleScreen } fr
 import { mountMissions } from '../ui/mission-host.js';
 import { consumeReset } from '../lib/reset.js';
 import { openScanner, scanButton } from '../ui/scanner.js';
+import { createCaveLock } from '../lib/cave-lock.js';
+import { CAVE_CODE } from '../../data/config.js';
+import { iconButton } from '../ui/identity.js';
 
 const playerOf = (id) => PLAYERS.find((p) => p.id === id);
 
@@ -85,7 +88,22 @@ export function bootDetective(win = window) {
   }
 
   async function showFinal() {
+    const lock = createCaveLock(store, CAVE_CODE);
+    if (!lock.isOpen()) { showDoor(lock); return; }
     try { const mod = await import('../ui/cave.js'); mod.mountCave(app, { state }); }
-    catch { clear(app).append(el('section', { class: 'screen center' }, el('h1', {}, 'L’atelier secret'), el('p', {}, 'Bravo, les détectives !'))); }
+    catch { clear(app).append(el('section', { class: 'screen center' }, el('h1', {}, 'L’atelier secret'), el('p', {}, 'Cette partie du jeu n’est pas encore prête.'))); }
+  }
+
+  // La porte reste fermée tant que le code (donné par l'écran commun à la fin de l'enquête) n'a pas été tapé.
+  function showDoor(lock) {
+    const message = el('p', { class: 'error', role: 'status' });
+    const input = el('input', { type: 'tel', inputmode: 'numeric', maxlength: '8', placeholder: 'Code de la porte', 'aria-label': 'Code de la porte' });
+    clear(app).append(el('section', { class: 'screen center' },
+      el('h1', {}, 'La porte est verrouillée'),
+      el('p', {}, 'Terminez l’enquête sur l’écran commun : le code de la porte s’y affichera.'),
+      input, message,
+      iconButton('ui-yes', 'Ouvrir', () => {
+        if (lock.tryOpen(input.value)) showFinal(); else message.textContent = 'Ce n’est pas le bon code.';
+      }, 'primary')));
   }
 }
