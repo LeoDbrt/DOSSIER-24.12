@@ -6,6 +6,7 @@ import { CODE_ORDER, EXIT_CODE } from '../../data/config.js';
 import { verifyExitCode } from '../lib/codes.js';
 import { iconButton } from './identity.js';
 import { TEXTS } from '../../data/texts.js';
+import { PLAYERS } from '../../data/players.js';
 import { createAudioPlayer } from './audio.js';
 import { mountHints } from './hints-ui.js';
 import { mountQuitChoice } from './quit.js';
@@ -54,13 +55,13 @@ export async function mountMissions(container, { chapter, player, state }) {
     }
   }
 
-  // Mission qui remplace celle d'un petit parti du jeu : cachée tant qu'un adulte n'entre pas le code.
+  // Mission qui remplace celle d'un joueur parti du jeu : cachée tant qu'un adulte n'entre pas le code.
   // (Les appareils ne se parlent pas : le téléphone de Terry ne peut pas savoir que Charly a quitté.)
   function lockedCard(mission, card) {
     const message = el('p', { class: 'error', role: 'status' });
-    const input = el('input', { type: 'tel', inputmode: 'numeric', maxlength: '8', placeholder: 'Code des grands', 'aria-label': 'Code des grands' });
+    const input = el('input', { type: 'tel', inputmode: 'numeric', maxlength: '8', placeholder: 'Code de l’organisateur', 'aria-label': 'Code de l’organisateur' });
     clear(card).append(el('div', { class: 'center-block' },
-      el('p', { class: 'muted' }, 'Mission en plus, seulement si un petit a quitté le jeu. Demande à un grand.'),
+      el('p', { class: 'muted' }, `Si ${PLAYERS.find((p) => p.id === mission.substituteFor)?.firstName ?? 'un autre joueur'} a quitté le jeu, tu as une mission en plus. Demande le code à Léo, l’organisateur.`),
       input, message,
       iconButton('ui-yes', 'Débloquer', () => {
         if (verifyExitCode(input.value, EXIT_CODE) && input.value.trim() !== '') { state.unlockSubstitute(mission.id); mountOne(mission, card); }
