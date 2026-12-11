@@ -182,3 +182,7 @@ test('feuille de réponses : chapitre 3', () => {
   assert.deepEqual(sheet.tv.map((t) => t.code), [PRINTS_CODE, PLANNING_CODE]);
   assert.match(sheet.tv[0].label, /empreintes/i);
 });
+
+test('ENVELOPE_ROOM est l’identifiant d’une pièce de ROOMS (sinon les pages TV, admin et impression ne se chargent pas)', () => {
+  assert.ok(Object.hasOwn(ROOMS, ENVELOPE_ROOM), `ENVELOPE_ROOM = « ${ENVELOPE_ROOM} », identifiants possibles : ${Object.keys(ROOMS).join(', ')}`);
+});

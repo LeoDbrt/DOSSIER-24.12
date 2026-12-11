@@ -1,7 +1,7 @@
 // Chapitre 3, « Les traces » : contenu des énigmes et du matériel à imprimer. Tout se règle ici.
 
 // ---- Où cacher l'enveloppe. Léo choisit la pièce ici ; l'énigme s'affiche à la TV sans la nommer.
-export const ENVELOPE_ROOM = 'entrée';
+export const ENVELOPE_ROOM = 'entree'; // identifiants possibles : salon, cuisine, entree, salle, bureau
 export const ROOMS = {
   salon: { label: 'le salon', keyword: 'salon',
     riddle: 'Là où toute la famille se serre sur le canapé pour regarder des histoires, un lutin a glissé une enveloppe. Cherchez là où les coussins sont les plus moelleux.' },
