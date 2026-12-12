@@ -62,7 +62,7 @@ function tvCodes(n) {
   }
   if (n === 2) return [{ label: 'Les alibis (Céline puis Johan)', code: PROOFS.alibi22h[0] }, { label: 'Le studio pop (Lou)', code: PROOFS.studio[0] }];
   if (n === 3) return [{ label: 'Les empreintes (Lou)', code: PRINTS_CODE }, { label: 'Le planning (Terry, Céline, Johan)', code: PLANNING_CODE }];
-  if (n === 5) {
+  if (n === 4) {
     const code = CODE_ORDER.map((p) => MISSIONS.find((m) => m.chapter === 4 && m.digitFor === p).digit).join('');
     return [{ label: 'Code secret du Pôle Nord', code }];
   }

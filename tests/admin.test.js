@@ -32,12 +32,12 @@ test('réponses et codes TV du chapitre 2', () => {
   assert.match(mission('ch2-johan').answer, /coiffeur.*22 h.*chiffre 8/);
   assert.deepEqual(chapter(2).tv.map((t) => t.code), ['58', '417']);
 });
-test('code final du chapitre 5, et chapitres pas encore construits signalés', () => {
-  assert.equal(chapter(5).tv[0].code, '56431');
+test('code final saisi à la TV pendant le chapitre 4, et chapitres pas encore construits signalés', () => {
+  assert.equal(chapter(4).tv[0].code, '56431');
+  assert.equal(chapter(5).tv.length, 0);
   assert.equal(chapter(6).missions.length, 0);
   assert.equal(chapter(1).tv.length, 1);
   assert.equal(chapter(3).tv.length, 2);
-  assert.equal(chapter(4).tv.length, 0);
 });
 test('les aides vocales affichent le texte du Père Noël quand il est écrit', () => {
   assert.match(mission('ch1-charly').hints[2], /traîneaux/);

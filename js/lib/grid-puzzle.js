@@ -8,6 +8,8 @@ function satisfies(assign, clue) {
   if (clue.kind === 'is') return assign[clue.row] === clue.col;
   if (clue.kind === 'not') return assign[clue.row] !== clue.col;
   if (clue.kind === 'notAny') return !clue.cols.includes(assign[clue.row]);
+  if (clue.kind === 'either') return clue.cols.includes(assign[clue.row]);
+  if (clue.kind === 'colNotAny') return !clue.rows.some((row) => assign[row] === clue.col);
   throw new Error(`indice inconnu : ${clue.kind}`);
 }
 export function solveGrid(rows, cols, clues) {

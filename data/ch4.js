@@ -13,11 +13,11 @@ export const GRID = {
   cols: ['masque', 'brushing', 'massage', 'vernis'],
   colLabels: { masque: 'Masque', brushing: 'Brushing', massage: 'Massage', vernis: 'Vernis' },
   clues: [
-    { kind: 'notAny', row: 'Comète', cols: ['masque', 'brushing'], text: 'Comète ne veut ni masque ni brushing.' },
-    { kind: 'notAny', row: 'Flocon', cols: ['massage', 'brushing'], text: 'Flocon ne veut ni massage ni brushing.' },
-    { kind: 'not', row: 'Éclair', col: 'vernis', text: 'Éclair n’aime pas le vernis.' },
-    { kind: 'not', row: 'Givre', col: 'masque', text: 'Givre ne veut pas de masque.' },
-    { kind: 'not', row: 'Flocon', col: 'masque', text: 'Flocon déteste le masque.' },
+    { kind: 'not', row: 'Comète', col: 'masque', text: 'Comète ne veut pas de masque.' },
+    { kind: 'either', row: 'Éclair', cols: ['masque', 'massage'], text: 'Éclair hésite entre le masque et le massage.' },
+    { kind: 'notAny', row: 'Flocon', cols: ['masque', 'brushing'], text: 'Flocon ne veut ni masque ni brushing.' },
+    { kind: 'colNotAny', col: 'brushing', rows: ['Comète', 'Flocon'], text: 'Ni Comète ni Flocon ne prennent le brushing.' },
+    { kind: 'colNotAny', col: 'massage', rows: ['Flocon', 'Givre'], text: 'Ni Flocon ni Givre ne prennent le massage.' },
   ],
   solution: { Comète: 'massage', Éclair: 'masque', Flocon: 'vernis', Givre: 'brushing' },
 };

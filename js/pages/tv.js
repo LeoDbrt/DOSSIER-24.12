@@ -106,11 +106,11 @@ export function bootTv(win = window) {
           if (ids.every((p) => board.discovered().includes(p))) goChapter(chapter + 1, PROOF_PANELS[chapter].done);
           else { flash = 'Preuve notée !'; save(); render(); }
         } });
-    } else if (chapter === 5) {
-      panel.append(el('h2', {}, 'Code secret du Pôle Nord'), el('p', { class: 'help' }, '5 chiffres, un par détective.'));
+    } else if (chapter === 4) {
+      panel.append(el('h2', {}, 'Code secret du Pôle Nord'), el('p', { class: 'help' }, '5 chiffres, un par détective. Chacun lit le sien sur son téléphone, avec sa place dans le code.'));
       stopKeypad = mountKeypad(panel, { mode: 'digits', max: 5,
         submit: (v) => acceptCode('ch5', v),
-        onOk: () => { board.discover(...[1, 2, 3, 4, 5].map((i) => `digit-${i}`)); goChapter(6, 'La carte du Pôle Nord s’ouvre.'); } });
+        onOk: () => { board.discover(...[1, 2, 3, 4, 5].map((i) => `digit-${i}`)); goChapter(5, 'La carte du Pôle Nord s’ouvre.'); } });
     } else return false;
     return true;
   }
@@ -124,7 +124,7 @@ export function bootTv(win = window) {
   function renderPlay() {
     const suspects = el('section', { class: 'suspect-panel' });
     const panel = el('section', { class: 'entry' });
-    const hasEntry = [1, 2, 3, 5].includes(chapter);
+    const hasEntry = [1, 2, 3, 4].includes(chapter);
     clear(app).append(el('main', { class: 'play' },
       el('header', { class: 'bar' },
         el('div', {}, el('p', { class: 'kicker' }, `Chapitre ${chapter} sur ${CHAPTERS.length}`), el('h1', {}, CHAPTERS[chapter - 1].title)),
@@ -148,8 +148,8 @@ export function bootTv(win = window) {
   function render() { stopKeypad(); stopKeypad = () => {}; return view === 'wall' ? renderWall() : renderPlay(); }
   win.document.addEventListener('keydown', (e) => {
     if (view !== 'play' || e.ctrlKey || e.altKey) return;
-    if (e.key === 'ArrowRight' && chapter !== 1 && chapter !== 5) goChapter(chapter + 1);
-    if (e.key === 'ArrowLeft' && chapter !== 1 && chapter !== 5) goChapter(chapter - 1);
+    if (e.key === 'ArrowRight' && chapter !== 1 && chapter !== 4) goChapter(chapter + 1);
+    if (e.key === 'ArrowLeft' && chapter !== 1 && chapter !== 4) goChapter(chapter - 1);
   });
   render();
 }

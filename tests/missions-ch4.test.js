@@ -48,14 +48,20 @@ test('Terry : le message, le mot connu et l’exemple de l’aide-mémoire sont 
   assert.equal(checkAnswer('Quatre', t.answers), true);
   assert.equal(checkAnswer('4', t.answers), true);
 });
-test('Céline : la grille a une seule solution ; au plus un des 5 indices est superflu (indice de confort)', () => {
+test('Céline : solution unique, les 5 indices sont tous nécessaires, aucun ne donne une réponse directe', () => {
   assert.equal(GRID.clues.length, 5);
   const solutions = solveGrid(GRID.rows, GRID.cols, GRID.clues);
   assert.equal(solutions.length, 1);
-  const needed = GRID.clues.filter((_, i) => solveGrid(GRID.rows, GRID.cols, GRID.clues.filter((__, j) => j !== i)).length > 1);
-  assert.ok(needed.length >= 4, `${needed.length} indices nécessaires sur 5`);
   assert.deepEqual(GRID.solution, solutions[0]);
+  GRID.clues.forEach((_, i) => {
+    assert.ok(solveGrid(GRID.rows, GRID.cols, GRID.clues.filter((__, j) => j !== i)).length > 1, `l'indice ${i + 1} est superflu`);
+  });
   assert.ok(GRID.clues.every((c) => typeof c.text === 'string' && c.text.length > 10));
+  // Sans croiser les indices, aucun renne n'a un seul soin possible : il faut raisonner.
+  const possible = (row) => GRID.cols.filter((col) => GRID.clues.filter((c) => c.row === row).every((c) =>
+    c.kind === 'not' ? c.col !== col : c.kind === 'notAny' ? !c.cols.includes(col) : c.kind === 'either' ? c.cols.includes(col) : true));
+  for (const row of GRID.rows) assert.ok(possible(row).length >= 2, `${row} se lit directement`);
+  assert.ok(new Set(GRID.clues.map((c) => c.kind)).size >= 3);
 });
 test('Céline : son chiffre est celui du soin du premier renne (masque 1, brushing 2, massage 3, vernis 4)', () => {
   assert.deepEqual(SOIN_DIGIT, { masque: 1, brushing: 2, massage: 3, vernis: 4 });
@@ -98,7 +104,8 @@ test('Charly : trois étoiles cachées parmi les images, voix pour Charly, texte
 });
 test('Lou : l’image de la cachette de son cadeau existe', () => {
   assert.equal(m('ch4-lou').giftImage, 'scene-hideout-lou');
-  assert.ok(m('ch4-lou').giftText.length > 20);
+  assert.match(m('ch4-lou').giftText, /chambre/);
+  assert.doesNotMatch(m('ch4-lou').giftText + MATERIAL.map((x) => x.detail).join(' '), /grenier/);
   assert.ok(IMAGES['scene-hideout-lou']);
   assert.ok(existsSync(IMAGES['scene-hideout-lou']));
   assert.ok(MATERIAL.some((x) => /Lou/.test(x.name + x.detail) && /cadeau|cachette/i.test(x.name + x.detail)));
@@ -108,4 +115,18 @@ test('feuille de réponses du chapitre 4 : plus rien « en préparation »', () 
   assert.equal(c4.missions.length, 6);
   for (const x of c4.missions) { assert.notEqual(x.answer, 'En préparation', x.id); assert.ok(x.answer.length > 3, x.id); }
   assert.match(c4.missions.find((x) => x.id === 'ch4-lou').answer, new RegExp(CODE_WORD));
+});
+
+test('vocabulaire : « salon de beauté » (et pas « salon de soins ») dans les textes de Céline', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('js/missions/ch4-celine.js', 'utf8');
+  assert.match(src, /salon de beauté/);
+  assert.doesNotMatch(src, /salon de soins/);
+});
+test('la TV : le code des archives se saisit pendant le chapitre 4 et ouvre le chapitre 5', async () => {
+  const { readFileSync } = await import('node:fs');
+  const tv = readFileSync('js/pages/tv.js', 'utf8');
+  assert.match(tv, /chapter === 4/);
+  assert.doesNotMatch(tv, /chapter === 5\) \{\s*panel\.append/);
+  assert.match(tv, /hasEntry = \[1, 2, 3, 4\]/);
 });

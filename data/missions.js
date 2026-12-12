@@ -145,7 +145,7 @@ export const MISSIONS = [
             { text: 'L’ordre est : extrait 2 (la même note répétée), extrait 4 (qui monte vers le do), extrait 1 (la note fa répétée), extrait 3.' }] },
   { id: 'ch4-lou', chapter: 4, player: 'lou', kind: 'simon', digitFor: 'lou', digit: 6, answers: [],
     rewardText: `Le mot-code est « ${CODE_WORD} ». Dis-le à Terry, Céline et Johan : il ouvre leurs dossiers.`,
-    giftImage: 'scene-hideout-lou', giftText: 'Ton cadeau t’attend à l’étage, dans le grenier du Père Noël. Va le chercher avec un adulte !',
+    giftImage: 'scene-hideout-lou', giftText: 'Ton cadeau t’attend dans ta chambre. Va le chercher avec un adulte !',
     hints: [{ text: 'Regarde et écoute d’abord, puis rejoue dans le même ordre.' },
             { text: 'Si tu te trompes, tu peux réécouter la même suite autant de fois que tu veux.' },
             { text: 'Chaque couleur a son propre son : aide-toi de ton oreille.' }] },

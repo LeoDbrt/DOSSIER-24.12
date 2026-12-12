@@ -30,7 +30,7 @@ export function mount(root, { done }) {
     else say(msg, 'Pas encore. Relis les indices un par un et barre d’abord ce qui est impossible.');
   };
   root.append(
-    el('p', { class: 'intro' }, 'Avant la grande tournée, les quatre rennes passent au salon de soins du Pôle Nord. Chacun reçoit un soin différent. Retrouve le soin de chaque renne.'),
+    el('p', { class: 'intro' }, 'Avant la grande tournée, les quatre rennes passent au salon de beauté du Pôle Nord. Chacun reçoit un soin différent. Retrouve le soin de chaque renne.'),
     el('ul', { class: 'clues' }, GRID.clues.map((c) => el('li', {}, c.text))),
     el('p', { class: 'muted' }, 'Touche une case une fois pour ✗ (impossible), deux fois pour ✓ (c’est son soin).'),
     table,

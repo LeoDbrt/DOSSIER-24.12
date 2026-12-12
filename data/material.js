@@ -6,6 +6,6 @@ export const MATERIAL = [
   { id: 'gifts', name: '7 cadeaux', detail: '5 personnels à l’étage, 2 bonus au sous-sol.' },
   { id: 'envelope', name: 'Enveloppe du chapitre 3', detail: `À cacher dans ${ROOMS[ENVELOPE_ROOM].label}. Contient les 5 cartes « dessous de botte » et 5 des 6 bandes du planning (tout est dans print.html, à imprimer et découper).` },
   { id: 'boot', name: 'Botte de lutin (chapitre 3)', detail: 'Contient la 6e bande du planning (celle de Johan, voir print.html). À poser à l’endroit montré sur l’image de la pièce mystérieuse.' },
-  { id: 'lou-gift', name: 'Cadeau de Lou (chapitre 4)', detail: 'À cacher à l’étage, dans le grenier du Père Noël. Remplace l’image assets/img/scenes/hideout-lou.svg par une photo de la cachette.' },
+  { id: 'lou-gift', name: 'Cadeau de Lou (chapitre 4)', detail: 'À cacher dans la chambre de Lou. L’image assets/img/scenes/hideout-lou.svg est provisoire : elle sera remplacée plus tard par une vidéo.' },
   { id: 'cellar-qr', name: 'QR code du sous-sol', detail: 'À imprimer ci-dessous et coller sur la porte.' },
 ];
