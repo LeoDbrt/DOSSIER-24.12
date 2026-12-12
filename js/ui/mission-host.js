@@ -3,7 +3,7 @@ import { el, clear } from './dom.js';
 import { img } from '../../data/assets.js';
 import { MISSIONS } from '../../data/missions.js';
 import { CODE_ORDER, EXIT_CODE } from '../../data/config.js';
-import { verifyExitCode } from '../lib/codes.js';
+import { verifyExitCode, checkAnswer } from '../lib/codes.js';
 import { iconButton } from './identity.js';
 import { TEXTS } from '../../data/texts.js';
 import { PLAYERS } from '../../data/players.js';
@@ -18,8 +18,12 @@ function renderReward(box, mission) {
     el('p', { class: 'muted' }, TEXTS.rewardSymbolOrder));
   if (mission.rewardImage) box.append(el('img', { class: 'hideout', src: img(mission.rewardImage), alt: '' }));
   if (mission.rewardText) box.append(el('p', { class: 'reward-text' }, mission.rewardText));
+  if (mission.giftImage) box.append(el('h2', {}, 'Ton cadeau t’attend !'), el('img', { class: 'hideout', src: img(mission.giftImage), alt: '' }), el('p', {}, mission.giftText));
   if (mission.digit !== undefined) box.append(el('div', { class: 'digit' }, String(mission.digit)),
     el('p', { class: 'muted' }, `Ton chiffre. Place numéro ${CODE_ORDER.indexOf(mission.digitFor) + 1} du code.`));
+  // Pour un tout-petit : le chiffre se compte aussi en images.
+  if (mission.digitSymbol) box.append(el('div', { class: 'digit-icons', 'aria-hidden': 'true' },
+    Array.from({ length: mission.digit }, () => el('img', { src: img(`symbol-${mission.digitSymbol}`), alt: '' }))));
 }
 
 export function missionsFor(playerId, chapter) {
@@ -55,24 +59,35 @@ export async function mountMissions(container, { chapter, player, state }) {
     }
   }
 
-  // Mission qui remplace celle d'un joueur parti du jeu : cachée tant qu'un adulte n'entre pas le code.
-  // (Les appareils ne se parlent pas : le téléphone de Terry ne peut pas savoir que Charly a quitté.)
+  // Missions cachées derrière un verrou :
+  //  - substituteFor : mission qui remplace celle d'un joueur parti du jeu (code de l'organisateur) ;
+  //  - unlockWord : dossier qui s'ouvre avec le mot-code gagné par un autre joueur (ou avec le code de l'organisateur).
+  // (Les appareils ne se parlent pas : un téléphone ne peut pas savoir ce qui s'est passé sur un autre.)
+  const isLocked = (mission) => Boolean(mission.substituteFor || mission.unlockWord)
+    && !state.isMissionDone(mission.id) && !state.isSubstituteUnlocked(mission.id);
   function lockedCard(mission, card) {
     const message = el('p', { class: 'error', role: 'status' });
-    const input = el('input', { type: 'tel', inputmode: 'numeric', maxlength: '8', placeholder: 'Code de l’organisateur', 'aria-label': 'Code de l’organisateur' });
+    const byWord = Boolean(mission.unlockWord);
+    const holder = PLAYERS.find((p) => p.id === (mission.unlockFrom ?? 'lou'))?.firstName ?? 'un autre joueur';
+    const input = el('input', { type: byWord ? 'text' : 'tel', inputmode: byWord ? 'text' : 'numeric', maxlength: '12', autocomplete: 'off', autocapitalize: 'off',
+      placeholder: byWord ? 'Mot-code' : 'Code de l’organisateur', 'aria-label': byWord ? 'Mot-code' : 'Code de l’organisateur' });
+    const accepted = () => (byWord && checkAnswer(input.value, [mission.unlockWord]))
+      || (input.value.trim() !== '' && verifyExitCode(input.value, EXIT_CODE));
     clear(card).append(el('div', { class: 'center-block' },
-      el('p', { class: 'muted' }, `Si ${PLAYERS.find((p) => p.id === mission.substituteFor)?.firstName ?? 'un autre joueur'} a quitté le jeu, tu as une mission en plus. Demande le code à Léo, l’organisateur.`),
+      byWord
+        ? el('p', { class: 'muted' }, `Ce dossier est verrouillé. ${holder} connaît le mot-code : demande-le-lui. Si ${holder} a quitté le jeu, demande le code à l’organisateur.`)
+        : el('p', { class: 'muted' }, `Si ${PLAYERS.find((p) => p.id === mission.substituteFor)?.firstName ?? 'un autre joueur'} a quitté le jeu, tu as une mission en plus. Demande le code à l’organisateur.`),
       input, message,
-      iconButton('ui-yes', 'Débloquer', () => {
-        if (verifyExitCode(input.value, EXIT_CODE) && input.value.trim() !== '') { state.unlockSubstitute(mission.id); mountOne(mission, card); }
-        else message.textContent = 'Ce n’est pas le bon code.';
+      iconButton('ui-yes', byWord ? 'Ouvrir le dossier' : 'Débloquer', () => {
+        if (accepted()) { state.unlockSubstitute(mission.id); mountOne(mission, card); }
+        else message.textContent = byWord ? 'Ce n’est pas le bon mot-code.' : 'Ce n’est pas le bon code.';
       })));
   }
 
   for (const mission of list) {
     const card = el('section', { class: 'mission', 'data-mission': mission.id });
     container.append(card);
-    if (mission.substituteFor && !state.isMissionDone(mission.id) && !state.isSubstituteUnlocked(mission.id)) { lockedCard(mission, card); continue; }
+    if (isLocked(mission)) { lockedCard(mission, card); continue; }
     await mountOne(mission, card);
   }
   return () => cleanups.forEach((fn) => fn());

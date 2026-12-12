@@ -782,33 +782,21 @@ Run: `npm test`. Expected: PASS (tous les tests, dont les nouveaux). Dans le nav
 
 ### Task 13: Chapitre 4, les archives
 
+**Décisions (Léo) :** Terry : César, décalage 7, un mot connu chiffré, aide-mémoire avec exemple simple ; Céline : puzzle de déduction rennes/soins avec aide-mémoire ; Johan : 4 extraits de mélodie à remettre dans l'ordre ; Lou : jeu façon Simon ; un chiffre chacun, code final 56431. Les détails ci-dessous (mot-code, mélodie, cachette) sont la proposition de Claude, à valider par Léo.
+
 **Files:**
-- Create: `js/missions/ch4-terry.js`, `ch4-celine.js`, `ch4-johan.js`, `ch4-lou.js`, `ch4-assistant.js`, images et audio
-- Modify: `data/missions.js`, `data/assets.js`
+- Create: `data/ch4.js`, `js/missions/ch4-terry.js`, `ch4-celine.js`, `ch4-johan.js`, `ch4-lou.js`, `ch4-assistant.js` (réexporté par `ch4-terry-assistant.js`), `assets/img/scenes/hideout-lou.svg`
+- Modify: `data/missions.js`, `data/voices.js`, `data/assets.js`, `data/material.js`, `js/lib/simon.js` (`createRoundSequences`, `createRoundsGame`), `js/lib/answers.js`, `js/ui/mission-host.js` (verrou par mot-code, cadeau persistant, chiffre en images), `js/ui/order-board.js`, `css/mobile.css`
+- Test: `tests/missions-ch4.test.js`
 
 **Interfaces:**
-- Consumes: `caesarShift`, `findCaesarShift`, `solveGrid`, `isCorrectOrder`, `createSequence`, `checkTaps`, `playbackIntervalMs`, `ROUND_LENGTHS`.
-- Produces: chaque mission livre `digit` selon `MISSIONS` (Charly 5, Lou 6, Terry 4, Céline 3, Johan 1). Chaque page affiche « Ton chiffre : N, place k » (k selon `CODE_ORDER`).
+- `createRoundsGame(sequences): { round, rounds, current, restart, tap(pad): 'partial' | 'wrong' | 'round' | 'complete' }`.
+- Une mission avec `unlockWord` reste verrouillée jusqu'au mot-code (ou au code de l'organisateur) ; `substituteFor` jusqu'au code de l'organisateur.
 
-- [ ] **Step 1: Contenu**
-
-- Terry : message chiffré `XBHAYL` (décalage 7, clair : `QUATRE`) ; un mot connu chiffré dans le dossier : `UVLS` pour `NOEL`. Aide-mémoire dépliable (décalage 3 : `CHAT` devient `FKDW`) et consigne : « Trouve le décalage. Un mot connu est chiffré dans le dossier : compare-le à l'original. »
-- Céline : la grille de la Task 6 (4 rennes, 4 soins, 5 indices) en tableau tactile ✗/✓ ; le soin du premier renne donne son chiffre (masque 1, brushing 2, massage 3, vernis 4), soit 3 ; aide-mémoire dépliable avec l'exemple 3×3 Alice/Bob/Chloé.
-- Johan : quatre extraits d'une même mélodie à écouter et remettre dans l'ordre ; le chiffre est affiché sur le dernier extrait.
-- Lou (héroïne) : jeu façon Simon, 4 pastilles colorées avec un son chacune, 3 manches de 3, 4 puis 5 notes, rejeu sans punition, rythme plus lent après 2 erreurs ; la réussite affiche un mot-code que Lou donne aux autres pour ouvrir leurs dossiers, puis son chiffre. Vers 30 min, un écran « cadeau » montre l'image de la cachette à l'étage, puis « Je continue » (petit rôle d'assistant du lutin) ou « Je quitte » (code de sortie). Les sons sont originaux.
-- Assistant de Charly : courte mission en images donnant le chiffre 5 ; déléguée à Terry si Charly a quitté.
-
-- [ ] **Step 2: Implémenter les modules**
-
-Les appuis sont protégés par `createTapGuard` ; les appuis pendant la lecture de la séquence de Simon sont ignorés.
-
-- [ ] **Step 3: Vérification manuelle**
-
-Jouer le chapitre avec et sans Charly. Expected : on obtient toujours cinq chiffres, la TV accepte `56431`, Lou peut échouer deux fois puis réussir sans blocage.
-
-- [ ] **Step 4: Commit**
-
-`git add . && git commit -m "feat: chapitre 4, les archives" && git push`
+- [x] **Step 1: Tests qui échouent** : chiffres 5-6-4-3-1 = code TV, verrous, César cohérent, grille à solution unique, extraits dans le désordre avec un seul ordre juste, manches de Simon sans perte, étoiles de Charly, voix et images du manifeste.
+- [x] **Step 2: Implémenter** missions, verrous, cadeau de Lou, images, voix.
+- [x] **Step 3: Vérification** : `npm test` (151 réussis), parcours Playwright des 5 joueurs et du remplacement de Terry, rechargement, aucun dépassement à 320 px.
+- [ ] **Step 4: Commit** : à faire par Léo (`git add . && git commit -m "feat: chapitre 4, les archives" && git push`). Reste : enregistrer les 4 voix du chapitre 4, remplacer `hideout-lou.svg` par une photo, cacher le cadeau de Lou.
 
 ---
 

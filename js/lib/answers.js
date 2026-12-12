@@ -5,6 +5,7 @@ import { CHAPTERS } from '../../data/chapters.js';
 import { CODE_ORDER, PROOFS, MODIFICATION_HOUR, PRINTS_CODE, PLANNING_CODE } from '../../data/config.js';
 import { SUSPECTS } from '../../data/suspects.js';
 import { TIMELINES } from '../../data/ch3.js';
+import { CODE_WORD, GRID, EXTRACTS, EXTRACT_ORDER, ASSISTANT } from '../../data/ch4.js';
 import { VOICES } from '../../data/voices.js';
 import { solidAlibis } from './alibis.js';
 import { DECK } from '../missions/ch1-charly.js';
@@ -28,6 +29,10 @@ const ANSWER = {
     return `Choisir « ${name} » et l’heure ${MODIFICATION_HOUR} h : reçoit le chiffre ${digit}`;
   },
   caesar: (m) => m.answers[0].toUpperCase(),
+  grid: () => GRID.rows.map((r) => `${r} : ${GRID.colLabels[GRID.solution[r]]}`).join(', '),
+  ordering: () => `${EXTRACT_ORDER.map((id) => EXTRACTS.find((x) => x.id === id).label).join(' → ')} (mélodie de Noël connue)`,
+  simon: () => `Réussir les 3 manches (3, 4 et 5 notes) : gagne le mot-code « ${CODE_WORD} » à donner aux autres`,
+  assistant: () => `Toucher les ${ASSISTANT.count} étoiles dans la grille d’images`,
   mystery: () => 'Toucher la botte dans l’image de la pièce, puis retrouver la vraie botte : elle contient la bande de Johan',
   footprints: (m) => `Choisir ${m.correct.map((id) => SUSPECTS.find((s) => s.id === id).label).join(' et ')} : reçoit le code ${PRINTS_CODE}`,
   chrono: (m) => {

@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { MISSIONS } from '../data/missions.js';
+import { CODE_ORDER } from '../data/config.js';
+import { CODE_WORD, CAESAR_EXAMPLE, GRID, SOIN_DIGIT, MELODY_PARTS, EXTRACTS, EXTRACT_ORDER, ASSISTANT } from '../data/ch4.js';
+import { IMAGES, AUDIO } from '../data/assets.js';
+import { VOICES } from '../data/voices.js';
+import { MATERIAL } from '../data/material.js';
+import { caesarShift, findCaesarShift } from '../js/lib/ciphers.js';
+import { solveGrid } from '../js/lib/grid-puzzle.js';
+import { NOTES } from '../data/notes.js';
+import { createRoundsGame, createRoundSequences, ROUND_LENGTHS } from '../js/lib/simon.js';
+import { acceptCode } from '../js/pages/tv.js';
+import { answerSheet } from '../js/lib/answers.js';
+import { checkAnswer } from '../js/lib/codes.js';
+
+const m = (id) => MISSIONS.find((x) => x.id === id);
+const ch4 = MISSIONS.filter((x) => x.chapter === 4);
+
+test('chapitre 4 : une mission par joueur plus la mission de remplacement de Terry, aucune en brouillon', () => {
+  assert.deepEqual(ch4.map((x) => x.id).sort(), ['ch4-assistant', 'ch4-celine', 'ch4-johan', 'ch4-lou', 'ch4-terry', 'ch4-terry-assistant']);
+  assert.ok(ch4.every((x) => !x.draft));
+  assert.ok(ch4.every((x) => x.hints.length === 3));
+  for (const x of ch4) assert.ok(existsSync(`js/missions/${x.id}.js`), x.id);
+});
+test('chapitre 4 : les cinq chiffres forment le code final 56431 que la TV accepte', () => {
+  const digits = CODE_ORDER.map((p) => ch4.find((x) => x.digitFor === p).digit);
+  assert.equal(digits.join(''), '56431');
+  assert.equal(acceptCode('ch5', ['5', '6', '4', '3', '1']).ok, true);
+  assert.equal(m('ch4-terry-assistant').digit, 5);
+  assert.equal(m('ch4-terry-assistant').digitFor, 'charly');
+});
+test('dossiers : Terry, Céline et Johan ont besoin du mot-code de Lou ; Lou et Charly non', () => {
+  for (const id of ['ch4-terry', 'ch4-celine', 'ch4-johan']) assert.equal(m(id).unlockWord, CODE_WORD, id);
+  assert.equal(m('ch4-lou').unlockWord, undefined);
+  assert.equal(m('ch4-assistant').unlockWord, undefined);
+  assert.equal(m('ch4-terry-assistant').substituteFor, 'charly');
+  assert.match(m('ch4-lou').rewardText, new RegExp(CODE_WORD));
+});
+test('Terry : le message, le mot connu et l’exemple de l’aide-mémoire sont cohérents avec le décalage', () => {
+  const t = m('ch4-terry');
+  assert.equal(caesarShift('QUATRE', t.shift), t.cipher);
+  assert.equal(caesarShift(t.knownPlain, t.shift), t.knownCipher);
+  assert.equal(findCaesarShift(t.knownCipher, t.knownPlain), t.shift);
+  assert.equal(caesarShift(CAESAR_EXAMPLE.plain, CAESAR_EXAMPLE.shift), CAESAR_EXAMPLE.cipher);
+  assert.notEqual(CAESAR_EXAMPLE.shift, t.shift);
+  assert.equal(checkAnswer('Quatre', t.answers), true);
+  assert.equal(checkAnswer('4', t.answers), true);
+});
+test('Céline : la grille a une seule solution ; au plus un des 5 indices est superflu (indice de confort)', () => {
+  assert.equal(GRID.clues.length, 5);
+  const solutions = solveGrid(GRID.rows, GRID.cols, GRID.clues);
+  assert.equal(solutions.length, 1);
+  const needed = GRID.clues.filter((_, i) => solveGrid(GRID.rows, GRID.cols, GRID.clues.filter((__, j) => j !== i)).length > 1);
+  assert.ok(needed.length >= 4, `${needed.length} indices nécessaires sur 5`);
+  assert.deepEqual(GRID.solution, solutions[0]);
+  assert.ok(GRID.clues.every((c) => typeof c.text === 'string' && c.text.length > 10));
+});
+test('Céline : son chiffre est celui du soin du premier renne (masque 1, brushing 2, massage 3, vernis 4)', () => {
+  assert.deepEqual(SOIN_DIGIT, { masque: 1, brushing: 2, massage: 3, vernis: 4 });
+  assert.equal(SOIN_DIGIT[GRID.solution[GRID.rows[0]]], m('ch4-celine').digit);
+});
+test('Johan : 4 extraits de la même mélodie, présentés dans le désordre, avec un seul ordre juste', () => {
+  assert.equal(MELODY_PARTS.length, 4);
+  const all = MELODY_PARTS.flatMap((p) => p.notes);
+  assert.ok(all.every((n) => NOTES[n]));
+  assert.equal(EXTRACTS.length, 4);
+  assert.deepEqual(EXTRACT_ORDER.map((id) => EXTRACTS.find((x) => x.id === id).notes.join('')), MELODY_PARTS.map((p) => p.notes.join('')));
+  assert.notDeepEqual(EXTRACTS.map((x) => x.id), EXTRACT_ORDER, 'les extraits ne doivent pas être déjà dans l’ordre');
+  assert.equal(new Set(MELODY_PARTS.map((p) => p.notes.join(''))).size, 4, 'deux extraits identiques rendraient l’ordre ambigu');
+});
+test('Lou : trois manches de 3, 4 et 5 notes, une erreur fait rejouer la même manche sans rien perdre', () => {
+  assert.deepEqual(ROUND_LENGTHS, [3, 4, 5]);
+  const seqs = createRoundSequences(() => 0.3);
+  assert.deepEqual(seqs.map((s) => s.length), [3, 4, 5]);
+  const game = createRoundsGame([[0, 1, 2], [3, 2, 1, 0], [1, 1, 2, 2, 3]]);
+  assert.equal(game.round(), 1);
+  assert.equal(game.tap(0), 'partial');
+  assert.equal(game.tap(3), 'wrong');
+  assert.equal(game.round(), 1);
+  assert.deepEqual(game.current(), [0, 1, 2]);
+  assert.deepEqual([game.tap(0), game.tap(1), game.tap(2)], ['partial', 'partial', 'round']);
+  assert.equal(game.round(), 2);
+  for (const p of [3, 2, 1]) game.tap(p);
+  assert.equal(game.tap(0), 'round');
+  for (const p of [1, 1, 2, 2]) game.tap(p);
+  assert.equal(game.tap(3), 'complete');
+});
+test('Charly : trois étoiles cachées parmi les images, voix pour Charly, texte pour Terry', () => {
+  assert.equal(ASSISTANT.grid.filter((s) => s === ASSISTANT.target).length, ASSISTANT.count);
+  assert.ok(ASSISTANT.grid.every((s) => IMAGES[`symbol-${s}`]));
+  assert.ok(m('ch4-assistant').hints.every((h) => h.voice));
+  assert.ok(m('ch4-terry-assistant').hints.every((h) => typeof h.text === 'string'));
+  for (const id of ['voice-ch4-charly-intro', 'voice-ch4-charly-hint1', 'voice-ch4-charly-hint2', 'voice-ch4-charly-hint3']) {
+    assert.ok(AUDIO[id], id); assert.ok(VOICES[id], `texte de ${id}`);
+  }
+});
+test('Lou : l’image de la cachette de son cadeau existe', () => {
+  assert.equal(m('ch4-lou').giftImage, 'scene-hideout-lou');
+  assert.ok(m('ch4-lou').giftText.length > 20);
+  assert.ok(IMAGES['scene-hideout-lou']);
+  assert.ok(existsSync(IMAGES['scene-hideout-lou']));
+  assert.ok(MATERIAL.some((x) => /Lou/.test(x.name + x.detail) && /cadeau|cachette/i.test(x.name + x.detail)));
+});
+test('feuille de réponses du chapitre 4 : plus rien « en préparation »', () => {
+  const c4 = answerSheet().find((c) => c.n === 4);
+  assert.equal(c4.missions.length, 6);
+  for (const x of c4.missions) { assert.notEqual(x.answer, 'En préparation', x.id); assert.ok(x.answer.length > 3, x.id); }
+  assert.match(c4.missions.find((x) => x.id === 'ch4-lou').answer, new RegExp(CODE_WORD));
+});

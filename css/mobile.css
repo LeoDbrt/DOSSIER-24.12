@@ -82,3 +82,17 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 @keyframes ring { 50% { transform: scale(1.12); opacity: .6; } }
 .center-block { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
 .center-block .hideout { width: min(100%, 16rem); height: auto; border-radius: 14px; }
+/* Chapitre 4 */
+.logic-grid { width: 100%; border-collapse: separate; border-spacing: .2rem; table-layout: fixed; margin: .6rem 0 1rem; }
+.logic-grid thead th:first-child { width: 19%; }
+.logic-grid th { font-size: .66rem; font-weight: 700; text-align: center; overflow-wrap: normal; word-break: keep-all; }
+.logic-grid tbody th { text-align: left; font-size: .78rem; }
+.logic-grid .cell { width: 100%; min-height: 3rem; font: inherit; font-size: 1.5rem; font-weight: 800; color: var(--text); background: var(--card); border: 3px solid transparent; border-radius: 12px; cursor: pointer; }
+.logic-grid .cell[data-state="no"] { color: #ff9a8f; background: var(--bg2); }
+.logic-grid .cell[data-state="yes"] { color: #7be0a1; border-color: var(--green); }
+.clues { padding-left: 1.2rem; } .clues li { margin: .25rem 0; }
+.alphabet { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; overflow-wrap: anywhere; }
+.known-pair { font-size: 1.3rem; }
+.digit-icons { display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap; margin-top: .6rem; }
+.digit-icons img { width: 2.6rem; height: 2.6rem; }
+.note-row-mission + .order-board { margin-top: .9rem; }

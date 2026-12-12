@@ -14,9 +14,10 @@ export const VOICES = {
   'voice-ch3-charly-hint2': 'Cherche quelque chose qu’on met aux pieds, Charly.',
   'voice-ch3-charly-hint3': 'C’est la botte du lutin ! Touche-la.',
   'voice-ch3-charly-found': 'Bravo Charly ! Tu as trouvé la botte du lutin. Va vite chercher la même dans la vraie pièce. Il y a un papier dedans !',
-  'voice-ch4-charly-hint1': null,
-  'voice-ch4-charly-hint2': null,
-  'voice-ch4-charly-hint3': null,
+  'voice-ch4-charly-intro': 'Ho ho ho ! Charly, le lutin a besoin de toi. Cherche les trois étoiles cachées parmi les images. Touche-les !',
+  'voice-ch4-charly-hint1': 'Ho ho ! Regarde bien toutes les images. Où sont les étoiles ?',
+  'voice-ch4-charly-hint2': 'Une étoile brille dans le ciel la nuit de Noël. Cherche-la !',
+  'voice-ch4-charly-hint3': 'Touche les trois étoiles, Charly. Il y en a une, deux, trois !',
 };
 // Texte validé mais pas encore relié à un bouton du jeu.
 export const VOICE_PENDING = [

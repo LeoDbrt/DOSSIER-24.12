@@ -2,6 +2,7 @@
 // Les missions des chapitres 5 et 6 sont ajoutées dans leurs tâches.
 import { ALIBI_CODE, PRINTS_CODE, PLANNING_CODE } from './config.js';
 import { SOLE_TARGET, TIMELINES } from './ch3.js';
+import { CODE_WORD } from './ch4.js';
 
 const voice = (ch, who, n) => ({ voice: `voice-${ch}-${who}-hint${n}` });
 
@@ -128,23 +129,31 @@ export const MISSIONS = [
             { text: 'C’est une botte de lutin. Retrouve la même dans la vraie pièce : elle cache une bande de papier.' }] },
 
   // ---- Chapitre 4 : les archives (un chiffre chacun, code final 56431)
-  { id: 'ch4-terry', chapter: 4, player: 'terry', kind: 'caesar', digitFor: 'terry', digit: 4,
-    cipher: 'XBHAYL', knownCipher: 'UVLS', knownPlain: 'NOEL', shift: 7, answers: ['quatre'],
+  // Les dossiers de Terry, Céline et Johan s'ouvrent avec le mot-code que Lou gagne (ou avec le code de l'organisateur).
+  { id: 'ch4-terry', chapter: 4, player: 'terry', kind: 'caesar', digitFor: 'terry', digit: 4, unlockWord: CODE_WORD, unlockFrom: 'lou',
+    cipher: 'XBHAYL', knownCipher: 'UVLS', knownPlain: 'NOEL', shift: 7, answers: ['quatre', '4'],
     hints: [{ text: 'Un mot du dossier est déjà chiffré : compare-le à l’original.' },
             { text: 'NOEL devient UVLS : de combien de lettres a-t-on avancé ?' },
             { text: 'Recule de 7 lettres pour chaque lettre du message.' }] },
-  { id: 'ch4-celine', chapter: 4, player: 'celine', kind: 'grid', digitFor: 'celine', digit: 3, answers: [],
-    hints: [{ text: 'Commence par les indices qui écartent le plus de soins.' },
-            { text: 'Comète n’a qu’un seul soin possible une fois deux indices utilisés.' },
-            { text: 'Flocon ne peut recevoir que le vernis.' }], draft: true },
-  { id: 'ch4-johan', chapter: 4, player: 'johan', kind: 'ordering', digitFor: 'johan', digit: 1, answers: [],
-    hints: [{ text: 'Réécoute chaque extrait deux fois.' },
-            { text: 'Cherche le début et la fin de la mélodie en premier.' },
-            { text: 'Les deux extraits du milieu se ressemblent : compare leurs dernières notes.' }], draft: true },
+  { id: 'ch4-celine', chapter: 4, player: 'celine', kind: 'grid', digitFor: 'celine', digit: 3, unlockWord: CODE_WORD, unlockFrom: 'lou', answers: [],
+    hints: [{ text: 'Commence par le renne pour qui il ne reste qu’un seul soin possible : Flocon.' },
+            { text: 'Flocon ne peut recevoir que le vernis. Ce soin est pris : regarde ce qu’il reste pour Comète.' },
+            { text: 'Comète a le massage, Givre n’a pas le masque : il lui reste le brushing, et Éclair a le masque.' }] },
+  { id: 'ch4-johan', chapter: 4, player: 'johan', kind: 'ordering', digitFor: 'johan', digit: 1, unlockWord: CODE_WORD, unlockFrom: 'lou', answers: [],
+    hints: [{ text: 'C’est un chant de Noël très connu, avec des clochettes de traîneau. Fredonne-le pour retrouver l’enchaînement.' },
+            { text: 'Le tout premier extrait répète six fois la même note. Le dernier finit en montant vers le sol.' },
+            { text: 'L’ordre est : extrait 2 (la même note répétée), extrait 4 (qui monte vers le do), extrait 1 (la note fa répétée), extrait 3.' }] },
   { id: 'ch4-lou', chapter: 4, player: 'lou', kind: 'simon', digitFor: 'lou', digit: 6, answers: [],
+    rewardText: `Le mot-code est « ${CODE_WORD} ». Dis-le à Terry, Céline et Johan : il ouvre leurs dossiers.`,
+    giftImage: 'scene-hideout-lou', giftText: 'Ton cadeau t’attend à l’étage, dans le grenier du Père Noël. Va le chercher avec un adulte !',
     hints: [{ text: 'Regarde et écoute d’abord, puis rejoue dans le même ordre.' },
-            { text: 'Si tu te trompes, la suite recommence doucement.' },
-            { text: 'Chaque couleur a son propre son : aide-toi de ton oreille.' }], draft: true },
-  { id: 'ch4-assistant', chapter: 4, player: 'charly', kind: 'assistant', digitFor: 'charly', digit: 5, answers: [],
-    hints: [voice('ch4', 'charly', 1), voice('ch4', 'charly', 2), voice('ch4', 'charly', 3)], draft: true },
+            { text: 'Si tu te trompes, tu peux réécouter la même suite autant de fois que tu veux.' },
+            { text: 'Chaque couleur a son propre son : aide-toi de ton oreille.' }] },
+  { id: 'ch4-assistant', chapter: 4, player: 'charly', kind: 'assistant', digitFor: 'charly', digit: 5, answers: [], digitSymbol: 'star',
+    hints: [voice('ch4', 'charly', 1), voice('ch4', 'charly', 2), voice('ch4', 'charly', 3)] },
+  // Si Charly a quitté le jeu, Terry fait la même mission avec le même chiffre (débloquée par l'organisateur).
+  { id: 'ch4-terry-assistant', chapter: 4, player: 'terry', substituteFor: 'charly', kind: 'assistant', digitFor: 'charly', digit: 5, answers: [], digitSymbol: 'star',
+    hints: [{ text: 'Regarde bien toutes les images, une par une.' },
+            { text: 'Les étoiles sont les images jaunes à cinq branches.' },
+            { text: 'Il y en a exactement trois : une en haut, une au milieu, une en bas de la grille.' }] },
 ];

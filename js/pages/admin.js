@@ -94,9 +94,9 @@ export function bootAdmin(win = window) {
       card('Images du jeu', el('div', { class: 'images' }, Object.entries(IMAGES).map(([id, path]) =>
         el('a', { href: path, download: path.split('/').pop() }, el('img', { src: path, alt: '', loading: 'lazy' }), el('span', {}, id))))),
       card('Pages du jeu', el('ul', {},
-        el('li', {}, el('a', { href: 'index.html' }, 'Écran commun (TV)')),
-        el('li', {}, el('a', { href: 'detective.html' }, 'Carnet de détective')),
-        el('li', {}, el('a', { href: 'print.html' }, 'Kit d’impression (chapitre 3 et sous-sol)')))),
+        el('li', {}, el('a', { href: 'index.html', target: '_blank', rel: 'noopener' }, 'Écran commun (TV)')),
+        el('li', {}, el('a', { href: 'detective.html', target: '_blank', rel: 'noopener' }, 'Carnet de détective')),
+        el('li', {}, el('a', { href: 'print.html', target: '_blank', rel: 'noopener' }, 'Kit d’impression (chapitre 3 et sous-sol)')))),
     ];
   }
 
@@ -134,7 +134,7 @@ export function bootAdmin(win = window) {
         el('div', { class: 'try' }, playable.map((c) => el('div', {}, el('h3', {}, `Chapitre ${c.n}`),
           PLAYERS.map((p) => el('button', { type: 'button', class: 'small', 'data-try': `${p.id}-${c.n}`, onclick: () => {
             prepareSimulation(store, p.id, c.n);
-            win.location.assign('detective.html');
+            win.open('detective.html', '_blank', 'noopener');
           } }, p.firstName)))))),
       card('Remise à zéro', resetBox,
         el('p', { class: 'muted' }, 'Pour les téléphones, scanne ce code avec chacun (jamais pendant la partie) :'),
