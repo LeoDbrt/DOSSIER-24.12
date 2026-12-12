@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { MISSIONS } from '../data/missions.js';
 import { CODE_ORDER } from '../data/config.js';
-import { CODE_WORD, CAESAR_EXAMPLE, GRID, SOIN_DIGIT, MELODY_PARTS, EXTRACTS, EXTRACT_ORDER, ASSISTANT } from '../data/ch4.js';
+import { CODE_WORD, CAESAR_EXAMPLE, GRID, SOIN_DIGIT, MELODY_PARTS, EXTRACTS, EXTRACT_ORDER, ASSISTANT, MAZES } from '../data/ch4.js';
 import { IMAGES, AUDIO } from '../data/assets.js';
 import { VOICES } from '../data/voices.js';
 import { MATERIAL } from '../data/material.js';
 import { caesarShift, findCaesarShift } from '../js/lib/ciphers.js';
 import { solveGrid } from '../js/lib/grid-puzzle.js';
 import { NOTES } from '../data/notes.js';
-import { createRoundsGame, createRoundSequences, ROUND_LENGTHS } from '../js/lib/simon.js';
+import { createMazeGame, solveMaze } from '../js/lib/maze.js';
 import { acceptCode } from '../js/pages/tv.js';
 import { answerSheet } from '../js/lib/answers.js';
 import { checkAnswer } from '../js/lib/codes.js';
@@ -76,22 +76,36 @@ test('Johan : 4 extraits de la même mélodie, présentés dans le désordre, av
   assert.notDeepEqual(EXTRACTS.map((x) => x.id), EXTRACT_ORDER, 'les extraits ne doivent pas être déjà dans l’ordre');
   assert.equal(new Set(MELODY_PARTS.map((p) => p.notes.join(''))).size, 4, 'deux extraits identiques rendraient l’ordre ambigu');
 });
-test('Lou : trois manches de 3, 4 et 5 notes, une erreur fait rejouer la même manche sans rien perdre', () => {
-  assert.deepEqual(ROUND_LENGTHS, [3, 4, 5]);
-  const seqs = createRoundSequences(() => 0.3);
-  assert.deepEqual(seqs.map((s) => s.length), [3, 4, 5]);
-  const game = createRoundsGame([[0, 1, 2], [3, 2, 1, 0], [1, 1, 2, 2, 3]]);
-  assert.equal(game.round(), 1);
-  assert.equal(game.tap(0), 'partial');
-  assert.equal(game.tap(3), 'wrong');
-  assert.equal(game.round(), 1);
-  assert.deepEqual(game.current(), [0, 1, 2]);
-  assert.deepEqual([game.tap(0), game.tap(1), game.tap(2)], ['partial', 'partial', 'round']);
-  assert.equal(game.round(), 2);
-  for (const p of [3, 2, 1]) game.tap(p);
-  assert.equal(game.tap(0), 'round');
-  for (const p of [1, 1, 2, 2]) game.tap(p);
-  assert.equal(game.tap(3), 'complete');
+test('Lou : trois labyrinthes de plus en plus grands, tous solubles, bordés de murs', () => {
+  assert.equal(MAZES.length, 3);
+  const lengths = MAZES.map((maze) => solveMaze(maze));
+  assert.ok(lengths.every((n) => Number.isInteger(n) && n > 0), 'un labyrinthe est insoluble');
+  assert.ok(lengths[0] < lengths[1] && lengths[1] < lengths[2], `longueurs ${lengths}`);
+  assert.ok(lengths[0] >= 8, 'le premier labyrinthe est trop court');
+  assert.ok(MAZES[0].length < MAZES[2].length);
+  for (const maze of MAZES) {
+    const width = maze[0].length;
+    assert.ok(maze.every((row) => row.length === width), 'lignes de longueurs différentes');
+    assert.ok(maze[0].replace(/#/g, '') === '' && maze[maze.length - 1].replace(/#/g, '') === '', 'bord haut/bas ouvert');
+    assert.ok(maze.every((row) => row[0] === '#' && row[width - 1] === '#'), 'bord gauche/droit ouvert');
+    assert.equal(maze.join('').split('S').length - 1, 1);
+    assert.equal(maze.join('').split('E').length - 1, 1);
+  }
+});
+test('Lou : le lutin avance d’une case, bute sur un mur sans bouger, gagne sur la sortie', () => {
+  const game = createMazeGame(['#####', '#S.E#', '#####']);
+  assert.deepEqual(game.pos(), { x: 1, y: 1 });
+  assert.equal(game.move('up'), 'wall');
+  assert.equal(game.move('left'), 'wall');
+  assert.deepEqual(game.pos(), { x: 1, y: 1 });
+  assert.equal(game.move('right'), 'moved');
+  assert.equal(game.move('right'), 'won');
+  assert.equal(game.won(), true);
+  assert.equal(game.move('left'), 'won', 'plus aucun mouvement une fois arrivé');
+  game.restart();
+  assert.deepEqual(game.pos(), { x: 1, y: 1 });
+  assert.equal(game.won(), false);
+  assert.equal(game.steps(), 0);
 });
 test('Charly : trois étoiles cachées parmi les images, voix pour Charly, texte pour Terry', () => {
   assert.equal(ASSISTANT.grid.filter((s) => s === ASSISTANT.target).length, ASSISTANT.count);

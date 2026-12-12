@@ -38,27 +38,3 @@ export function createGrowingGame(sequence) {
     },
   };
 }
-
-// Chapitre 4 : trois manches indépendantes (3, 4 puis 5 notes), une suite différente à chaque manche.
-export const createRoundSequences = (rng = Math.random) => ROUND_LENGTHS.map((_, i) => createSequence(i + 1, rng));
-// tap() renvoie 'partial', 'wrong' (on rejoue la même manche), 'round' (manche réussie) ou 'complete'.
-export function createRoundsGame(sequences) {
-  let round = 1;
-  let taps = [];
-  return {
-    round: () => round,
-    rounds: () => sequences.length,
-    current: () => sequences[round - 1],
-    restart: () => { taps = []; },
-    tap(pad) {
-      taps = [...taps, pad];
-      const result = checkTaps(sequences[round - 1], taps);
-      if (result === 'partial') return 'partial';
-      taps = [];
-      if (result === 'wrong') return 'wrong';
-      if (round === sequences.length) return 'complete';
-      round += 1;
-      return 'round';
-    },
-  };
-}

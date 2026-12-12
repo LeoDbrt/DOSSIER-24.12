@@ -31,7 +31,7 @@ const ANSWER = {
   caesar: (m) => m.answers[0].toUpperCase(),
   grid: () => GRID.rows.map((r) => `${r} : ${GRID.colLabels[GRID.solution[r]]}`).join(', '),
   ordering: () => `${EXTRACT_ORDER.map((id) => EXTRACTS.find((x) => x.id === id).label).join(' → ')} (mélodie de Noël connue)`,
-  simon: () => `Réussir les 3 manches (3, 4 et 5 notes) : gagne le mot-code « ${CODE_WORD} » à donner aux autres`,
+  maze: () => `Guider le lutin jusqu’à la sortie des 3 labyrinthes : gagne le mot-code « ${CODE_WORD} » à donner aux autres`,
   assistant: () => `Toucher les ${ASSISTANT.count} étoiles dans la grille d’images`,
   mystery: () => 'Toucher la botte dans l’image de la pièce, puis retrouver la vraie botte : elle contient la bande de Johan',
   footprints: (m) => `Choisir ${m.correct.map((id) => SUSPECTS.find((s) => s.id === id).label).join(' et ')} : reçoit le code ${PRINTS_CODE}`,
