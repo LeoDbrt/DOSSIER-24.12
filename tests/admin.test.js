@@ -34,7 +34,7 @@ test('réponses et codes TV du chapitre 2', () => {
 });
 test('code final saisi à la TV pendant le chapitre 4, et chapitres pas encore construits signalés', () => {
   assert.equal(chapter(4).tv[0].code, '56431');
-  assert.equal(chapter(5).tv.length, 0);
+  assert.equal(chapter(5).tv.length, 5);
   assert.equal(chapter(6).missions.length, 0);
   assert.equal(chapter(1).tv.length, 1);
   assert.equal(chapter(3).tv.length, 2);

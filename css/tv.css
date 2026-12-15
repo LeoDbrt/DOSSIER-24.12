@@ -78,3 +78,18 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .entry.compact .kp-keys { grid-template-columns: repeat(5, 5rem); gap: .6rem; }
 .entry.compact .kp-key { width: 5rem; height: 5rem; font-size: 2.2rem; }
 .entry.compact .kp-act { padding: .5rem 1.6rem; }
+
+/* Chapitre 5 : carte du Pôle Nord et cinq preuves (carte + preuves à gauche, clavier à droite) */
+.entry.ch5 { display: grid; grid-template-columns: auto auto; grid-template-areas: "title title" "left keys"; column-gap: 2.2rem; row-gap: .8rem; align-items: center; justify-content: center; }
+.entry.ch5 h2 { grid-area: title; }
+.ch5-left { grid-area: left; display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+.keypad-host { grid-area: keys; display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+.north-map { max-height: 19rem; width: auto; max-width: 30rem; border-radius: 18px; }
+.proofs.many { gap: .6rem; flex-wrap: wrap; justify-content: center; max-width: 30rem; }
+.proofs.many .proof { width: 9.4rem; padding: .35rem .5rem; text-align: center; }
+.entry.compact .proofs.many .proof strong { font-size: 1.05rem; }
+.proofs.many .proof span { font-size: .9rem; }
+.entry.ch5 .kp-slot { width: 4rem; height: 4rem; font-size: 2.2rem; }
+.entry.ch5 .kp-keys { grid-template-columns: repeat(5, 4.4rem); gap: .5rem; }
+.entry.ch5 .kp-key { width: 4.4rem; height: 4.4rem; font-size: 2rem; border-radius: 14px; }
+.entry.ch5 .kp-act { padding: .4rem 1.3rem; font-size: 1.2rem; }

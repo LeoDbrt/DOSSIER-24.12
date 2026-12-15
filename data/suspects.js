@@ -13,5 +13,6 @@ export const EVIDENCES = [
   { id: 'empreintes', clears: [], marks: ['technicien', 'pompon'] },
   // Le planning montre des allées et venues autour du technicien et de Pompon, sans trancher non plus.
   { id: 'planning', clears: [], marks: ['technicien', 'pompon'] },
-  { id: 'melodie', clears: [] },
+  // Chapitre 5 : cinq pistes qui pointent vers Pompon. Le technicien n'est écarté qu'à l'accusation (chapitre 6).
+  ...['horloge', 'menteur', 'botte', 'symbole', 'melodie'].map((id) => ({ id, clears: [], marks: ['pompon'] })),
 ];

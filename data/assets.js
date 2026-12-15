@@ -16,6 +16,8 @@ export const IMAGES = {
   'scene-hideout-lou': 'assets/img/scenes/hideout-lou.svg',
   'scene-mystery-room': 'assets/img/scenes/mystery-room.svg',
   'scene-boot': 'assets/img/scenes/boot.svg',
+  'scene-stage-flag': 'assets/img/scenes/stage-flag.svg',
+  'scene-north-map': 'assets/img/scenes/north-map.svg',
   'silhouette-sauveteur': 'assets/img/silhouettes/sauveteur.svg',
   'silhouette-popstar': 'assets/img/silhouettes/popstar.svg',
   'silhouette-technicien': 'assets/img/silhouettes/technicien.svg',
@@ -55,6 +57,11 @@ export const AUDIO = {
   'voice-ch4-charly-hint1': 'assets/audio/voice-ch4-charly-hint1.mp3',
   'voice-ch4-charly-hint2': 'assets/audio/voice-ch4-charly-hint2.mp3',
   'voice-ch4-charly-hint3': 'assets/audio/voice-ch4-charly-hint3.mp3',
+  'voice-ch5-charly-intro': 'assets/audio/voice-ch5-charly-intro.mp3',
+  'voice-ch5-charly-hint1': 'assets/audio/voice-ch5-charly-hint1.mp3',
+  'voice-ch5-charly-hint2': 'assets/audio/voice-ch5-charly-hint2.mp3',
+  'voice-ch5-charly-hint3': 'assets/audio/voice-ch5-charly-hint3.mp3',
+  'voice-ch5-charly-found': 'assets/audio/voice-ch5-charly-found.mp3',
 };
 export function img(id) {
   if (!(id in IMAGES)) throw new Error(`image inconnue : ${id}`);

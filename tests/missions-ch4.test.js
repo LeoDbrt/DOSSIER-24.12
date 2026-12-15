@@ -142,5 +142,5 @@ test('la TV : le code des archives se saisit pendant le chapitre 4 et ouvre le c
   const tv = readFileSync('js/pages/tv.js', 'utf8');
   assert.match(tv, /chapter === 4/);
   assert.doesNotMatch(tv, /chapter === 5\) \{\s*panel\.append/);
-  assert.match(tv, /hasEntry = \[1, 2, 3, 4\]/);
+  assert.match(tv, /hasEntry = \[1, 2, 3, 4, 5\]/);
 });

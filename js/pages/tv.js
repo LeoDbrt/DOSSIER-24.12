@@ -9,6 +9,7 @@ import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
 import { CODE_ORDER, PROOFS, CHAPTER_PROOFS } from '../../data/config.js';
 import { ROOMS, ENVELOPE_ROOM } from '../../data/ch3.js';
+import { img } from '../../data/assets.js';
 import { el, clear } from '../ui/dom.js';
 import { renderQr } from '../ui/qr.js';
 import { mountKeypad } from '../ui/keypad.js';
@@ -21,9 +22,12 @@ const DECOYS = ['candle', 'candy', 'sled', 'mitten', 'moon'];
 const KEYPAD_SYMBOLS = ['moon', 'star', 'candy', 'bell', 'mitten', 'snowflake', 'sled', 'tree', 'candle', 'gift'];
 // Cartes des preuves (chapitres 2 et 3) : noms neutres, pour ne rien révéler avant la découverte.
 const PROOF_CARDS = { alibi22h: ['Les alibis', '2 chiffres'], studio: ['Le studio pop', '3 chiffres'],
-  empreintes: ['Les empreintes', '3 chiffres'], planning: ['Le planning', '3 chiffres'] };
+  empreintes: ['Les empreintes', '3 chiffres'], planning: ['Le planning', '3 chiffres'],
+  horloge: ['L’horloge', '3 chiffres'], menteur: ['Les déclarations', '3 chiffres'], botte: ['La piste de bottes', '3 chiffres'],
+  symbole: ['Le drapeau', '3 chiffres'], melodie: ['La berceuse', '3 chiffres'] };
 const PROOF_PANELS = { 2: { title: 'Réparez le registre', done: 'Le registre est réparé !' },
-  3: { title: 'Rassemblez les traces', done: 'Les traces sont rassemblées !' } };
+  3: { title: 'Rassemblez les traces', done: 'Les traces sont rassemblées !' },
+  5: { title: 'Réunissez les 5 preuves', done: 'Les cinq preuves sont réunies !' } };
 const FINAL_CODE = CODE_ORDER.map((p) => MISSIONS.find((m) => m.chapter === 4 && m.digitFor === p).digit).join('');
 
 // Un QR code qui pointe vers « localhost » est illisible pour un téléphone : il faut l'adresse Wi-Fi du PC.
@@ -87,16 +91,22 @@ export function bootTv(win = window) {
     } else if (CHAPTER_PROOFS[chapter]) {
       const ids = CHAPTER_PROOFS[chapter];
       const found = board.discovered();
-      if (chapter === 3) panel.classList.add('compact');
-      panel.append(el('h2', {}, PROOF_PANELS[chapter].title),
+      if (chapter === 3 || chapter === 5) panel.classList.add('compact');
+      if (chapter === 5) panel.classList.add('ch5');
+      const info = [
         chapter === 3 ? el('div', { class: 'riddle' }, el('strong', {}, 'Où le lutin a-t-il caché son enveloppe ?'),
           el('p', {}, ROOMS[ENVELOPE_ROOM].riddle)) : null,
-        el('div', { class: 'proofs' }, ids.map((id) => {
+        chapter === 5 ? el('img', { class: 'north-map', src: img('scene-north-map'), alt: 'La carte du Pôle Nord : l’atelier secret est verrouillé' }) : null,
+        el('div', { class: `proofs${ids.length > 3 ? ' many' : ''}` }, ids.map((id) => {
           const [title, size] = PROOF_CARDS[id];
           return el('div', { class: `proof${found.includes(id) ? ' done' : ''}`, 'data-proof': id },
             el('strong', {}, title), el('span', {}, found.includes(id) ? '✓ Trouvé' : `Code à ${size}`));
-        })));
-      stopKeypad = mountKeypad(panel, { mode: 'digits', max: 3,
+        }))];
+      // Chapitre 5 : carte et preuves à gauche, clavier à droite, pour tenir dans l'écran 1920×1080.
+      const keypadHost = chapter === 5 ? el('div', { class: 'keypad-host' }) : panel;
+      if (chapter === 5) panel.append(el('h2', {}, PROOF_PANELS[chapter].title), el('div', { class: 'ch5-left' }, info), keypadHost);
+      else panel.append(el('h2', {}, PROOF_PANELS[chapter].title), info);
+      stopKeypad = mountKeypad(keypadHost, { mode: 'digits', max: 3,
         submit: (v) => {
           const hit = ids.find((id) => !board.discovered().includes(id) && acceptCode('proof', { id, answer: v.join('') }).ok);
           return hit ? { ok: true, id: hit } : { ok: false };
@@ -124,7 +134,7 @@ export function bootTv(win = window) {
   function renderPlay() {
     const suspects = el('section', { class: 'suspect-panel' });
     const panel = el('section', { class: 'entry' });
-    const hasEntry = [1, 2, 3, 4].includes(chapter);
+    const hasEntry = [1, 2, 3, 4, 5].includes(chapter);
     clear(app).append(el('main', { class: 'play' },
       el('header', { class: 'bar' },
         el('div', {}, el('p', { class: 'kicker' }, `Chapitre ${chapter} sur ${CHAPTERS.length}`), el('h1', {}, CHAPTERS[chapter - 1].title)),

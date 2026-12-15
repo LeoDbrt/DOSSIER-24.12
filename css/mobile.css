@@ -108,3 +108,23 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 .maze-btn { width: 4.2rem; height: 4.2rem; border-radius: 16px; border: 3px solid #fff3; background: #2f6fd6; color: #fff; font-size: 1.7rem; cursor: pointer; touch-action: manipulation; }
 .maze-btn:active { transform: scale(1.08); background: #4a86ea; }
 .maze-up { grid-area: up; } .maze-left { grid-area: left; } .maze-right { grid-area: right; } .maze-down { grid-area: down; }
+
+/* Chapitre 5 : visites de la carte */
+.scene-fig { margin: .6rem 0; text-align: center; }
+.facts { background: #0b1930; border-radius: 12px; padding: .6rem .9rem; margin-block: .8rem; }
+.facts h3 { margin: .2rem 0; } .facts li { margin-block: .35rem; }
+.statements { display: grid; gap: .5rem; margin-block: .6rem; }
+.statement { text-align: left; display: grid; gap: .15rem; }
+.trail { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); width: min(100%, 22rem); margin: .8rem auto; gap: 3px; padding: 4px; background: #0b1930; border-radius: 12px; }
+.trail-cell { aspect-ratio: 1; display: grid; place-items: center; position: relative; background: #dfe9ff; border-radius: 6px; border: 0; color: #1d2f52; font: inherit; padding: 0; }
+.trail-cell.empty { background: #b9c9e6; }
+.trail-step { font-size: 1.25rem; line-height: 1; color: #1d2f52; }
+.trail-stone { width: 55%; height: 55%; border-radius: 50%; background: #7a8aa8; }
+.trail-door { font-size: .62rem; font-weight: 700; color: #fff; background: #3a2f2f; border: 2px solid #c9b27a; border-radius: 4px; padding: .2rem .15rem; }
+.trail-start { background: #f4e3a8; cursor: pointer; touch-action: manipulation; }
+.trail-start small { position: absolute; bottom: 1px; left: 0; right: 0; font-size: .52rem; font-weight: 700; text-align: center; word-break: keep-all; }
+.trail-start .trail-step { margin-bottom: .5rem; }
+.trail-start.right { background: #9fe0a8; }
+.piano { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: .8rem 0; }
+.piano-key { min-height: 6rem; border-radius: 0 0 8px 8px; border: 2px solid #8a93a8; background: #fff; color: #1d2f52; font-weight: 700; font-size: .78rem; cursor: pointer; touch-action: manipulation; padding: 0 0 .5rem; display: flex; align-items: flex-end; justify-content: center; }
+.piano-key:active { background: #cfe0ff; }

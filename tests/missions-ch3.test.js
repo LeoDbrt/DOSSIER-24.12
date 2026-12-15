@@ -150,7 +150,7 @@ test('TV : les deux preuves du chapitre 3 sont acceptées, les mauvais codes ref
   assert.equal(acceptCode('proof', { id: 'planning', answer: PLANNING_CODE }).ok, true);
   assert.equal(acceptCode('proof', { id: 'planning', answer: PRINTS_CODE }).ok, false);
   assert.equal(acceptCode('proof', { id: 'empreintes', answer: '000' }).ok, false);
-  assert.deepEqual(Object.keys(PROOFS).sort(), ['alibi22h', 'empreintes', 'planning', 'studio']);
+  assert.deepEqual(Object.keys(PROOFS).sort(), ['alibi22h', 'botte', 'empreintes', 'horloge', 'melodie', 'menteur', 'planning', 'studio', 'symbole']);
 });
 test('tableau d’enquête : les empreintes marquent deux suspects sans en écarter aucun', () => {
   const view = boardView(['suspects-open', 'alibi22h', 'studio', 'empreintes']);
