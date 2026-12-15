@@ -38,19 +38,18 @@ export const LIAR = {
 };
 
 // Lou : la piste de bottes. Chaque empreinte pointe vers la suivante (> < ^ v). X = la porte de la salle des serveurs,
-// o = la piste s'arrête. Cinq pistes partent de lieux qu'on ne nomme pas (lettres A à E). Trois arrivent à la porte, mais une seule
-// passe par la flaque de peinture de la scène (marks) : c'est celle du coupable, et elle part de la scène des lutins.
+// o = la piste s'arrête. Une seule des quatre pistes arrive à la porte : celle qui part de la scène des lutins.
+// Le bon départ n'est volontairement pas en haut à gauche (on commence d'instinct par là) : il est tout en bas à droite.
 export const TRAIL = {
-  grid: ['>>>v...v', '...v.>>v', '.>vv...v', '.^<>>v.v', 'v....v<<', 'v....v..', '>>>v.v..', '...o.X..'],
-  starts: { A: { x: 5, y: 1 }, B: { x: 0, y: 4 }, C: { x: 0, y: 0 }, D: { x: 1, y: 2 }, E: { x: 7, y: 0 } },
-  marks: [{ x: 3, y: 2 }],
-  answer: 'C',
-  place: 'La scène des lutins',
+  grid: ['v.......', 'vX<<.>v.', '>>v^.^<.', '..v^<<..', '..o<.^..', '.>>^.^<<', '.......^', '.......^'],
+  starts: { brigade: { x: 0, y: 0 }, studio: { x: 5, y: 1 }, ecurie: { x: 1, y: 5 }, scene: { x: 7, y: 7 } },
+  labels: { scene: 'La scène des lutins', brigade: 'La brigade de sauvetage', studio: 'Le studio pop', ecurie: 'L’écurie des rennes' },
+  short: { scene: 'Scène', brigade: 'Brigade', studio: 'Studio', ecurie: 'Écurie' },
+  answer: 'scene',
 };
 
 // Johan : la berceuse que Pompon fredonne (7 notes), à rejouer sur le clavier.
 export const LULLABY = ['E', 'G', 'A', 'G', 'E', 'D', 'C'];
 
-// Charly : attraper les cadeaux fantômes qui flottent sur la scène ; le dernier révèle le dessin du drapeau (le cadeau).
+// Charly : attraper les cadeaux fantômes qui flottent sur la scène.
 export const GHOSTS = { count: 5 };
-export const FLAG_SYMBOL = 'gift';

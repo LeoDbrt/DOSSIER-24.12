@@ -35,10 +35,10 @@ const ANSWER = {
   ordering: () => `${EXTRACT_ORDER.map((id) => EXTRACTS.find((x) => x.id === id).label).join(' → ')} (mélodie de Noël connue)`,
   maze: () => `Guider le lutin jusqu’à la sortie des 3 labyrinthes : gagne le mot-code « ${CODE_WORD} » à donner aux autres`,
   assistant: () => `Toucher les ${ASSISTANT.count} étoiles dans la grille d’images`,
-  ghosts: (m) => `Attraper les ${m.count} cadeaux fantômes (un clic chacun) : le dessin du drapeau apparaît et le code ${PROOF_CODES.symbole} est à saisir à l’écran commun par un grand`,
+  ghosts: (m) => `Attraper les ${m.count} cadeaux fantômes (un clic chacun) : le code ${PROOF_CODES.symbole} est à saisir à l’écran commun par un grand`,
   horloge: () => `${Math.floor(badgeResult() / 60)} h ${badgeResult() % 60} (le programme affiche ${badgeResult()} minutes depuis minuit) : reçoit le code ${PROOF_CODES.horloge}`,
   liar: () => `Désigner la déclaration de Pompon (« ${LIAR.statements.find((s) => s.lie).text} ») : reçoit le code ${PROOF_CODES.menteur}`,
-  trail: () => `Piste ${TRAIL.answer} (${TRAIL.place.toLowerCase()}) : la seule qui arrive à la porte des serveurs en passant par la flaque de peinture. Reçoit le code ${PROOF_CODES.botte}`,
+  trail: () => `La piste qui arrive à la porte des serveurs part de ${TRAIL.labels[TRAIL.answer].toLowerCase()} : reçoit le code ${PROOF_CODES.botte}`,
   lullaby: () => `Rejouer ${LULLABY.map((n) => NOTES[n].solfege.toUpperCase()).join(', ')} : reçoit le code ${PROOF_CODES.melodie}`,
   mystery: () => 'Toucher la botte dans l’image de la pièce, puis retrouver la vraie botte : elle contient la bande de Johan',
   footprints: (m) => `Choisir ${m.correct.map((id) => SUSPECTS.find((s) => s.id === id).label).join(' et ')} : reçoit le code ${PRINTS_CODE}`,
@@ -74,7 +74,7 @@ function tvCodes(n) {
     return [{ label: 'Code secret du Pôle Nord', code }];
   }
   if (n === 5) {
-    const label = { horloge: 'L’horloge (Terry)', menteur: 'Le menteur (Céline)', botte: 'La piste (Lou)', symbole: 'Le drapeau (Charly)', melodie: 'La berceuse (Johan)' };
+    const label = { horloge: 'L’horloge (Terry)', menteur: 'Le menteur (Céline)', botte: 'La piste (Lou)', symbole: 'Les cadeaux fantômes (Charly)', melodie: 'La berceuse (Johan)' };
     return Object.entries(PROOF_CODES).map(([id, code]) => ({ label: label[id], code }));
   }
   return [];

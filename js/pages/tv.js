@@ -24,7 +24,7 @@ const KEYPAD_SYMBOLS = ['moon', 'star', 'candy', 'bell', 'mitten', 'snowflake', 
 const PROOF_CARDS = { alibi22h: ['Les alibis', '2 chiffres'], studio: ['Le studio pop', '3 chiffres'],
   empreintes: ['Les empreintes', '3 chiffres'], planning: ['Le planning', '3 chiffres'],
   horloge: ['L’horloge', '3 chiffres'], menteur: ['Les déclarations', '3 chiffres'], botte: ['La piste de bottes', '3 chiffres'],
-  symbole: ['Le drapeau', '3 chiffres'], melodie: ['La berceuse', '3 chiffres'] };
+  symbole: ['Les cadeaux fantômes', '3 chiffres'], melodie: ['La berceuse', '3 chiffres'] };
 const PROOF_PANELS = { 2: { title: 'Réparez le registre', done: 'Le registre est réparé !' },
   3: { title: 'Rassemblez les traces', done: 'Les traces sont rassemblées !' },
   5: { title: 'Réunissez les 5 preuves', done: 'Les cinq preuves sont réunies !' } };

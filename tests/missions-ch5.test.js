@@ -4,11 +4,12 @@ import { existsSync } from 'node:fs';
 import { MISSIONS } from '../data/missions.js';
 import { PROOFS, CHAPTER_PROOFS } from '../data/config.js';
 import { SUSPECTS, EVIDENCES } from '../data/suspects.js';
-import { PROOF_CODES, BADGE, badgeResult, programText, LIAR, TRAIL, LULLABY, FLAG_SYMBOL, GHOSTS } from '../data/ch5.js';
+import { PROOF_CODES, BADGE, badgeResult, programText, LIAR, TRAIL, LULLABY, GHOSTS } from '../data/ch5.js';
 import { IMAGES, AUDIO } from '../data/assets.js';
 import { VOICES } from '../data/voices.js';
 import { NOTES } from '../data/notes.js';
-import { followTrail, trailPath, judgeTrail } from '../js/lib/trail.js';
+import { followTrail } from '../js/lib/trail.js';
+import { minutesToClock } from '../js/lib/clock.js';
 import { remainingSuspects } from '../js/lib/suspects.js';
 import { acceptCode } from '../js/pages/tv.js';
 import { answerSheet } from '../js/lib/answers.js';
@@ -51,17 +52,27 @@ test('Céline : une seule déclaration est démentie par les faits, celle de Pom
   assert.deepEqual(LIAR.statements.filter((s) => s.lie).map((s) => s.who), ['pompon']);
   assert.ok(LIAR.facts.length >= 3 && LIAR.facts.every((f) => f.length > 15));
 });
-test('Lou : trois pistes arrivent à la porte mais une seule passe par la flaque, lieux cachés derrière des lettres', () => {
-  const verdicts = Object.fromEntries(Object.keys(TRAIL.starts).map((id) => [id, judgeTrail(TRAIL.grid, TRAIL.starts[id], TRAIL.marks)]));
-  assert.equal(Object.values(verdicts).filter((v) => v.reaches).length, 3, 'trois pistes doivent arriver à la porte');
-  assert.deepEqual(Object.entries(verdicts).filter(([, v]) => v.reaches && v.paint).map(([id]) => id), [TRAIL.answer]);
-    const ends = Object.values(TRAIL.starts).map((s) => followTrail(TRAIL.grid, s.x, s.y).end);
+test('Lou : une seule piste arrive à la porte, la scène, et elle ne part pas en haut à gauche', () => {
+  const end = (id) => followTrail(TRAIL.grid, TRAIL.starts[id].x, TRAIL.starts[id].y);
+  assert.deepEqual(Object.keys(TRAIL.starts).filter((id) => end(id).end === 'target'), ['scene']);
+  assert.equal(TRAIL.answer, 'scene');
+  const ends = Object.keys(TRAIL.starts).map((id) => end(id).end);
   assert.ok(ends.includes('dead') && ends.includes('loop'), 'il faut une impasse et une boucle');
-  assert.ok(followTrail(TRAIL.grid, TRAIL.starts[TRAIL.answer].x, TRAIL.starts[TRAIL.answer].y).steps >= 10, 'piste trop courte');
-  assert.ok(Object.keys(TRAIL.starts).every((id) => /^[A-E]$/.test(id)));
-  assert.notEqual(TRAIL.answer, 'A', 'la bonne lettre ne doit pas être la première');
+  assert.ok(end('scene').steps >= 10, 'piste trop courte');
+  // On commence d'instinct par le haut à gauche : la bonne piste ne doit être ni la première dans l'ordre de lecture, ni la plus proche du coin.
+  const ranked = Object.entries(TRAIL.starts).sort(([, a], [, b]) => a.y - b.y || a.x - b.x).map(([id]) => id);
+  assert.notEqual(ranked[0], TRAIL.answer);
+  const dist = (s) => s.x + s.y;
+  assert.ok(Object.entries(TRAIL.starts).every(([id, s]) => id === TRAIL.answer || dist(s) < dist(TRAIL.starts[TRAIL.answer])), 'la scène doit être le départ le plus éloigné du coin haut-gauche');
+  assert.deepEqual(Object.keys(TRAIL.labels).sort(), Object.keys(TRAIL.starts).sort());
+  assert.deepEqual(Object.keys(TRAIL.short).sort(), Object.keys(TRAIL.starts).sort());
   assert.ok(TRAIL.grid.every((row) => row.length === TRAIL.grid[0].length));
-  assert.ok(trailPath(['>>X'], 0, 0).length === 3);
+});
+test('convertisseur de minutes : 1295 donne 21 h 35, refuse ce qui n’est pas un nombre', () => {
+  assert.deepEqual(minutesToClock('1295'), { h: 21, m: 35 });
+  assert.deepEqual(minutesToClock(' 60 '), { h: 1, m: 0 });
+  assert.deepEqual(minutesToClock('0'), { h: 0, m: 0 });
+  for (const bad of ['', 'abc', '-5', '12.5', '1e3', null]) assert.equal(minutesToClock(bad), null, String(bad));
 });
 test('trail : suit les flèches, s’arrête sur un cul-de-sac, sort de la carte, détecte une boucle', () => {
   assert.deepEqual(followTrail(['>>X'], 0, 0), { end: 'target', steps: 2 });
@@ -76,12 +87,11 @@ test('Johan : la berceuse de Pompon a 7 notes de la gamme, au moins 4 différent
   assert.ok(new Set(LULLABY).size >= 4);
 });
 test('Charly : cadeaux fantômes à attraper (pas un choix d’images), images et voix présentes', () => {
-  assert.equal(FLAG_SYMBOL, 'gift');
   assert.equal(m('ch5-charly').kind, 'ghosts');
   assert.equal(m('ch5-charly').count, GHOSTS.count);
   assert.ok(GHOSTS.count >= 4 && GHOSTS.count <= 6);
-  assert.equal(m('ch5-charly').rewardImage, `symbol-${FLAG_SYMBOL}`);
-  for (const id of ['scene-stage-flag', 'scene-north-map']) {
+  assert.equal(m('ch5-charly').rewardImage, undefined, 'pas d’image de récompense inutile');
+  for (const id of ['scene-north-map']) {
     assert.ok(IMAGES[id], id);
     assert.ok(existsSync(new URL(`../${IMAGES[id]}`, import.meta.url)), `fichier manquant : ${IMAGES[id]}`);
   }

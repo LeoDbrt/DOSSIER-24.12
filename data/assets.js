@@ -16,7 +16,6 @@ export const IMAGES = {
   'scene-hideout-lou': 'assets/img/scenes/hideout-lou.svg',
   'scene-mystery-room': 'assets/img/scenes/mystery-room.svg',
   'scene-boot': 'assets/img/scenes/boot.svg',
-  'scene-stage-flag': 'assets/img/scenes/stage-flag.svg',
   'scene-north-map': 'assets/img/scenes/north-map.svg',
   'silhouette-sauveteur': 'assets/img/silhouettes/sauveteur.svg',
   'silhouette-popstar': 'assets/img/silhouettes/popstar.svg',

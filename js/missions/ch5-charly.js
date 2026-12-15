@@ -1,4 +1,4 @@
-// Charly (3 ans, voix, sans texte) : attraper des cadeaux fantômes qui flottent. Le dernier révèle le dessin du drapeau.
+// Charly (3 ans, voix, sans texte) : attraper des cadeaux fantômes qui flottent, un son à chaque fois.
 import { el } from '../ui/dom.js';
 import { img, audio } from '../../data/assets.js';
 import { NOTES } from '../../data/notes.js';
@@ -18,14 +18,12 @@ export function mount(root, { audio: player, done }) {
   const urls = POP_NOTES.map((n) => URL.createObjectURL(new Blob([melodyToWav([NOTES[n]], { stepSec: 0.25 })], { type: 'audio/wav' })));
   let caught = 0;
   const finish = () => {
-    field.classList.add('revealed');
-    field.append(el('img', { class: 'ghost-flag', src: img('scene-stage-flag'), alt: '' }));
     setTimeout(() => done({ afterReward: (box) => {
       box.classList.add('party');
       const found = el('div', { class: 'voice-row' });
       box.append(found);
       cleanups.push(mountAudioButtons(found, audio('voice-ch5-charly-found'), { play: 'Écouter', replay: 'Réécouter' }, player));
-    } }), 1600);
+    } }), 700);
   };
   SPOTS.slice(0, GHOSTS.count).forEach(([x, y, delay], i) => {
     const ghost = el('button', { type: 'button', class: 'ghost', 'aria-label': 'cadeau fantôme', style: `left:${x}%;top:${y}%;animation-delay:${delay}s` },
