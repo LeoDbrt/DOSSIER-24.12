@@ -18,11 +18,11 @@ export const VOICES = {
   'voice-ch4-charly-hint1': 'Ho ho ! Regarde bien toutes les images. Où sont les étoiles ?',
   'voice-ch4-charly-hint2': 'Une étoile brille dans le ciel la nuit de Noël. Cherche-la !',
   'voice-ch4-charly-hint3': 'Touche les trois étoiles, Charly. Il y en a une, deux, trois !',
-  'voice-ch5-charly-intro': 'Ho ho ho ! Charly, regarde le drapeau de la scène. Il y a un dessin dessus. Touche le même dessin en bas !',
-  'voice-ch5-charly-hint1': 'Ho ho ! Regarde bien le drapeau. Quel dessin vois-tu ?',
-  'voice-ch5-charly-hint2': 'C’est un paquet avec un joli ruban, Charly. Cherche-le en bas !',
-  'voice-ch5-charly-hint3': 'C’est le cadeau ! Touche le cadeau.',
-  'voice-ch5-charly-found': 'Bravo Charly ! Tu as trouvé le dessin du drapeau. Montre ton écran à un grand : il a un secret à dire à l’écran !',
+  'voice-ch5-charly-intro': 'Ho ho ho ! Charly, des cadeaux fantômes se cachent sur la scène ! Touche-les pour les attraper !',
+  'voice-ch5-charly-hint1': 'Ho ho ! Regarde, ils flottent. Touche un cadeau fantôme avec ton doigt !',
+  'voice-ch5-charly-hint2': 'Ils sont tout transparents, Charly. Touche-les, pop !',
+  'voice-ch5-charly-hint3': 'Il en reste encore ! Touche-les tous, tu y es presque !',
+  'voice-ch5-charly-found': 'Bravo Charly ! Tu as attrapé tous les cadeaux fantômes. Montre ton écran à un grand : il a un secret à dire à l’écran !',
 };
 // Texte validé mais pas encore relié à un bouton du jeu.
 export const VOICE_PENDING = [

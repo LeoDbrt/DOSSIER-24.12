@@ -6,7 +6,7 @@ import { CODE_ORDER, PROOFS, MODIFICATION_HOUR, PRINTS_CODE, PLANNING_CODE } fro
 import { SUSPECTS } from '../../data/suspects.js';
 import { TIMELINES } from '../../data/ch3.js';
 import { CODE_WORD, GRID, EXTRACTS, EXTRACT_ORDER, ASSISTANT } from '../../data/ch4.js';
-import { HORLOGE, LIAR, TRAIL, LULLABY, PROOF_CODES } from '../../data/ch5.js';
+import { badgeResult, LIAR, TRAIL, LULLABY, PROOF_CODES } from '../../data/ch5.js';
 import { NOTES } from '../../data/notes.js';
 import { VOICES } from '../../data/voices.js';
 import { solidAlibis } from './alibis.js';
@@ -35,10 +35,10 @@ const ANSWER = {
   ordering: () => `${EXTRACT_ORDER.map((id) => EXTRACTS.find((x) => x.id === id).label).join(' → ')} (mélodie de Noël connue)`,
   maze: () => `Guider le lutin jusqu’à la sortie des 3 labyrinthes : gagne le mot-code « ${CODE_WORD} » à donner aux autres`,
   assistant: () => `Toucher les ${ASSISTANT.count} étoiles dans la grille d’images`,
-  flag: (m) => `Toucher l’image « ${SYMBOLS[m.correct]} » (le dessin du drapeau) : code ${PROOF_CODES.symbole} à saisir à l’écran commun`,
-  horloge: () => `${parseInt(HORLOGE.hours, 2)} h ${parseInt(HORLOGE.minutes, 2)} (${HORLOGE.hours} puis ${HORLOGE.minutes} en binaire) : reçoit le code ${PROOF_CODES.horloge}`,
+  ghosts: (m) => `Attraper les ${m.count} cadeaux fantômes (un clic chacun) : le dessin du drapeau apparaît et le code ${PROOF_CODES.symbole} est à saisir à l’écran commun par un grand`,
+  horloge: () => `${Math.floor(badgeResult() / 60)} h ${badgeResult() % 60} (le programme affiche ${badgeResult()} minutes depuis minuit) : reçoit le code ${PROOF_CODES.horloge}`,
   liar: () => `Désigner la déclaration de Pompon (« ${LIAR.statements.find((s) => s.lie).text} ») : reçoit le code ${PROOF_CODES.menteur}`,
-  trail: () => `La piste qui arrive à la porte des serveurs part de ${TRAIL.labels[TRAIL.answer].toLowerCase()} : reçoit le code ${PROOF_CODES.botte}`,
+  trail: () => `Piste ${TRAIL.answer} (${TRAIL.place.toLowerCase()}) : la seule qui arrive à la porte des serveurs en passant par la flaque de peinture. Reçoit le code ${PROOF_CODES.botte}`,
   lullaby: () => `Rejouer ${LULLABY.map((n) => NOTES[n].solfege.toUpperCase()).join(', ')} : reçoit le code ${PROOF_CODES.melodie}`,
   mystery: () => 'Toucher la botte dans l’image de la pièce, puis retrouver la vraie botte : elle contient la bande de Johan',
   footprints: (m) => `Choisir ${m.correct.map((id) => SUSPECTS.find((s) => s.id === id).label).join(' et ')} : reçoit le code ${PRINTS_CODE}`,

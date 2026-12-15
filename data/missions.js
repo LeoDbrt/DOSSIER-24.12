@@ -3,7 +3,7 @@
 import { ALIBI_CODE, PRINTS_CODE, PLANNING_CODE } from './config.js';
 import { SOLE_TARGET, TIMELINES } from './ch3.js';
 import { CODE_WORD } from './ch4.js';
-import { PROOF_CODES, FLAG_SYMBOL } from './ch5.js';
+import { PROOF_CODES, FLAG_SYMBOL, GHOSTS } from './ch5.js';
 
 const voice = (ch, who, n) => ({ voice: `voice-${ch}-${who}-hint${n}` });
 
@@ -158,24 +158,24 @@ export const MISSIONS = [
             { text: 'Les étoiles sont les images jaunes à cinq branches.' },
             { text: 'Il y en a exactement trois : une en haut, une au milieu, une en bas de la grille.' }] },
   // ---- Chapitre 5 : les cadeaux fantômes (cinq visites de la carte, une preuve chacune, code à 3 chiffres pour la TV)
-  { id: 'ch5-charly', chapter: 5, player: 'charly', kind: 'flag', choices: ['candle', FLAG_SYMBOL, 'moon'], correct: FLAG_SYMBOL, answers: [],
-    rewardImage: 'symbol-gift', rewardText: `Le dessin du drapeau ! Montre ton écran à un grand : il dit le code ${PROOF_CODES.symbole} à l’écran commun.`,
+  { id: 'ch5-charly', chapter: 5, player: 'charly', kind: 'ghosts', count: GHOSTS.count, answers: [],
+    rewardImage: `symbol-${FLAG_SYMBOL}`, rewardText: `Tous les cadeaux fantômes sont attrapés ! Le dessin du drapeau, c’est un cadeau. Montre ton écran à un grand : il dit le code ${PROOF_CODES.symbole} à l’écran commun.`,
     hints: [voice('ch5', 'charly', 1), voice('ch5', 'charly', 2), voice('ch5', 'charly', 3)] },
   { id: 'ch5-terry', chapter: 5, player: 'terry', kind: 'horloge', answers: ['21h35', '2135'],
     rewardText: `Preuve de l’horloge : la porte des coulisses s’est ouverte à 21 h 35. Code : ${PROOF_CODES.horloge}. Dis-le à l’écran commun.`,
-    hints: [{ text: 'Les deux groupes de chiffres sont des nombres écrits en binaire : le premier donne les heures, le second les minutes.' },
-            { text: 'Pour les heures (5 chiffres), les colonnes valent 16, 8, 4, 2, 1. Pour les minutes (6 chiffres), elles valent 32, 16, 8, 4, 2, 1.' },
-            { text: '10101 = 16 + 4 + 1 = 21 et 100011 = 32 + 2 + 1 = 35. Réponds avec l’heure : 21 h 35.' }] },
+    hints: [{ text: 'Déroule le programme à la main : note la valeur de t après chaque passage dans la boucle (i = 1, 2, 3, 4, 5).' },
+            { text: 'i % 2 est le reste de la division de i par 2 : il vaut 0 pour i pair. Les passages impairs ajoutent 5, les pairs ajoutent 10.' },
+            { text: 't vaut 1260 + 5 + 10 + 5 + 10 + 5 = 1295 minutes depuis minuit. Il reste à convertir : 1295 = 21 × 60 + 35.' }] },
   { id: 'ch5-celine', chapter: 5, player: 'celine', kind: 'liar', answers: [],
     rewardText: `Preuve des déclarations : un lutin a menti. Code : ${PROOF_CODES.menteur}. Dis-le à l’écran commun.`,
     hints: [{ text: 'Compare chaque déclaration aux trois faits. Une seule phrase est impossible si les faits sont vrais.' },
             { text: 'Les bottes qui résonnent dans les coulisses sont celles du technicien ou de Pompon. Où était le technicien à ce moment-là ?' },
             { text: 'Le veilleur a croisé le technicien devant la salle des serveurs. Ce n’est donc pas lui qui marchait dans les coulisses : Pompon ne pouvait pas dormir.' }] },
   { id: 'ch5-lou', chapter: 5, player: 'lou', kind: 'trail', answers: [],
-    rewardText: `Preuve de la piste : elle part de la scène des lutins. Code : ${PROOF_CODES.botte}. Dis-le à l’écran commun.`,
-    hints: [{ text: 'Pars d’un lieu et suis les flèches, une empreinte après l’autre : où arrive la piste ?' },
-            { text: 'Essaie les pistes une par une avec ton doigt. Certaines s’arrêtent sur une case ronde, d’autres passent à côté de la porte sans y entrer.' },
-            { text: 'Une seule piste arrive sur la porte des serveurs. Elle part tout en haut, du côté gauche de la carte.' }] },
+    rewardText: `Preuve de la piste : celle du coupable part de la scène des lutins. Code : ${PROOF_CODES.botte}. Dis-le à l’écran commun.`,
+    hints: [{ text: 'Choisis une lettre et suis les flèches avec ton doigt, une empreinte après l’autre : où arrive la piste ? Passe-t-elle par la flaque de peinture ?' },
+            { text: 'Plusieurs pistes se rejoignent en route : arrivée à la porte ne suffit pas, il faut aussi avoir croisé la flaque.' },
+            { text: 'Une seule piste passe par la flaque, tout en haut à gauche de la carte, et arrive à la porte. Sa lettre est C.' }] },
   { id: 'ch5-johan', chapter: 5, player: 'johan', kind: 'lullaby', answers: [],
     rewardText: `Preuve de la berceuse : c’est celle que Pompon fredonne. Code : ${PROOF_CODES.melodie}. Dis-le à l’écran commun.`,
     hints: [{ text: 'Écoute plusieurs fois la berceuse avant de jouer, et chante-la dans ta tête.' },

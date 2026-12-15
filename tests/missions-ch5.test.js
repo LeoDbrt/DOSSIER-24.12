@@ -4,11 +4,11 @@ import { existsSync } from 'node:fs';
 import { MISSIONS } from '../data/missions.js';
 import { PROOFS, CHAPTER_PROOFS } from '../data/config.js';
 import { SUSPECTS, EVIDENCES } from '../data/suspects.js';
-import { PROOF_CODES, HORLOGE, LIAR, TRAIL, LULLABY, FLAG_SYMBOL } from '../data/ch5.js';
+import { PROOF_CODES, BADGE, badgeResult, programText, LIAR, TRAIL, LULLABY, FLAG_SYMBOL, GHOSTS } from '../data/ch5.js';
 import { IMAGES, AUDIO } from '../data/assets.js';
 import { VOICES } from '../data/voices.js';
 import { NOTES } from '../data/notes.js';
-import { followTrail } from '../js/lib/trail.js';
+import { followTrail, trailPath, judgeTrail } from '../js/lib/trail.js';
 import { remainingSuspects } from '../js/lib/suspects.js';
 import { acceptCode } from '../js/pages/tv.js';
 import { answerSheet } from '../js/lib/answers.js';
@@ -37,11 +37,13 @@ test('chapitre 5 : cinq preuves à trois chiffres, toutes différentes, saisies 
   const proofOf = { 'ch5-terry': 'horloge', 'ch5-celine': 'menteur', 'ch5-lou': 'botte', 'ch5-charly': 'symbole', 'ch5-johan': 'melodie' };
   for (const [mission, proof] of Object.entries(proofOf)) assert.match(m(mission).rewardText, new RegExp(PROOF_CODES[proof]), mission);
 });
-test('Terry : l’horloge binaire donne 21 h 35, réponse tolérante', () => {
-  assert.equal(parseInt(HORLOGE.hours, 2), 21);
-  assert.equal(parseInt(HORLOGE.minutes, 2), 35);
+test('Terry : le programme du badge affiche 1295 minutes, soit 21 h 35, réponse tolérante', () => {
+  assert.equal(badgeResult(), 1295);
+  assert.equal(`${Math.floor(badgeResult() / 60)}h${badgeResult() % 60}`, '21h35');
+  assert.ok(BADGE.loops >= 4 && BADGE.evenAdd !== BADGE.oddAdd, 'le programme doit exiger de suivre la boucle');
+  assert.match(programText(), /t = 1260/);
   for (const typed of ['21h35', '21 h 35', '21:35', '2135', '21H35']) assert.ok(checkAnswer(typed, m('ch5-terry').answers), typed);
-  for (const typed of ['21h53', '12h35', '22h35', '']) assert.ok(!checkAnswer(typed, m('ch5-terry').answers), typed);
+  for (const typed of ['21h53', '12h35', '22h35', '1295', '']) assert.ok(!checkAnswer(typed, m('ch5-terry').answers), typed);
 });
 test('Céline : une seule déclaration est démentie par les faits, celle de Pompon', () => {
   assert.equal(LIAR.statements.length, 5);
@@ -49,14 +51,17 @@ test('Céline : une seule déclaration est démentie par les faits, celle de Pom
   assert.deepEqual(LIAR.statements.filter((s) => s.lie).map((s) => s.who), ['pompon']);
   assert.ok(LIAR.facts.length >= 3 && LIAR.facts.every((f) => f.length > 15));
 });
-test('Lou : une seule piste de bottes arrive à la salle des serveurs, celle qui part de la scène', () => {
-  const ends = Object.fromEntries(Object.entries(TRAIL.starts).map(([id, s]) => [id, followTrail(TRAIL.grid, s.x, s.y).end]));
-  assert.deepEqual(Object.keys(ends).sort(), ['brigade', 'ecurie', 'scene', 'studio']);
-  assert.deepEqual(Object.keys(ends).filter((id) => ends[id] === 'target'), ['scene']);
-  assert.ok(Object.values(ends).every((e) => e !== 'loop'), 'une piste tourne en rond');
-  assert.ok(followTrail(TRAIL.grid, TRAIL.starts.scene.x, TRAIL.starts.scene.y).steps >= 8, 'piste trop courte');
-  assert.equal(TRAIL.answer, 'scene');
+test('Lou : trois pistes arrivent à la porte mais une seule passe par la flaque, lieux cachés derrière des lettres', () => {
+  const verdicts = Object.fromEntries(Object.keys(TRAIL.starts).map((id) => [id, judgeTrail(TRAIL.grid, TRAIL.starts[id], TRAIL.marks)]));
+  assert.equal(Object.values(verdicts).filter((v) => v.reaches).length, 3, 'trois pistes doivent arriver à la porte');
+  assert.deepEqual(Object.entries(verdicts).filter(([, v]) => v.reaches && v.paint).map(([id]) => id), [TRAIL.answer]);
+    const ends = Object.values(TRAIL.starts).map((s) => followTrail(TRAIL.grid, s.x, s.y).end);
+  assert.ok(ends.includes('dead') && ends.includes('loop'), 'il faut une impasse et une boucle');
+  assert.ok(followTrail(TRAIL.grid, TRAIL.starts[TRAIL.answer].x, TRAIL.starts[TRAIL.answer].y).steps >= 10, 'piste trop courte');
+  assert.ok(Object.keys(TRAIL.starts).every((id) => /^[A-E]$/.test(id)));
+  assert.notEqual(TRAIL.answer, 'A', 'la bonne lettre ne doit pas être la première');
   assert.ok(TRAIL.grid.every((row) => row.length === TRAIL.grid[0].length));
+  assert.ok(trailPath(['>>X'], 0, 0).length === 3);
 });
 test('trail : suit les flèches, s’arrête sur un cul-de-sac, sort de la carte, détecte une boucle', () => {
   assert.deepEqual(followTrail(['>>X'], 0, 0), { end: 'target', steps: 2 });
@@ -70,10 +75,12 @@ test('Johan : la berceuse de Pompon a 7 notes de la gamme, au moins 4 différent
   assert.ok(LULLABY.every((n) => n in NOTES));
   assert.ok(new Set(LULLABY).size >= 4);
 });
-test('Charly : le drapeau porte le cadeau, images et voix présentes', () => {
+test('Charly : cadeaux fantômes à attraper (pas un choix d’images), images et voix présentes', () => {
   assert.equal(FLAG_SYMBOL, 'gift');
-  assert.equal(m('ch5-charly').correct, FLAG_SYMBOL);
-  assert.ok(m('ch5-charly').choices.includes(FLAG_SYMBOL) && m('ch5-charly').choices.length === 3);
+  assert.equal(m('ch5-charly').kind, 'ghosts');
+  assert.equal(m('ch5-charly').count, GHOSTS.count);
+  assert.ok(GHOSTS.count >= 4 && GHOSTS.count <= 6);
+  assert.equal(m('ch5-charly').rewardImage, `symbol-${FLAG_SYMBOL}`);
   for (const id of ['scene-stage-flag', 'scene-north-map']) {
     assert.ok(IMAGES[id], id);
     assert.ok(existsSync(new URL(`../${IMAGES[id]}`, import.meta.url)), `fichier manquant : ${IMAGES[id]}`);
@@ -93,6 +100,6 @@ test('page admin : les 5 missions du chapitre 5 et leurs 5 codes de TV', () => {
   assert.match(c5.missions.find((x) => x.id === 'ch5-terry').answer, /21 h 35/);
   assert.match(c5.missions.find((x) => x.id === 'ch5-celine').answer, /Pompon/);
   assert.match(c5.missions.find((x) => x.id === 'ch5-lou').answer, /scène/i);
-  assert.match(c5.missions.find((x) => x.id === 'ch5-charly').answer, /Cadeau/);
+  assert.match(c5.missions.find((x) => x.id === 'ch5-charly').answer, /cadeaux fantômes/);
   assert.match(c5.missions.find((x) => x.id === 'ch5-johan').answer, /MI.*SOL/i);
 });

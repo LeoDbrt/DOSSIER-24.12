@@ -16,3 +16,26 @@ export function followTrail(grid, x, y) {
     if (grid[y]?.[x] === undefined) return { end: 'out', steps };
   }
 }
+
+// Les cases visitées par une piste, dans l'ordre (la case de départ comprise, la case d'arrivée comprise).
+export function trailPath(grid, x, y) {
+  const seen = new Set();
+  const path = [];
+  for (;;) {
+    const cell = grid[y]?.[x];
+    if (cell === undefined) return path;
+    const key = `${x},${y}`;
+    if (seen.has(key)) return path;
+    seen.add(key); path.push({ x, y });
+    if (!(cell in MOVES)) return path;
+    x += MOVES[cell][0]; y += MOVES[cell][1];
+  }
+}
+
+// Verdict d'une piste : arrive-t-elle à la porte, passe-t-elle par toutes les marques (flaques) ?
+export function judgeTrail(grid, start, marks) {
+  const reaches = followTrail(grid, start.x, start.y).end === 'target';
+  const path = trailPath(grid, start.x, start.y);
+  const paint = marks.every((m) => path.some((c) => c.x === m.x && c.y === m.y));
+  return { reaches, paint };
+}
