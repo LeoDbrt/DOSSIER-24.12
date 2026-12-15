@@ -5,7 +5,7 @@ import { buildFinalLink } from '../lib/links.js';
 import { soleSvg } from '../lib/soles.js';
 import { img } from '../../data/assets.js';
 import { SUSPECTS } from '../../data/suspects.js';
-import { SOLES, STRIPS, ROOMS, ENVELOPE_ROOM } from '../../data/ch3.js';
+import { SOLES, STRIPS, ROOMS, ENVELOPE_ROOM, BOOT_ROOM } from '../../data/ch3.js';
 
 export function bootPrint(win = window) {
   const app = win.document.getElementById('app');
@@ -29,7 +29,7 @@ export function bootPrint(win = window) {
   app.replaceChildren(
     el('header', { class: 'no-print' },
       el('h1', {}, 'Kit d’impression'),
-      el('p', {}, `Imprime cette page, découpe suivant les pointillés, puis cache l’enveloppe dans ${ROOMS[ENVELOPE_ROOM].label}. Pose la botte (avec la bande de Johan) à l’endroit montré sur l’image de la pièce mystérieuse.`),
+      el('p', {}, `Imprime cette page, découpe suivant les pointillés, puis cache l’enveloppe dans ${ROOMS[ENVELOPE_ROOM].label}. Cache la botte (avec la bande de Johan) dans ${ROOMS[BOOT_ROOM].label}, à hauteur d’enfant.`),
       el('button', { type: 'button', class: 'action', onclick: () => win.print() }, 'Imprimer')),
     el('section', {},
       el('h2', {}, 'Enveloppe : 5 cartes « dessous de botte »'),

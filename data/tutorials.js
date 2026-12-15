@@ -1,6 +1,6 @@
 // Tuto animé de Charly (3 ans, ne lit pas) : une main montre un exemple qui réussit, puis un exemple qui rate. Aucun texte.
 // Une scène : items = les images affichées (identifiants de symbol-*), taps = les images que la main touche dans l'ordre
-// (-1 = la main touche à côté, dans le vide), outcome = 'ok' (les images sautent, coche verte) ou 'ko' (elles tremblent, croix rouge).
+// (-1 = la main touche à côté, dans le vide ; seulement pour les fantômes), outcome = 'ok' (les images sautent, coche verte) ou 'ko' (elles tremblent, croix rouge).
 // Les exemples utilisent d'autres images que la vraie mission, pour ne rien donner de la réponse.
 export const TUTORIALS = {
   // Toucher les deux images identiques (la vraie mission n'a ni cloche, ni sapin, ni flocon).
@@ -13,10 +13,11 @@ export const TUTORIALS = {
     { shadow: 'bell', items: ['sled', 'bell', 'moon'], taps: [1], outcome: 'ok' },
     { shadow: 'bell', items: ['sled', 'bell', 'moon'], taps: [0], outcome: 'ko' },
   ] },
-  // Toucher ce qui n'est pas à sa place dans l'image (la vraie mission est une pièce de la maison).
-  'ch3-charly': { layout: 'grid', scenes: [
-    { items: ['snowflake', 'snowflake', 'bell'], taps: [2], outcome: 'ok' },
-    { items: ['snowflake', 'snowflake', 'bell'], taps: [-1], outcome: 'ko' },
+  // Traces de pas : seule l'empreinte qui brille se touche, dans l'ordre, jusqu'à une cloche (la vraie mission finit sur la botte).
+  // points = centres des empreintes en % du cadre. L'exemple raté touche une empreinte qui ne brille pas encore.
+  'ch3-charly': { layout: 'steps', scenes: [
+    { items: ['print', 'print', 'print'], points: [[30, 80], [62, 56], [36, 30]], reveal: 'bell', taps: [0, 1, 2], outcome: 'ok' },
+    { items: ['print', 'print', 'print'], points: [[30, 80], [62, 56], [36, 30]], reveal: 'bell', taps: [2], outcome: 'ko' },
   ] },
   // Trouver toutes les images d'un même dessin cachées parmi les autres (le sapin pour l'exemple, l'étoile pour de vrai).
   'ch4-assistant': { layout: 'grid', scenes: [

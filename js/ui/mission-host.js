@@ -40,6 +40,8 @@ export async function mountMissions(container, { chapter, player, state }) {
   async function mountOne(mission, card) {
     clear(card);
     if (state.isMissionDone(mission.id)) { const r = el('div'); card.append(r); renderReward(r, mission); return; }
+    // Jeux de Charly : un double-clic ou un double-tap ne doit ni sélectionner les images ni les faire glisser.
+    if (mission.player === 'charly') { card.classList.add('no-select'); card.addEventListener('dragstart', (e) => e.preventDefault()); }
     const body = el('div');
     const hintsBox = el('div');
     card.append(body, hintsBox);

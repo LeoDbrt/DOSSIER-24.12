@@ -1,23 +1,35 @@
-// Pièce mystérieuse : une image de pièce contient un objet qui n'a rien à y faire (une botte de lutin).
-// L'enfant le touche, puis cherche la vraie botte dans la vraie pièce : elle cache une bande du planning.
+// Traces de pas : des empreintes de lutin montent dans la neige. Seule la prochaine brille ; Charly les touche dans l'ordre
+// jusqu'à ce qu'une botte apparaisse. Puis il cherche la vraie botte dans la maison : elle cache une bande du planning.
 // Terry fait la même mission en texte si Charly a quitté le jeu.
 import { el, clear } from '../ui/dom.js';
 import { img } from '../../data/assets.js';
-import { MYSTERY_HOTSPOT, MYSTERY_ASPECT } from '../../data/ch3.js';
-import { isInsideHotspot, toContentPoint } from '../lib/hotspot.js';
+import { NOTES } from '../../data/notes.js';
+import { TRAIL } from '../../data/ch3.js';
+import { melodyToWav } from '../lib/wav.js';
+import { stepAngles } from '../lib/steps.js';
 import { createTapGuard } from '../lib/tapguard.js';
 import { mountVoice } from '../ui/audio.js';
 import { iconButton } from '../ui/identity.js';
+
+const STEP_NOTES = ['C', 'D', 'E', 'F', 'G', 'A'];
 
 export function mount(root, { mission, audio: player, done }) {
   const voiceMode = mission.player === 'charly';
   const guard = createTapGuard(250);
   const cleanups = [];
+  const timers = new Set();
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
   const voice = el('div', { class: 'voice-row' });
-  const h = MYSTERY_HOTSPOT;
-  const room = el('div', { class: 'mystery', role: 'img', 'aria-label': 'Une pièce de la maison' },
-    el('img', { src: img('scene-mystery-room'), alt: '', draggable: 'false' }));
-  let misses = 0;
+  const wav = (notes, stepSec) => URL.createObjectURL(new Blob([melodyToWav(notes, { stepSec })], { type: 'audio/wav' }));
+  const urls = STEP_NOTES.map((n) => wav([NOTES[n]], 0.25));
+  const fanfare = wav([NOTES.C, NOTES.E, NOTES.G, NOTES.A], 0.16);
+  const angles = stepAngles(TRAIL.prints);
+  const field = el('div', { class: 'steps-field' });
+  let next = 0;
+
+  const prints = TRAIL.prints.map(([x, y], i) => el('button', { type: 'button', class: 'step-print', 'aria-label': 'empreinte',
+    style: `left:${x}%;top:${y}%;--rot:${angles[i]}deg` }, el('img', { src: img('ui-print'), alt: '', draggable: 'false' })));
+  const refresh = () => prints.forEach((p, i) => { p.classList.toggle('lit', i < next); p.classList.toggle('next', i === next); p.disabled = i < next; });
 
   const found = () => {
     clear(root);
@@ -27,31 +39,39 @@ export function mount(root, { mission, audio: player, done }) {
       root.append(foundVoice);
       cleanups.push(mountVoice(foundVoice, 'voice-ch3-charly-found', player));
     } else {
-      root.append(el('p', { class: 'intro' }, 'C’est une botte de lutin. Cherche la même dans la vraie pièce : elle cache une bande de papier. Elle sert à Johan.'));
+      root.append(el('p', { class: 'intro' }, 'C’est une botte de lutin. Cherche la même dans la maison : elle cache une bande de papier. Elle sert à Johan.'));
     }
     finish.append(el('img', { class: 'hideout', src: img('scene-boot'), alt: '' }),
       iconButton('ui-yes', voiceMode ? 'Je l’ai trouvée' : 'J’ai la bande', () => { if (guard()) done(); }, 'primary'));
     root.append(finish);
   };
 
-  room.addEventListener('click', (e) => {
-    if (!guard()) return;
-    const box = room.getBoundingClientRect();
-    const point = toContentPoint({ x: e.clientX, y: e.clientY }, box, MYSTERY_ASPECT);
-    if (isInsideHotspot(point, h)) return found();
-    misses += 1;
-    room.classList.add('shake'); setTimeout(() => room.classList.remove('shake'), 400);
-    // Après deux essais à côté, un halo montre où regarder : aucun échec, jamais.
-    if (misses === 2) room.append(el('div', { class: 'mystery-ring', style: `left:${(h.x - h.r) * 100}%;top:${(h.y - h.r) * 100}%;width:${h.r * 200}%;height:${h.r * 200}%` }));
-  });
+  prints.forEach((p, i) => p.addEventListener('click', () => {
+    if (i < next || next >= prints.length) return;
+    if (i > next) {
+      // Une empreinte qui ne brille pas : elle tremble, sans aucune sanction.
+      p.classList.add('shake'); later(() => p.classList.remove('shake'), 450);
+      return;
+    }
+    player.play(urls[i % urls.length]);
+    next += 1; refresh();
+    if (next === prints.length) {
+      field.classList.add('done');
+      field.append(el('img', { class: 'step-boot', src: img('scene-boot'), alt: '' }));
+      later(() => player.play(fanfare), 250);
+      later(found, 1700);
+    }
+  }));
+  field.append(...prints);
+  refresh();
 
   if (voiceMode) {
-    root.append(voice, room);
+    root.append(voice, field);
     cleanups.push(mountVoice(voice, 'voice-ch3-charly-intro', player));
   } else {
     root.append(
-      el('p', { class: 'intro' }, 'Mission de Charly : s’il a quitté le jeu, elle est pour toi. Un objet n’a rien à faire dans cette pièce. Touche-le sur l’image.'),
-      room);
+      el('p', { class: 'intro' }, 'Mission de Charly : s’il a quitté le jeu, elle est pour toi. Des empreintes de lutin brillent dans la neige : touche-les dans l’ordre, de la première à la dernière.'),
+      field);
   }
-  return () => cleanups.forEach((fn) => fn());
+  return () => { timers.forEach(clearTimeout); cleanups.forEach((fn) => typeof fn === 'function' && fn()); [...urls, fanfare].forEach((u) => URL.revokeObjectURL(u)); };
 }

@@ -6,7 +6,7 @@ import { IMAGES, AUDIO } from '../data/assets.js';
 import { VOICES, VOICE_BUTTONS } from '../data/voices.js';
 import { TUTORIALS } from '../data/tutorials.js';
 import { DECK } from '../js/missions/ch1-charly.js';
-import { buildTimeline } from '../js/lib/tutorial.js';
+import { buildTimeline, itemImage } from '../js/lib/tutorial.js';
 import { answerSheet } from '../js/lib/answers.js';
 
 const charly = MISSIONS.filter((m) => m.player === 'charly');
@@ -17,13 +17,37 @@ test('chaque mission de Charly a son tuto animé : un exemple qui réussit, puis
     assert.deepEqual(t.scenes.map((s) => s.outcome), ['ok', 'ko'], id);
     for (const s of t.scenes) {
       assert.ok(s.items.length >= 2, id);
-      for (const item of s.items) assert.ok(`symbol-${item}` in IMAGES, `${id} : image ${item}`);
+      for (const item of s.items) assert.ok(itemImage(t.layout, item) in IMAGES, `${id} : image ${item}`);
       assert.ok(s.taps.length >= 1 && s.taps.every((i) => i === -1 || (Number.isInteger(i) && i >= 0 && i < s.items.length)), id);
     }
     const [ok, ko] = t.scenes;
     assert.ok(ok.taps.every((i) => i >= 0), `${id} : l’exemple réussi touche de vraies images`);
     assert.ok(ko.taps.length >= 1);
+    // Seul le jeu des fantômes ignore un appui dans le vide : ailleurs, l'exemple raté montre une vraie erreur sur une vraie image.
+    if (t.layout !== 'ghosts') assert.ok(ko.taps.every((i) => i >= 0), `${id} : l’exemple raté touche une image, pas le vide`);
   }
+});
+
+test('chapitre 3 : le tuto suit des empreintes qui brillent jusqu’à une cloche, et l’exemple raté touche une empreinte qui ne brille pas', () => {
+  const t = TUTORIALS['ch3-charly'];
+  assert.equal(t.layout, 'steps');
+  const [ok, ko] = t.scenes;
+  for (const s of t.scenes) {
+    assert.ok(s.items.every((i) => i === 'print'));
+    assert.equal(s.points.length, s.items.length);
+    assert.ok(s.points.every(([x, y]) => x >= 10 && x <= 90 && y >= 10 && y <= 90), 'dans le cadre');
+    assert.ok(`symbol-${s.reveal}` in IMAGES);
+    assert.notEqual(s.reveal, 'boot', 'ne montre pas la vraie botte');
+  }
+  assert.deepEqual(ok.taps, [0, 1, 2], 'dans l’ordre des empreintes');
+  assert.ok(ko.taps[0] > 0, 'l’exemple raté touche une empreinte qui n’est pas la prochaine');
+});
+
+test('jeux de Charly : le texte et les images ne se sélectionnent pas au double-clic', () => {
+  const css = readFileSync(new URL('../css/mobile.css', import.meta.url), 'utf8');
+  assert.match(css, /\.no-select[^{]*\{[^}]*user-select:\s*none/);
+  assert.match(css, /\.no-select[^{]*img[^{]*\{[^}]*-webkit-user-drag:\s*none/);
+  for (const f of ['js/ui/mission-host.js', 'js/ui/tutorial.js']) assert.match(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /no-select/, f);
 });
 
 test('le tuto ne contient aucun texte : seulement des identifiants d’images et des nombres', () => {

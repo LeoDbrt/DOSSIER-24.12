@@ -15,10 +15,11 @@ export const ROOMS = {
     riddle: 'Entre les stylos, les papiers et l’ordinateur qui ronronne, le lutin a glissé son enveloppe. Cherchez là où l’on travaille.' },
 };
 
-// ---- Pièce mystérieuse (Charly). Zone de l'objet qui n'est pas à sa place, en coordonnées 0 à 1 de l'image
-// assets/img/scenes/mystery-room.svg. Si Léo la remplace par une photo de la vraie pièce, il ajuste x, y et r ici.
-export const MYSTERY_ASPECT = 4 / 3;
-export const MYSTERY_HOTSPOT = { x: 0.71, y: 0.65, r: 0.09 };
+// ---- Traces de pas (Charly). Six empreintes de lutin montent dans la neige ; seule la prochaine brille, on les touche dans
+// l'ordre et une botte apparaît au bout. Centres en % du cadre (largeur, hauteur), de la première à la dernière.
+export const TRAIL = { prints: [[24, 86], [60, 76], [30, 60], [66, 45], [34, 31], [62, 17]] };
+// Où Léo cache la vraie botte (avec la bande de Johan). L'écran ne nomme jamais la pièce : un adulte accompagne Charly.
+export const BOOT_ROOM = 'salon';
 
 // ---- Empreintes (Lou). L'empreinte du lutin et les 5 cartes « dessous de botte » de l'enveloppe.
 // Deux lutins portent exactement ces bottes ; chaque autre carte diffère par un seul détail.

@@ -108,7 +108,7 @@ export const MISSIONS = [
             { text: 'Demandez-vous si le témoin a vraiment vu le lutin au moment de la modification.' }] },
 
   // ---- Chapitre 3 : les traces (preuves : empreintes, planning)
-  { id: 'ch3-charly', chapter: 3, player: 'charly', kind: 'mystery', rewardImage: 'scene-boot', answers: [],
+  { id: 'ch3-charly', chapter: 3, player: 'charly', kind: 'steps', rewardImage: 'scene-boot', answers: [],
     hints: TUTO },
   { id: 'ch3-lou', chapter: 3, player: 'lou', kind: 'footprints', target: SOLE_TARGET,
     suspects: ['sauveteur', 'popstar', 'technicien', 'coiffeur', 'pompon'], correct: ['technicien', 'pompon'], answers: [],
@@ -125,10 +125,10 @@ export const MISSIONS = [
               { text: `Voici la suite de ta bande. ${clues.slice(2).join(' ')}` }] };
   }),
   // Si Charly a quitté le jeu, Terry fait la même mission avec la même image (sa page l'explique).
-  { id: 'ch3-terry-botte', chapter: 3, player: 'terry', substituteFor: 'charly', kind: 'mystery', rewardImage: 'scene-boot', answers: [],
-    hints: [{ text: 'Regarde l’image comme si tu entrais dans la pièce : un objet n’a rien à y faire.' },
-            { text: 'Cherche un objet qui se porte aux pieds.' },
-            { text: 'C’est une botte de lutin. Retrouve la même dans la vraie pièce : elle cache une bande de papier.' }] },
+  { id: 'ch3-terry-botte', chapter: 3, player: 'terry', substituteFor: 'charly', kind: 'steps', rewardImage: 'scene-boot', answers: [],
+    hints: [{ text: 'Une seule empreinte brille à la fois : touche-la, puis la suivante apparaît en doré.' },
+            { text: 'Les empreintes montent de la neige vers le haut de l’écran. Toucher une empreinte qui ne brille pas ne sert à rien.' },
+            { text: 'Au bout des six empreintes, une botte de lutin apparaît. Retrouve la même dans la maison : elle cache une bande de papier.' }] },
 
   // ---- Chapitre 4 : les archives (un chiffre chacun, code final 56431)
   // Les dossiers de Terry, Céline et Johan s'ouvrent avec le mot-code que Lou gagne (ou avec le code de l'organisateur).

@@ -16,3 +16,6 @@ export function buildTimeline(scene, { speed = 1 } = {}) {
   steps.push({ type: 'result', outcome: scene.outcome, hit: [...scene.taps], at });
   return { steps, duration: at + SHOW * speed };
 }
+
+// Identifiant de l'image d'un élément de scène : des empreintes (jeu des traces de pas) ou des symboles.
+export const itemImage = (layout, id) => (layout === 'steps' ? `ui-${id}` : `symbol-${id}`);

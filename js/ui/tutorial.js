@@ -3,7 +3,8 @@
 import { el, clear } from './dom.js';
 import { img } from '../../data/assets.js';
 import { TUTORIALS } from '../../data/tutorials.js';
-import { buildTimeline } from '../lib/tutorial.js';
+import { buildTimeline, itemImage } from '../lib/tutorial.js';
+import { stepAngles } from '../lib/steps.js';
 import { createTapGuard } from '../lib/tapguard.js';
 
 // Le bout du doigt dans le dessin de la main (fractions de sa largeur et de sa hauteur).
@@ -25,18 +26,34 @@ export function mountTutorial(parent, missionId, { onStart, win = window } = {})
   const badge = el('img', { class: 'tuto-badge', src: img('ui-yes'), alt: '' });
   const guard = createTapGuard(500);
   const go = el('button', { type: 'button', class: 'btn icon-btn tuto-go', 'aria-label': 'À toi !' }, el('img', { src: img('ui-continue'), alt: '' }));
-  const overlay = el('div', { class: 'tuto', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Comment jouer' }, stage, go);
+  const overlay = el('div', { class: 'tuto no-select', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Comment jouer' }, stage, go);
+  overlay.addEventListener('dragstart', (e) => e.preventDefault());
   let items = [];
   let shadow = null;
+  let reveal = null;
+  let lit = 0;
+
+  // Traces de pas : seule la prochaine empreinte brille (en doré), comme dans le jeu.
+  function markNext() { items.forEach((it, i) => it.classList.toggle('next', i === lit)); }
 
   function layout(scene) {
     clear(stage);
-    shadow = scene.shadow ? el('div', { class: 'tuto-shadow-box' }, el('img', { src: img(`symbol-${scene.shadow}`), alt: '' })) : null;
-    const row = el('div', { class: 'tuto-items' });
-    items = scene.items.map((id, i) => el('div', { class: 'tuto-item', style: tutorial.layout === 'ghosts' ? `animation-delay:${i * 0.9}s` : '' },
-      el('img', { src: img(`symbol-${id}`), alt: '' })));
-    row.append(...items);
-    stage.append(...(shadow ? [shadow] : []), row, hand, badge);
+    lit = 0;
+    if (tutorial.layout === 'steps') {
+      const angles = stepAngles(scene.points);
+      items = scene.items.map((id, i) => el('div', { class: 'tuto-item tuto-print', style: `left:${scene.points[i][0]}%;top:${scene.points[i][1]}%;--rot:${angles[i]}deg` },
+        el('img', { src: img(itemImage(tutorial.layout, id)), alt: '' })));
+      reveal = el('img', { class: 'tuto-reveal', src: img(`symbol-${scene.reveal}`), alt: '' });
+      stage.append(...items, reveal, hand, badge);
+      markNext();
+    } else {
+      shadow = scene.shadow ? el('div', { class: 'tuto-shadow-box' }, el('img', { src: img(`symbol-${scene.shadow}`), alt: '' })) : null;
+      const row = el('div', { class: 'tuto-items' });
+      items = scene.items.map((id, i) => el('div', { class: 'tuto-item', style: tutorial.layout === 'ghosts' ? `animation-delay:${i * 0.9}s` : '' },
+        el('img', { src: img(itemImage(tutorial.layout, id)), alt: '' })));
+      row.append(...items);
+      stage.append(...(shadow ? [shadow] : []), row, hand, badge);
+    }
     badge.className = 'tuto-badge';
     hand.className = 'tuto-hand';
     place(scene.taps[0] ?? -1, true);
@@ -64,10 +81,15 @@ export function mountTutorial(parent, missionId, { onStart, win = window } = {})
         if (s.type === 'move') place(s.to);
         else if (s.type === 'tap') {
           hand.classList.add('press'); later(() => hand.classList.remove('press'), 260 * speed + 40);
-          items[s.index]?.classList.add('picked');
+          if (tutorial.layout === 'steps') {
+            const it = items[s.index];
+            if (s.index === lit) { it.classList.add('picked'); lit += 1; markNext(); }
+            else { it.classList.add('shake'); later(() => it.classList.remove('shake'), 450); }
+          } else items[s.index]?.classList.add('picked');
         } else {
           badge.src = img(s.outcome === 'ok' ? 'ui-yes' : 'ui-no');
           badge.classList.add('show', s.outcome);
+          if (tutorial.layout === 'steps') { if (s.outcome === 'ok') reveal.classList.add('show'); return; }
           const hit = s.hit.filter((i) => i >= 0).map((i) => items[i]);
           if (s.outcome === 'ok') { hit.forEach((n) => n.classList.add('hop')); shadow?.classList.add('found'); }
           else if (hit.length) hit.forEach((n) => n.classList.add('shake'));

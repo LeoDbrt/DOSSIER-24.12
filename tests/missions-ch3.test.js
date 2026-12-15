@@ -5,12 +5,12 @@ import { MISSIONS } from '../data/missions.js';
 import { EVIDENCES, SUSPECTS } from '../data/suspects.js';
 import { remainingSuspects } from '../js/lib/suspects.js';
 import { PROOFS, PRINTS_CODE, PLANNING_CODE, CHAPTER_PROOFS, MODIFICATION_HOUR } from '../data/config.js';
-import { ROOMS, ENVELOPE_ROOM, MYSTERY_HOTSPOT, TIMELINES, STRIPS, DECOY_STRIPS } from '../data/ch3.js';
+import { ROOMS, ENVELOPE_ROOM, BOOT_ROOM, TRAIL, TIMELINES, STRIPS, DECOY_STRIPS } from '../data/ch3.js';
 import { IMAGES, AUDIO } from '../data/assets.js';
 import { VOICES } from '../data/voices.js';
 import { MATERIAL } from '../data/material.js';
 import { resolveTimes, orderOf, toMinutes } from '../js/lib/timeline.js';
-import { isInsideHotspot } from '../js/lib/hotspot.js';
+import { stepAngles } from '../js/lib/steps.js';
 import { isCorrectOrder } from '../js/lib/ordering.js';
 import { acceptCode } from '../js/pages/tv.js';
 import { boardView } from '../js/ui/board.js';
@@ -30,7 +30,7 @@ test('chapitre 3 : chaque mission a son module chargeable', () => {
 });
 test('chapitre 3 : les images et les sons appelés existent dans le manifeste', () => {
   for (const x of ch3) if (x.rewardImage) assert.ok(x.rewardImage in IMAGES, x.rewardImage);
-  for (const id of ['scene-mystery-room', 'scene-boot', ...SUSPECTS.map((s) => `silhouette-${s.id}`)]) assert.ok(id in IMAGES, id);
+  for (const id of ['ui-print', 'scene-boot', ...SUSPECTS.map((s) => `silhouette-${s.id}`)]) assert.ok(id in IMAGES, id);
   for (const id of ['intro', 'found']) assert.ok(`voice-ch3-charly-${id}` in AUDIO, id);
   assert.deepEqual(Object.keys(VOICES).sort(), Object.keys(AUDIO).sort());
   for (const id of Object.keys(AUDIO).filter((a) => a.startsWith('voice-ch3-'))) assert.match(VOICES[id], /\S/, `texte de ${id}`);
@@ -127,14 +127,32 @@ test('bandes du planning : 6 bandes, 3 repérées par un symbole de joueur, la b
   for (const p of ['terry', 'celine', 'johan']) assert.equal(marks[p], m(`ch1-${p}`).symbol, `marque de ${p} = son symbole du chapitre 1`);
 });
 
-test('pièce mystérieuse : la zone de l’objet est assez grande pour un enfant de 3 ans et dans l’image', () => {
-  const h = MYSTERY_HOTSPOT;
-  assert.ok(h.r >= 0.07, 'rayon assez grand');
-  assert.ok(h.x - h.r >= 0 && h.x + h.r <= 1 && h.y - h.r >= 0 && h.y + h.r <= 1);
-  assert.equal(isInsideHotspot({ x: h.x, y: h.y }, h), true);
-  assert.equal(isInsideHotspot({ x: h.x + h.r * 2, y: h.y }, h), false);
-  const svg = readFileSync(IMAGES['scene-mystery-room'], 'utf8');
-  assert.match(svg, /id="odd-object"/);
+test('traces de pas : le jeu n’utilise plus la pièce mystérieuse', () => {
+  assert.ok(!('scene-mystery-room' in IMAGES));
+  assert.equal(m('ch3-charly').kind, 'steps');
+  assert.equal(m('ch3-terry-botte').kind, 'steps');
+  assert.ok(existsSync(IMAGES['ui-print']));
+  assert.match(readFileSync(IMAGES['ui-print'], 'utf8'), /<svg/);
+});
+test('traces de pas : 6 empreintes dans le cadre, assez écartées pour des doigts de 3 ans', () => {
+  const W = 318, H = 384; // cadre de référence d’un téléphone étroit (px)
+  const px = TRAIL.prints.map(([x, y]) => [x / 100 * W, y / 100 * H]);
+  assert.equal(TRAIL.prints.length, 6);
+  for (const [x, y] of px) assert.ok(x >= 36 && x <= W - 36 && y >= 36 && y <= H - 36, 'une empreinte de 72 px tient dans le cadre');
+  for (let i = 0; i < px.length; i += 1) for (let j = i + 1; j < px.length; j += 1) {
+    assert.ok(Math.hypot(px[i][0] - px[j][0], px[i][1] - px[j][1]) >= 84, `empreintes ${i} et ${j} trop proches`);
+  }
+  assert.ok(TRAIL.prints[0][1] > TRAIL.prints.at(-1)[1], 'la piste monte : départ en bas, arrivée en haut');
+});
+test('stepAngles : chaque empreinte regarde la suivante (0° = vers le haut, 90° = vers la droite)', () => {
+  assert.deepEqual(stepAngles([[50, 80], [50, 40]]), [0, 0], 'tout droit vers le haut, la dernière garde la direction');
+  assert.deepEqual(stepAngles([[20, 50], [60, 50], [60, 90]]), [90, 180, 180]);
+  assert.equal(Math.round(stepAngles([[50, 50], [30, 30]])[0]), -45);
+  assert.deepEqual(stepAngles([[10, 10]]), [0]);
+});
+test('la botte est cachée dans une pièce choisie par Léo, sans la nommer à l’écran', () => {
+  assert.ok(BOOT_ROOM in ROOMS);
+  assert.match(MATERIAL.find((x) => x.id === 'boot').detail, new RegExp(ROOMS[BOOT_ROOM].label));
 });
 test('Charly : aide = tuto animé, et la mission de Terry est une copie en texte', () => {
   const c = m('ch3-charly'); const t = m('ch3-terry-botte');

@@ -76,10 +76,23 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 .picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .6rem; margin-bottom: 1rem; }
 .pick { display: flex; flex-direction: column; align-items: center; gap: .3rem; font: inherit; font-size: .95rem; color: var(--text); background: var(--card); border: 3px solid transparent; border-radius: 14px; padding: .5rem; min-height: 52px; cursor: pointer; touch-action: manipulation; }
 .pick img { width: 4.4rem; height: auto; } .pick.flagged { border-color: var(--gold); background: var(--bg); }
-.mystery { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; margin-bottom: 1rem; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.mystery img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
-.mystery-ring { position: absolute; border: 6px solid var(--gold); border-radius: 50%; pointer-events: none; animation: ring 1.1s ease-in-out infinite; }
-@keyframes ring { 50% { transform: scale(1.12); opacity: .6; } }
+/* Traces de pas (Charly, chapitre 3) : seule l'empreinte suivante brille. */
+.steps-field { position: relative; height: 24rem; margin: .8rem 0; border-radius: 20px; background: #0b1930; overflow: hidden; }
+.step-print { position: absolute; width: 4.5rem; height: 4.5rem; margin: -2.25rem 0 0 -2.25rem; border: 0; border-radius: 50%; background: transparent; padding: .3rem; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.step-print img, .tuto-print img { width: 100%; height: 100%; transform: rotate(var(--rot, 0deg)); opacity: .28; filter: grayscale(.6); transition: opacity .25s, filter .25s; }
+.step-print.next, .tuto-print.next { background: rgba(244, 197, 66, .22); box-shadow: 0 0 0 3px var(--gold); animation: step-pulse 1s ease-in-out infinite; }
+.step-print.next img, .tuto-print.next img { opacity: 1; filter: drop-shadow(0 0 8px var(--gold)); }
+.step-print.lit img, .tuto-print.picked img { opacity: .95; filter: drop-shadow(0 0 6px #7fd0ff); }
+.step-print.shake { animation: shake .4s; }
+.steps-field.done .step-print { opacity: .3; }
+.step-boot, .tuto-reveal { position: absolute; left: 50%; top: 50%; width: 9rem; height: auto; transform: translate(-50%, -50%); }
+.step-boot { animation: step-boot .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes step-pulse { 50% { transform: scale(1.1); } }
+@keyframes step-boot { from { transform: translate(-50%, -50%) scale(.2); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .step-print.next, .tuto-print.next, .step-boot { animation: none; } }
+/* Pas de sélection ni de glisser-déposer sur les jeux de Charly (un double-clic surlignait les images). */
+.no-select, .no-select * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.no-select img { -webkit-user-drag: none; }
 .center-block { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
 .center-block .hideout { width: min(100%, 16rem); height: auto; border-radius: 14px; }
 /* Chapitre 4 */
@@ -158,6 +171,11 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 .tuto-shadow-box.found img { filter: none; opacity: 1; }
 .tuto-ghosts .tuto-item { background: rgba(255,255,255,.18); border-radius: 50%; opacity: .75; animation: ghost-float 4s ease-in-out infinite; }
 .tuto-ghosts .tuto-item.hop { animation: ghost-pop .45s ease-out forwards; }
+.tuto-steps { background: #0b1930; }
+.tuto-print { position: absolute; width: 4.5rem; height: 4.5rem; margin: -2.25rem 0 0 -2.25rem; border: 0; border-radius: 50%; background: transparent; padding: .3rem; }
+.tuto-print.shake { animation: shake .4s 2; }
+.tuto-reveal { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+.tuto-reveal.show { opacity: 1; transform: translate(-50%, -50%) scale(1); transition: opacity .25s, transform .4s cubic-bezier(.3, 1.6, .5, 1); }
 .tuto-hand { position: absolute; left: 0; top: 0; width: 6rem; height: auto; pointer-events: none; transition: transform .9s ease-in-out; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
 .tuto-hand.press { animation: tuto-press .26s ease-in-out; }
 .tuto-badge { position: absolute; right: 1rem; top: 1rem; width: 5.5rem; height: 5.5rem; opacity: 0; transform: scale(.4); pointer-events: none; }

@@ -39,7 +39,7 @@ const ANSWER = {
   liar: () => `Désigner la déclaration de Pompon (« ${LIAR.statements.find((s) => s.lie).text} ») : reçoit le code ${PROOF_CODES.menteur}`,
   trail: () => `La piste qui arrive à la porte des serveurs part de ${TRAIL.labels[TRAIL.answer].toLowerCase()} : reçoit le code ${PROOF_CODES.botte}`,
   lullaby: () => `Rejouer ${LULLABY.map((n) => NOTES[n].solfege.toUpperCase()).join(', ')} : reçoit le code ${PROOF_CODES.melodie}`,
-  mystery: () => 'Toucher la botte dans l’image de la pièce, puis retrouver la vraie botte : elle contient la bande de Johan',
+  steps: () => 'Toucher les 6 empreintes dorées dans l’ordre, jusqu’à la botte, puis retrouver la vraie botte : elle contient la bande de Johan',
   footprints: (m) => `Choisir ${m.correct.map((id) => SUSPECTS.find((s) => s.id === id).label).join(' et ')} : reçoit le code ${PRINTS_CODE}`,
   chrono: (m) => {
     const t = TIMELINES[m.timeline];
