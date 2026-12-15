@@ -20,6 +20,8 @@ export const ROOMS = {
 export const TRAIL = { prints: [[24, 86], [60, 76], [30, 60], [66, 45], [34, 31], [62, 17]] };
 // Où Léo cache la vraie botte (avec la bande de Johan). L'écran ne nomme jamais la pièce : un adulte accompagne Charly.
 export const BOOT_ROOM = 'salon';
+// Le message de la botte : sur le téléphone de Charly, sur celui de Terry s'il le remplace, et sur la télé une fois le code tapé.
+export const BOOT_NEWS = 'La botte du lutin cache une bande de papier du planning. Cherche cette botte dans la maison, prends la bande et donne-la à Johan.';
 
 // ---- Empreintes (Lou). L'empreinte du lutin et les 5 cartes « dessous de botte » de l'enveloppe.
 // Deux lutins portent exactement ces bottes ; chaque autre carte diffère par un seul détail.

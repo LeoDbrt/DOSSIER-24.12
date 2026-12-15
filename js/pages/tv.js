@@ -7,8 +7,8 @@ import { buildPlayerLink, buildChapterLink } from '../lib/links.js';
 import { MISSIONS } from '../../data/missions.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
-import { CODE_ORDER, PROOFS, CHAPTER_PROOFS } from '../../data/config.js';
-import { ROOMS, ENVELOPE_ROOM } from '../../data/ch3.js';
+import { CODE_ORDER, PROOFS, CHAPTER_PROOFS, BOOT_CODE } from '../../data/config.js';
+import { ROOMS, ENVELOPE_ROOM, BOOT_NEWS } from '../../data/ch3.js';
 import { img } from '../../data/assets.js';
 import { el, clear } from '../ui/dom.js';
 import { renderQr } from '../ui/qr.js';
@@ -41,6 +41,9 @@ export function acceptCode(stage, input) {
       const typed = normalizeDigits(Array.isArray(input) ? input.join('') : input);
       return { ok: typed !== '' && typed === FINAL_CODE };
     }
+    // Annonce de la botte (chapitre 3) : un code lu sur le téléphone de Charly montre le message à tout le monde.
+    case 'boot':
+      return { ok: Boolean(input) && checkAnswer(input.answer, [BOOT_CODE]) };
     case 'proof': {
       const accepted = input && PROOFS[input.id];
       return { ok: Boolean(accepted) && checkAnswer(input.answer, accepted) };
@@ -92,26 +95,32 @@ export function bootTv(win = window) {
       const ids = CHAPTER_PROOFS[chapter];
       const found = board.discovered();
       if (chapter === 3 || chapter === 5) panel.classList.add('compact');
+      if (chapter === 3 && store.get('tv.bootNews', false)) panel.classList.add('news');
       if (chapter === 5) panel.classList.add('ch5');
       const info = [
         chapter === 3 ? el('div', { class: 'riddle' }, el('strong', {}, 'Où le lutin a-t-il caché son enveloppe ?'),
           el('p', {}, ROOMS[ENVELOPE_ROOM].riddle)) : null,
+        chapter === 3 && store.get('tv.bootNews', false) ? el('div', { class: 'boot-news', role: 'status' },
+          el('img', { src: img('scene-boot'), alt: '' }), el('p', {}, BOOT_NEWS)) : null,
         chapter === 5 ? el('img', { class: 'north-map', src: img('scene-north-map'), alt: 'La carte du Pôle Nord : l’atelier secret est verrouillé' }) : null,
         el('div', { class: `proofs${ids.length > 3 ? ' many' : ''}` }, ids.map((id) => {
           const [title, size] = PROOF_CARDS[id];
           return el('div', { class: `proof${found.includes(id) ? ' done' : ''}`, 'data-proof': id },
             el('strong', {}, title), el('span', {}, found.includes(id) ? '✓ Trouvé' : `Code à ${size}`));
-        }))];
+        }))].filter(Boolean);
       // Chapitre 5 : carte et preuves à gauche, clavier à droite, pour tenir dans l'écran 1920×1080.
       const keypadHost = chapter === 5 ? el('div', { class: 'keypad-host' }) : panel;
       if (chapter === 5) panel.append(el('h2', {}, PROOF_PANELS[chapter].title), el('div', { class: 'ch5-left' }, info), keypadHost);
-      else panel.append(el('h2', {}, PROOF_PANELS[chapter].title), info);
+      else panel.append(el('h2', {}, PROOF_PANELS[chapter].title), ...info);
       stopKeypad = mountKeypad(keypadHost, { mode: 'digits', max: 3,
         submit: (v) => {
-          const hit = ids.find((id) => !board.discovered().includes(id) && acceptCode('proof', { id, answer: v.join('') }).ok);
-          return hit ? { ok: true, id: hit } : { ok: false };
+          const typed = v.join('');
+          const hit = ids.find((id) => !board.discovered().includes(id) && acceptCode('proof', { id, answer: typed }).ok);
+          if (hit) return { ok: true, id: hit };
+          return chapter === 3 && !store.get('tv.bootNews', false) && acceptCode('boot', { answer: typed }).ok ? { ok: true, id: 'boot' } : { ok: false };
         },
         onOk: ({ id }) => {
+          if (id === 'boot') { store.set('tv.bootNews', true); flash = 'Message du lutin !'; save(); render(); return; }
           board.discover(id);
           if (ids.every((p) => board.discovered().includes(p))) goChapter(chapter + 1, PROOF_PANELS[chapter].done);
           else { flash = 'Preuve notée !'; save(); render(); }

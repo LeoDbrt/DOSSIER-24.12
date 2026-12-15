@@ -9,6 +9,9 @@ export const ALIBI_CODE = '58';
 // Chapitre 3 : Lou reçoit le code des empreintes ; Terry, Céline et Johan reçoivent chacun un chiffre du code du planning.
 export const PRINTS_CODE = '906';
 export const PLANNING_CODE = '729';
+// Chapitre 3 : à la fin du jeu des traces de pas, le téléphone de Charly (ou de Terry) affiche ce code. Le taper sur l'écran commun
+// affiche à tout le monde le message de la botte. C'est une annonce : elle ne bloque pas le chapitre.
+export const BOOT_CODE = '350';
 // Preuves à saisir sur l'écran commun : identifiant -> réponses acceptées.
 export const PROOFS = { alibi22h: [ALIBI_CODE], studio: ['417'], empreintes: [PRINTS_CODE], planning: [PLANNING_CODE],
   ...Object.fromEntries(Object.entries(PROOF_CODES).map(([id, code]) => [id, [code]])) };

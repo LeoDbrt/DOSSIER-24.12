@@ -37,7 +37,7 @@ test('code final saisi à la TV pendant le chapitre 4, et chapitres pas encore c
   assert.equal(chapter(5).tv.length, 5);
   assert.equal(chapter(6).missions.length, 0);
   assert.equal(chapter(1).tv.length, 1);
-  assert.equal(chapter(3).tv.length, 2);
+  assert.equal(chapter(3).tv.length, 3);
 });
 test('pour Charly, les aides indiquent « tuto animé »', () => {
   assert.match(mission('ch1-charly').hints[0], /^Tuto animé/);

@@ -4,8 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { MISSIONS } from '../data/missions.js';
 import { EVIDENCES, SUSPECTS } from '../data/suspects.js';
 import { remainingSuspects } from '../js/lib/suspects.js';
-import { PROOFS, PRINTS_CODE, PLANNING_CODE, CHAPTER_PROOFS, MODIFICATION_HOUR } from '../data/config.js';
-import { ROOMS, ENVELOPE_ROOM, BOOT_ROOM, TRAIL, TIMELINES, STRIPS, DECOY_STRIPS } from '../data/ch3.js';
+import { PROOFS, PRINTS_CODE, PLANNING_CODE, BOOT_CODE, CHAPTER_PROOFS, MODIFICATION_HOUR, ALIBI_CODE, CAVE_CODE, EXIT_CODE } from '../data/config.js';
+import { ROOMS, ENVELOPE_ROOM, BOOT_ROOM, BOOT_NEWS, TRAIL, TIMELINES, STRIPS, DECOY_STRIPS } from '../data/ch3.js';
 import { IMAGES, AUDIO } from '../data/assets.js';
 import { VOICES } from '../data/voices.js';
 import { MATERIAL } from '../data/material.js';
@@ -159,6 +159,21 @@ test('la botte : l’écran de fin explique en images (botte, flèche, maison) e
   }
   assert.equal(m('ch3-terry-botte').rewardText, m('ch3-charly').rewardText);
 });
+test('la botte : le message est celui demandé, repris partout (écran de fin, récompense, télé)', () => {
+  assert.equal(BOOT_NEWS, 'La botte du lutin cache une bande de papier du planning. Cherche cette botte dans la maison, prends la bande et donne-la à Johan.');
+  for (const id of ['ch3-charly', 'ch3-terry-botte']) assert.equal(m(id).rewardText, BOOT_NEWS, id);
+});
+test('la botte : un code à 3 chiffres, unique, tapé sur la télé, montre le message à tout le monde sans bloquer le chapitre', () => {
+  assert.match(BOOT_CODE, /^\d{3}$/);
+  const others = [...Object.values(PROOFS).flat(), ALIBI_CODE, CAVE_CODE, EXIT_CODE, PRINTS_CODE, PLANNING_CODE];
+  assert.ok(!others.includes(BOOT_CODE), 'code déjà utilisé ailleurs');
+  for (const id of ['ch3-charly', 'ch3-terry-botte']) assert.equal(m(id).tvCode, BOOT_CODE, id);
+  assert.equal(acceptCode('boot', { answer: BOOT_CODE }).ok, true);
+  assert.equal(acceptCode('boot', { answer: '000' }).ok, false);
+  assert.equal(acceptCode('proof', { id: 'empreintes', answer: BOOT_CODE }).ok, false, 'ce n’est pas une preuve');
+  assert.deepEqual([...CHAPTER_PROOFS[3]].sort(), ['empreintes', 'planning'], 'le chapitre 3 ne dépend pas de la botte');
+  assert.match(JSON.stringify(answerSheet()), new RegExp(BOOT_CODE), 'la page admin indique le code');
+});
 test('la botte est cachée dans une pièce choisie par Léo, sans la nommer à l’écran', () => {
   assert.ok(BOOT_ROOM in ROOMS);
   assert.match(MATERIAL.find((x) => x.id === 'boot').detail, new RegExp(ROOMS[BOOT_ROOM].label));
@@ -206,10 +221,17 @@ test('feuille de réponses : chapitre 3', () => {
   assert.match(mission('ch3-lou').answer, new RegExp(PRINTS_CODE));
   assert.match(mission('ch3-terry').answer, /passe-partout.*lampe.*registre/i);
   assert.match(mission('ch3-charly').answer, /botte/i);
-  assert.deepEqual(sheet.tv.map((t) => t.code), [PRINTS_CODE, PLANNING_CODE]);
+  assert.deepEqual(sheet.tv.map((t) => t.code), [PRINTS_CODE, PLANNING_CODE, BOOT_CODE]);
   assert.match(sheet.tv[0].label, /empreintes/i);
 });
 
 test('ENVELOPE_ROOM est l’identifiant d’une pièce de ROOMS (sinon les pages TV, admin et impression ne se chargent pas)', () => {
   assert.ok(Object.hasOwn(ROOMS, ENVELOPE_ROOM), `ENVELOPE_ROOM = « ${ENVELOPE_ROOM} », identifiants possibles : ${Object.keys(ROOMS).join(', ')}`);
+});
+
+test('TV : un tableau d’éléments ne doit jamais être passé tel quel à append() (il s’afficherait « [object HTMLDivElement] »)', () => {
+  const src = readFileSync('js/pages/tv.js', 'utf8');
+  assert.doesNotMatch(src, /panel\.append\([^;]*title\),\s*info\)/, 'utiliser ...info');
+  assert.match(src, /panel\.append\([^;]*title\),\s*\.\.\.info\)/);
+  assert.match(src, /const info = \[[\s\S]*?\]\.filter\(Boolean\);/, 'les entrées vides (null) sont retirées de info');
 });

@@ -2,7 +2,7 @@
 import { MISSIONS } from '../../data/missions.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
-import { CODE_ORDER, PROOFS, MODIFICATION_HOUR, PRINTS_CODE, PLANNING_CODE } from '../../data/config.js';
+import { CODE_ORDER, PROOFS, MODIFICATION_HOUR, PRINTS_CODE, PLANNING_CODE, BOOT_CODE } from '../../data/config.js';
 import { SUSPECTS } from '../../data/suspects.js';
 import { TIMELINES } from '../../data/ch3.js';
 import { CODE_WORD, GRID, EXTRACTS, EXTRACT_ORDER, ASSISTANT } from '../../data/ch4.js';
@@ -39,7 +39,7 @@ const ANSWER = {
   liar: () => `Désigner la déclaration de Pompon (« ${LIAR.statements.find((s) => s.lie).text} ») : reçoit le code ${PROOF_CODES.menteur}`,
   trail: () => `La piste qui arrive à la porte des serveurs part de ${TRAIL.labels[TRAIL.answer].toLowerCase()} : reçoit le code ${PROOF_CODES.botte}`,
   lullaby: () => `Rejouer ${LULLABY.map((n) => NOTES[n].solfege.toUpperCase()).join(', ')} : reçoit le code ${PROOF_CODES.melodie}`,
-  steps: () => 'Toucher les 6 empreintes dorées dans l’ordre, jusqu’à la botte, puis retrouver la vraie botte : elle contient la bande de Johan',
+  steps: () => `Toucher les 6 empreintes dorées dans l’ordre, jusqu’à la botte, puis retrouver la vraie botte : elle contient la bande de Johan. Le téléphone affiche aussi un code (${BOOT_CODE}) à taper sur la télé pour montrer le message à tout le monde`,
   footprints: (m) => `Choisir ${m.correct.map((id) => SUSPECTS.find((s) => s.id === id).label).join(' et ')} : reçoit le code ${PRINTS_CODE}`,
   chrono: (m) => {
     const t = TIMELINES[m.timeline];
@@ -67,7 +67,8 @@ function tvCodes(n) {
     return [{ label: 'Les 5 symboles (ordre libre)', code: symbols.join(', ') }];
   }
   if (n === 2) return [{ label: 'Les alibis (Céline puis Johan)', code: PROOFS.alibi22h[0] }, { label: 'Le studio pop (Lou)', code: PROOFS.studio[0] }];
-  if (n === 3) return [{ label: 'Les empreintes (Lou)', code: PRINTS_CODE }, { label: 'Le planning (Terry, Céline, Johan)', code: PLANNING_CODE }];
+  if (n === 3) return [{ label: 'Les empreintes (Lou)', code: PRINTS_CODE }, { label: 'Le planning (Terry, Céline, Johan)', code: PLANNING_CODE },
+    { label: 'Annonce de la botte (Charly, facultatif : ne bloque pas le chapitre)', code: BOOT_CODE }];
   if (n === 4) {
     const code = CODE_ORDER.map((p) => MISSIONS.find((m) => m.chapter === 4 && m.digitFor === p).digit).join('');
     return [{ label: 'Code secret du Pôle Nord', code }];

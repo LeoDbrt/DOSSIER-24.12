@@ -4,15 +4,14 @@
 import { el, clear } from '../ui/dom.js';
 import { img } from '../../data/assets.js';
 import { NOTES } from '../../data/notes.js';
-import { TRAIL } from '../../data/ch3.js';
+import { TRAIL, BOOT_NEWS } from '../../data/ch3.js';
+import { BOOT_CODE } from '../../data/config.js';
 import { melodyToWav } from '../lib/wav.js';
 import { stepAngles } from '../lib/steps.js';
 import { createTapGuard } from '../lib/tapguard.js';
 import { mountVoice } from '../ui/audio.js';
 import { iconButton } from '../ui/identity.js';
 
-// Ce que la botte cache et à qui elle sert : dit en images à Charly (qui ne lit pas) et en une phrase à l'adulte qui l'accompagne.
-const BOOT_TEXT = 'La botte de lutin cache une bande de papier du planning. Cherche la même botte dans la maison, prends la bande et donne-la à Johan.';
 const STEP_NOTES = ['C', 'D', 'E', 'F', 'G', 'A'];
 
 export function mount(root, { mission, audio: player, done }) {
@@ -48,7 +47,10 @@ export function mount(root, { mission, audio: player, done }) {
       el('div', { class: 'bes-house' }, el('img', { src: img('ui-house'), alt: '', draggable: 'false' }),
         el('img', { class: 'bes-mini', src: img('scene-boot'), alt: '', draggable: 'false' })));
     finish.append(explain,
-      el('p', { class: voiceMode ? 'muted parent-note' : 'intro' }, (voiceMode ? 'Pour l’adulte qui accompagne Charly : ' : 'C’est une botte de lutin. ') + BOOT_TEXT),
+      el('p', { class: 'intro' }, BOOT_NEWS),
+      // Les appareils ne se parlent pas : ce code, tapé sur l'écran commun, montre le même message à tout le monde.
+      el('p', { class: 'muted' }, 'Pour le montrer à tout le monde, tape ce code sur l’écran commun :'),
+      el('div', { class: 'tv-code' }, BOOT_CODE),
       iconButton('ui-yes', voiceMode ? 'Je l’ai trouvée' : 'J’ai la bande', () => { if (guard()) done(); }, 'primary'));
     root.append(finish);
   };
