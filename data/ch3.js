@@ -20,6 +20,9 @@ export const ROOMS = {
 export const TRAIL = { prints: [[24, 86], [60, 76], [30, 60], [66, 45], [34, 31], [62, 17]] };
 // Où Léo cache la vraie botte (avec la bande de Johan). L'écran ne nomme jamais la pièce : un adulte accompagne Charly.
 export const BOOT_ROOM = 'salon';
+// Annonce sur la télé quand le code de la botte est tapé : le message apparaît en grand avec un jingle (les notes de data/notes.js,
+// jouées `repeat` fois), reste showMs millisecondes, puis rétrécit jusqu'à sa place habituelle.
+export const BOOT_ALERT = { showMs: 8000, notes: ['C', 'E', 'G', 'A', 'G', 'A'], repeat: 2 };
 // Le message de la botte : sur le téléphone de Charly, sur celui de Terry s'il le remplace, et sur la télé une fois le code tapé.
 export const BOOT_NEWS = 'La botte du lutin cache une bande de papier du planning. Cherche cette botte dans la maison, prends la bande et donne-la à Johan.';
 

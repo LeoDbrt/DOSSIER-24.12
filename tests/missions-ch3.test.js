@@ -5,12 +5,13 @@ import { MISSIONS } from '../data/missions.js';
 import { EVIDENCES, SUSPECTS } from '../data/suspects.js';
 import { remainingSuspects } from '../js/lib/suspects.js';
 import { PROOFS, PRINTS_CODE, PLANNING_CODE, BOOT_CODE, CHAPTER_PROOFS, MODIFICATION_HOUR, ALIBI_CODE, CAVE_CODE, EXIT_CODE } from '../data/config.js';
-import { ROOMS, ENVELOPE_ROOM, BOOT_ROOM, BOOT_NEWS, TRAIL, TIMELINES, STRIPS, DECOY_STRIPS } from '../data/ch3.js';
+import { ROOMS, ENVELOPE_ROOM, BOOT_ROOM, BOOT_NEWS, BOOT_ALERT, TRAIL, TIMELINES, STRIPS, DECOY_STRIPS } from '../data/ch3.js';
 import { IMAGES, AUDIO } from '../data/assets.js';
 import { VOICES } from '../data/voices.js';
 import { MATERIAL } from '../data/material.js';
 import { resolveTimes, orderOf, toMinutes } from '../js/lib/timeline.js';
 import { stepAngles } from '../js/lib/steps.js';
+import { NOTES } from '../data/notes.js';
 import { isCorrectOrder } from '../js/lib/ordering.js';
 import { acceptCode } from '../js/pages/tv.js';
 import { boardView } from '../js/ui/board.js';
@@ -234,4 +235,14 @@ test('TV : un tableau d’éléments ne doit jamais être passé tel quel à app
   assert.doesNotMatch(src, /panel\.append\([^;]*title\),\s*info\)/, 'utiliser ...info');
   assert.match(src, /panel\.append\([^;]*title\),\s*\.\.\.info\)/);
   assert.match(src, /const info = \[[\s\S]*?\]\.filter\(Boolean\);/, 'les entrées vides (null) sont retirées de info');
+});
+
+test('annonce de la botte sur la télé : un jingle, puis assez de temps pour lire en grand avant de rétrécir', () => {
+  assert.ok(BOOT_ALERT.showMs >= 6000 && BOOT_ALERT.showMs <= 12000, 'ni trop court pour lire, ni interminable');
+  assert.ok(BOOT_ALERT.notes.length >= 4 && BOOT_ALERT.notes.every((n) => n in NOTES));
+  assert.ok(BOOT_ALERT.repeat >= 1);
+  const src = readFileSync('js/pages/tv.js', 'utf8');
+  for (const word of ['BOOT_ALERT', 'boot-veil', 'boot-fly', 'melodyToWav']) assert.match(src, new RegExp(word), word);
+  const css = readFileSync('css/tv.css', 'utf8');
+  assert.match(css, /prefers-reduced-motion[\s\S]*boot-fly/, 'mouvement supprimé si l’utilisateur le demande');
 });

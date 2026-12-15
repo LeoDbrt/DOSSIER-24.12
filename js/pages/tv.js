@@ -8,7 +8,9 @@ import { MISSIONS } from '../../data/missions.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
 import { CODE_ORDER, PROOFS, CHAPTER_PROOFS, BOOT_CODE } from '../../data/config.js';
-import { ROOMS, ENVELOPE_ROOM, BOOT_NEWS } from '../../data/ch3.js';
+import { ROOMS, ENVELOPE_ROOM, BOOT_NEWS, BOOT_ALERT } from '../../data/ch3.js';
+import { NOTES } from '../../data/notes.js';
+import { melodyToWav } from '../lib/wav.js';
 import { img } from '../../data/assets.js';
 import { el, clear } from '../ui/dom.js';
 import { renderQr } from '../ui/qr.js';
@@ -64,6 +66,7 @@ export function bootTv(win = window) {
   let chapter = store.get('tv.chapter', 1);
   let flash = '';
   let stopKeypad = () => {};
+  let announcing = false;
 
   const save = () => { store.set('tv.view', view); store.set('tv.chapter', chapter); };
   const goChapter = (n, message = '') => { chapter = Math.min(6, Math.max(1, n)); flash = message; save(); render(); };
@@ -83,6 +86,47 @@ export function bootTv(win = window) {
       el('button', { type: 'button', class: 'big-btn', onclick: () => { view = 'play'; chapter = 1; save(); render(); } }, 'Commencer l’enquête')));
   }
 
+  // Annonce de la botte : le message apparaît en grand au milieu de l'écran avec un jingle, puis rétrécit jusqu'à sa carte.
+  function announceBoot() {
+    const document = win.document;
+    const target = () => app.querySelector('.boot-news');
+    const first = target();
+    if (!first) return;
+    announcing = true;
+    first.classList.add('pending');
+    const rect = first.getBoundingClientRect();
+    const fly = first.cloneNode(true);
+    fly.classList.remove('pending'); fly.classList.add('boot-fly');
+    Object.assign(fly.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
+    const scale = Math.min(1.8, (win.innerWidth * 0.9) / rect.width);
+    fly.style.setProperty('--dx', `${win.innerWidth / 2 - (rect.left + rect.width / 2)}px`);
+    fly.style.setProperty('--dy', `${win.innerHeight / 2 - (rect.top + rect.height / 2)}px`);
+    fly.style.setProperty('--s', String(scale));
+    const veil = el('div', { class: 'boot-veil', role: 'alert' }, el('p', { class: 'boot-veil-title' }, 'Nouveau message du lutin !'), fly);
+    document.body.append(veil);
+    // Jingle : les mêmes notes que sur les téléphones (un simple <audio>, lisible partout).
+    const url = win.URL.createObjectURL(new win.Blob([melodyToWav(BOOT_ALERT.notes.map((n) => NOTES[n]), { stepSec: 0.2 })], { type: 'audio/wav' }));
+    const jingle = new win.Audio(url);
+    const ring = (left) => { jingle.currentTime = 0; Promise.resolve(jingle.play()).catch(() => {}); if (left > 1) timers.push(setTimeout(() => ring(left - 1), BOOT_ALERT.notes.length * 200 + 500)); };
+    const timers = [];
+    ring(BOOT_ALERT.repeat);
+    let landed = false;
+    const land = () => {
+      if (landed) return;
+      landed = true;
+      timers.forEach(clearTimeout); jingle.pause();
+      veil.classList.add('leaving');
+      for (const v of ['--dx', '--dy']) fly.style.setProperty(v, '0px');
+      fly.style.setProperty('--s', '1');
+      const finish = () => { veil.remove(); announcing = false; target()?.classList.remove('pending'); win.URL.revokeObjectURL(url); };
+      const calm = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (calm) finish(); else timers.push(setTimeout(finish, 1000));
+    };
+    timers.push(setTimeout(land, BOOT_ALERT.showMs));
+    veil.addEventListener('click', land);
+    win.document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { land(); win.document.removeEventListener('keydown', onKey); } });
+  }
+
   // Remplit le panneau de saisie. Renvoie false si ce chapitre n'a rien à saisir.
   function entryPanel(panel) {
     stopKeypad();
@@ -100,7 +144,7 @@ export function bootTv(win = window) {
       const info = [
         chapter === 3 ? el('div', { class: 'riddle' }, el('strong', {}, 'Où le lutin a-t-il caché son enveloppe ?'),
           el('p', {}, ROOMS[ENVELOPE_ROOM].riddle)) : null,
-        chapter === 3 && store.get('tv.bootNews', false) ? el('div', { class: 'boot-news', role: 'status' },
+        chapter === 3 && store.get('tv.bootNews', false) ? el('div', { class: `boot-news${announcing ? ' pending' : ''}`, role: 'status' },
           el('img', { src: img('scene-boot'), alt: '' }), el('p', {}, BOOT_NEWS)) : null,
         chapter === 5 ? el('img', { class: 'north-map', src: img('scene-north-map'), alt: 'La carte du Pôle Nord : l’atelier secret est verrouillé' }) : null,
         el('div', { class: `proofs${ids.length > 3 ? ' many' : ''}` }, ids.map((id) => {
@@ -120,7 +164,7 @@ export function bootTv(win = window) {
           return chapter === 3 && !store.get('tv.bootNews', false) && acceptCode('boot', { answer: typed }).ok ? { ok: true, id: 'boot' } : { ok: false };
         },
         onOk: ({ id }) => {
-          if (id === 'boot') { store.set('tv.bootNews', true); flash = 'Message du lutin !'; save(); render(); return; }
+          if (id === 'boot') { store.set('tv.bootNews', true); flash = 'Message du lutin !'; save(); render(); announceBoot(); return; }
           board.discover(id);
           if (ids.every((p) => board.discovered().includes(p))) goChapter(chapter + 1, PROOF_PANELS[chapter].done);
           else { flash = 'Preuve notée !'; save(); render(); }
