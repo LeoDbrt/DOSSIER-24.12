@@ -1,5 +1,6 @@
 // Lecteur audio : un seul son à la fois, jamais de lecture automatique.
-import { img } from '../../data/assets.js';
+import { img, audio } from '../../data/assets.js';
+import { VOICE_BUTTONS } from '../../data/voices.js';
 
 export function createAudioPlayer(AudioCtor = globalThis.Audio) {
   let current = null;
@@ -44,4 +45,11 @@ export function mountAudioButtons(el, src, labels, player = createAudioPlayer())
   const onHidden = () => { if (document.hidden) player.stop(); };
   document.addEventListener('visibilitychange', onHidden);
   return () => { document.removeEventListener('visibilitychange', onHidden); player.stop(); };
+}
+
+// Boutons de la voix d'une mission de Charly : seulement si les enregistrements existent (VOICE_BUTTONS dans data/voices.js).
+// Sinon la ligne reste cachée. Renvoie un nettoyeur (ou undefined).
+export function mountVoice(row, audioId, player) {
+  if (!VOICE_BUTTONS) { row.hidden = true; return undefined; }
+  return mountAudioButtons(row, audio(audioId), { play: 'Écouter', replay: 'Réécouter' }, player);
 }

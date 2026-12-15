@@ -31,7 +31,7 @@ test('chapitre 3 : chaque mission a son module chargeable', () => {
 test('chapitre 3 : les images et les sons appelés existent dans le manifeste', () => {
   for (const x of ch3) if (x.rewardImage) assert.ok(x.rewardImage in IMAGES, x.rewardImage);
   for (const id of ['scene-mystery-room', 'scene-boot', ...SUSPECTS.map((s) => `silhouette-${s.id}`)]) assert.ok(id in IMAGES, id);
-  for (const id of ['intro', 'hint1', 'hint2', 'hint3', 'found']) assert.ok(`voice-ch3-charly-${id}` in AUDIO, id);
+  for (const id of ['intro', 'found']) assert.ok(`voice-ch3-charly-${id}` in AUDIO, id);
   assert.deepEqual(Object.keys(VOICES).sort(), Object.keys(AUDIO).sort());
   for (const id of Object.keys(AUDIO).filter((a) => a.startsWith('voice-ch3-'))) assert.match(VOICES[id], /\S/, `texte de ${id}`);
 });
@@ -136,10 +136,10 @@ test('pièce mystérieuse : la zone de l’objet est assez grande pour un enfant
   const svg = readFileSync(IMAGES['scene-mystery-room'], 'utf8');
   assert.match(svg, /id="odd-object"/);
 });
-test('Charly : aides vocales, et la mission de Terry est une copie en texte', () => {
+test('Charly : aide = tuto animé, et la mission de Terry est une copie en texte', () => {
   const c = m('ch3-charly'); const t = m('ch3-terry-botte');
-  assert.ok(c.hints.every((h) => h.voice && !h.text));
-  assert.ok(t.hints.every((h) => h.text && !h.voice));
+  assert.deepEqual(c.hints, [{ tuto: true }]);
+  assert.ok(t.hints.every((h) => h.text && !h.tuto));
   assert.equal(t.rewardImage, c.rewardImage);
 });
 

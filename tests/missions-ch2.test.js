@@ -78,19 +78,19 @@ test('Lou : une erreur fait rejouer la manche en cours, sans repartir de zéro',
   assert.equal(game.tap(0), 'partial');
   assert.equal(game.tap(1), 'round');
 });
-test('Charly : une ombre, trois images, une seule bonne, aides en voix, image de cachette', () => {
+test('Charly : une ombre, trois images, une seule bonne, aide = tuto animé, image de cachette', () => {
   const c = m('ch2-charly');
   assert.equal(c.choices.length, 3);
   assert.equal(c.choices.filter((x) => x === c.correct).length, 1);
-  assert.ok(c.hints.every((h) => h.voice && !h.text));
+  assert.deepEqual(c.hints, [{ tuto: true }]);
   assert.ok(c.rewardImage);
 });
-test('chaque mission du chapitre 2 a son module, un joueur et 3 aides', () => {
+test('chaque mission du chapitre 2 a son module, un joueur et ses aides', () => {
   const list = MISSIONS.filter((x) => x.chapter === 2);
   assert.deepEqual(list.map((x) => x.player).sort(), ['celine', 'charly', 'johan', 'lou', 'terry']);
   for (const x of list) {
     assert.equal(existsSync(`js/missions/${x.id}.js`), true, x.id);
-    assert.equal(x.hints.length, 3, x.id);
+    assert.equal(x.hints.length, x.player === 'charly' ? 1 : 3, x.id);
   }
 });
 test('TV : les deux preuves du chapitre 2, rien d’autre', () => {

@@ -19,7 +19,7 @@ test('chapitre 4 : cinq chiffres qui forment 56431', () => {
   assert.equal(digits.join(''), '56431');
 });
 test('chaque mission a 3 aides, et celles de Charly sont vocales', () => {
-  for (const x of MISSIONS) assert.equal(x.hints.length, 3, x.id);
-  for (const x of MISSIONS.filter(m => m.player === 'charly')) assert.ok(x.hints.every(h => h.voice && !h.text), x.id);
+  for (const x of MISSIONS.filter(m => m.player !== 'charly')) assert.equal(x.hints.length, 3, x.id);
+  for (const x of MISSIONS.filter(m => m.player === 'charly')) assert.deepEqual(x.hints, [{ tuto: true }], x.id);
 });
 test('un identifiant d’image inconnu est une erreur', () => assert.throws(() => img('nimporte-quoi')));

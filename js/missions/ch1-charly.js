@@ -1,8 +1,8 @@
 // Charly (3 ans) : trouver les deux images identiques. Aucun texte à lire, voix seulement.
 import { el } from '../ui/dom.js';
-import { img, audio } from '../../data/assets.js';
+import { img } from '../../data/assets.js';
 import { createTapGuard } from '../lib/tapguard.js';
-import { mountAudioButtons } from '../ui/audio.js';
+import { mountVoice } from '../ui/audio.js';
 
 // Aucune carte « étoile » ici : le symbole est la récompense, il ne doit pas être donné avant.
 export const DECK = ['candle', 'sled', 'mitten', 'moon', 'candy', 'sled'];
@@ -31,5 +31,5 @@ export function mount(root, { audio: player, done }) {
   });
   grid.append(...cards);
   root.append(voice, grid);
-  return mountAudioButtons(voice, audio('voice-ch1-charly-intro'), { play: 'Écouter', replay: 'Réécouter' }, player);
+  return mountVoice(voice, 'voice-ch1-charly-intro', player);
 }

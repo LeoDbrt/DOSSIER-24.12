@@ -19,10 +19,10 @@ const ch5 = MISSIONS.filter((m) => m.chapter === 5);
 const m = (id) => ch5.find((x) => x.id === id);
 const IDS = ['horloge', 'menteur', 'botte', 'symbole', 'melodie'];
 
-test('chapitre 5 : une mission par joueur, trois aides chacune, voix pour Charly, rien en brouillon', () => {
+test('chapitre 5 : une mission par joueur, trois aides chacune (le tuto pour Charly), rien en brouillon', () => {
   assert.deepEqual(ch5.map((x) => x.player).sort(), ['celine', 'charly', 'johan', 'lou', 'terry']);
-  assert.ok(ch5.every((x) => x.hints.length === 3 && !x.draft));
-  assert.ok(m('ch5-charly').hints.every((h) => h.voice && h.voice in AUDIO));
+  assert.ok(ch5.every((x) => x.hints.length === (x.player === 'charly' ? 1 : 3) && !x.draft));
+  assert.deepEqual(m('ch5-charly').hints, [{ tuto: true }]);
   assert.ok(ch5.filter((x) => x.player !== 'charly').every((x) => x.hints.every((h) => typeof h.text === 'string' && h.text.length > 10)));
 });
 test('chapitre 5 : cinq preuves à trois chiffres, toutes différentes, saisies à la TV, chacune donnée par sa mission', () => {
@@ -95,7 +95,7 @@ test('Charly : cadeaux fantômes à attraper (pas un choix d’images), images e
     assert.ok(IMAGES[id], id);
     assert.ok(existsSync(new URL(`../${IMAGES[id]}`, import.meta.url)), `fichier manquant : ${IMAGES[id]}`);
   }
-  for (const id of ['intro', 'hint1', 'hint2', 'hint3', 'found']) assert.ok(VOICES[`voice-ch5-charly-${id}`], id);
+  for (const id of ['intro', 'found']) assert.ok(VOICES[`voice-ch5-charly-${id}`], id);
 });
 test('chapitre 5 : après les cinq preuves, cinq pistes pointent Pompon, mais le technicien n’est pas encore écarté', () => {
   const all = SUSPECTS.map((s) => s.id);

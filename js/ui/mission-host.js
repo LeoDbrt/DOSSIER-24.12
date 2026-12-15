@@ -10,6 +10,7 @@ import { PLAYERS } from '../../data/players.js';
 import { createAudioPlayer } from './audio.js';
 import { mountHints } from './hints-ui.js';
 import { mountQuitChoice } from './quit.js';
+import { mountTutorial } from './tutorial.js';
 
 function renderReward(box, mission) {
   clear(box).className = 'reward';
@@ -44,7 +45,11 @@ export async function mountMissions(container, { chapter, player, state }) {
     card.append(body, hintsBox);
     try {
       const mod = await import(`../missions/${mission.id}.js`);
-      cleanups.push(mountHints(hintsBox, mission, { player, audioPlayer }));
+      // Charly : un tuto animé se lance avant le jeu (par-dessus la mission), et l'ampoule le relance.
+      let tuto = null;
+      const openTuto = () => { if (!tuto?.element.isConnected) tuto = mountTutorial(document.body, mission.id); };
+      cleanups.push(() => tuto?.close());
+      cleanups.push(mountHints(hintsBox, mission, { player, audioPlayer, onTuto: openTuto }));
       const done = (result = {}) => {
         state.completeMission(mission.id);
         clear(card); const r = el('div'); card.append(r); renderReward(r, mission);
@@ -53,6 +58,7 @@ export async function mountMissions(container, { chapter, player, state }) {
       const cleanup = mod.mount(body, { mission, state, player, audio: audioPlayer, done,
         askQuit: (target, onContinue) => mountQuitChoice(target, { player, state, onContinue }) });
       if (typeof cleanup === 'function') cleanups.push(cleanup);
+      if (mission.player === 'charly') openTuto();
     } catch (err) {
       console.error(`Mission ${mission.id} : chargement impossible`, err);
       clear(body).append(el('p', { class: 'muted' }, 'Cette mission arrive bientôt.'));

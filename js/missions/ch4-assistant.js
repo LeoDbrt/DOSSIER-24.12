@@ -1,9 +1,9 @@
 // Charly (voix, sans texte) : le lutin cherche les étoiles cachées parmi les images. Terry fait la même mission en texte si Charly a quitté.
 import { el } from '../ui/dom.js';
-import { img, audio } from '../../data/assets.js';
+import { img } from '../../data/assets.js';
 import { ASSISTANT } from '../../data/ch4.js';
 import { createTapGuard } from '../lib/tapguard.js';
-import { mountAudioButtons } from '../ui/audio.js';
+import { mountVoice } from '../ui/audio.js';
 
 export function mount(root, { mission, audio: player, done }) {
   const voiceMode = mission.player === 'charly';
@@ -25,5 +25,5 @@ export function mount(root, { mission, audio: player, done }) {
   grid.append(...cards);
   if (voiceMode) root.append(voice, grid);
   else root.append(el('p', { class: 'intro' }, `Mission de Charly : s’il a quitté le jeu, elle est pour toi. Le lutin cherche les ${ASSISTANT.count} étoiles cachées parmi les images. Touche-les.`), grid);
-  return voiceMode ? mountAudioButtons(voice, audio('voice-ch4-charly-intro'), { play: 'Écouter', replay: 'Réécouter' }, player) : undefined;
+  return voiceMode ? mountVoice(voice, 'voice-ch4-charly-intro', player) : undefined;
 }

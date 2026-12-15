@@ -1,10 +1,10 @@
 // Charly (3 ans, voix, sans texte) : attraper des cadeaux fantômes qui flottent, un son à chaque fois.
 import { el } from '../ui/dom.js';
-import { img, audio } from '../../data/assets.js';
+import { img } from '../../data/assets.js';
 import { NOTES } from '../../data/notes.js';
 import { GHOSTS } from '../../data/ch5.js';
 import { melodyToWav } from '../lib/wav.js';
-import { mountAudioButtons } from '../ui/audio.js';
+import { mountVoice } from '../ui/audio.js';
 
 // Positions de départ (en %) et rythme de chaque fantôme : ils flottent doucement, sans jamais sortir du champ.
 const SPOTS = [[8, 10, 0], [62, 6, 1.1], [34, 38, 2.2], [6, 62, 0.6], [60, 58, 1.7]];
@@ -22,7 +22,7 @@ export function mount(root, { audio: player, done }) {
       box.classList.add('party');
       const found = el('div', { class: 'voice-row' });
       box.append(found);
-      cleanups.push(mountAudioButtons(found, audio('voice-ch5-charly-found'), { play: 'Écouter', replay: 'Réécouter' }, player));
+      cleanups.push(mountVoice(found, 'voice-ch5-charly-found', player));
     } }), 700);
   };
   SPOTS.slice(0, GHOSTS.count).forEach(([x, y, delay], i) => {
@@ -39,6 +39,6 @@ export function mount(root, { audio: player, done }) {
     field.append(ghost);
   });
   root.append(voice, stars, field);
-  cleanups.push(mountAudioButtons(voice, audio('voice-ch5-charly-intro'), { play: 'Écouter', replay: 'Réécouter' }, player));
+  cleanups.push(mountVoice(voice, 'voice-ch5-charly-intro', player));
   return () => { cleanups.forEach((fn) => typeof fn === 'function' && fn()); urls.forEach((u) => URL.revokeObjectURL(u)); };
 }

@@ -8,7 +8,6 @@ import { TIMELINES } from '../../data/ch3.js';
 import { CODE_WORD, GRID, EXTRACTS, EXTRACT_ORDER, ASSISTANT } from '../../data/ch4.js';
 import { badgeResult, LIAR, TRAIL, LULLABY, PROOF_CODES } from '../../data/ch5.js';
 import { NOTES } from '../../data/notes.js';
-import { VOICES } from '../../data/voices.js';
 import { solidAlibis } from './alibis.js';
 import { DECK } from '../missions/ch1-charly.js';
 
@@ -49,7 +48,7 @@ const ANSWER = {
   },
 };
 
-const voiceText = (id) => (VOICES[id] ? `(voix) ${VOICES[id]}` : '(voix) texte à écrire');
+const TUTO_HINT = 'Tuto animé : un exemple qui réussit, un exemple qui rate, puis « À toi ! » (l’ampoule le relance)';
 
 function describe(m) {
   const player = PLAYERS.find((p) => p.id === m.player).firstName;
@@ -59,7 +58,7 @@ function describe(m) {
   return { id: m.id, player, draft: Boolean(m.draft),
     answer: m.draft && m.kind !== 'caesar' ? 'En préparation' : ANSWER[m.kind](m),
     reward: rewards.join(', '),
-    hints: m.hints.map((h) => h.text ?? voiceText(h.voice)) };
+    hints: m.hints.map((h) => (h.tuto ? TUTO_HINT : h.text)) };
 }
 
 function tvCodes(n) {

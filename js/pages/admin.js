@@ -14,7 +14,7 @@ import { MISSIONS } from '../../data/missions.js';
 import { EXIT_CODE, CAVE_CODE } from '../../data/config.js';
 import { IMAGES, AUDIO } from '../../data/assets.js';
 import { NOTES } from '../../data/notes.js';
-import { VOICES, VOICE_PENDING } from '../../data/voices.js';
+import { VOICES, VOICE_PENDING, VOICE_BUTTONS } from '../../data/voices.js';
 import { MATERIAL } from '../../data/material.js';
 
 const TABS = [['reponses', 'Réponses'], ['ressources', 'Ressources'], ['tests', 'Tests']];
@@ -44,7 +44,7 @@ export function bootAdmin(win = window) {
           el('h3', {}, m.player, m.draft ? el('span', { class: 'tag' }, 'brouillon') : null),
           el('p', { class: 'answer-line' }, m.answer),
           m.reward ? el('p', { class: 'muted' }, `Récompense : ${m.reward}`) : null,
-          el('details', {}, el('summary', {}, 'Les 3 aides'), el('ol', {}, m.hints.map((h) => el('li', {}, h)))))))),
+          el('details', {}, el('summary', {}, m.hints.length === 1 ? 'L’aide' : 'Les 3 aides'), el('ol', {}, m.hints.map((h) => el('li', {}, h)))))))),
     ];
   }
 
@@ -58,6 +58,8 @@ export function bootAdmin(win = window) {
   const qrGroup = (title, figures) => el('div', { class: 'qr-group' }, el('h3', {}, title), el('div', { class: 'qr-grid' }, figures));
 
   function soundRow(id) {
+    // Voix désactivées : pas de fichier attendu, donc rien à signaler comme manquant.
+    if (!VOICE_BUTTONS) return el('li', { class: 'sound' }, el('div', {}, el('code', {}, AUDIO[id].split('/').pop()), el('span', { class: 'tag' }, 'désactivée')), el('p', {}, VOICES[id] ?? 'Texte à écrire'));
     const status = el('span', { class: 'tag' }, '…');
     const play = el('button', { type: 'button', class: 'small', disabled: true, onclick: () => player.play(AUDIO[id]) }, 'Écouter');
     win.fetch(AUDIO[id], { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok, () => false).then((there) => {
@@ -88,7 +90,9 @@ export function bootAdmin(win = window) {
         qrGroup('Chapitres (secours si la TV pose problème)', CHAPTERS.map((c) => qrFigure(`Chapitre ${c.n}`, buildChapterLink(base, c.n)))),
         qrGroup('Porte du sous-sol', qrFigure('Atelier secret', buildFinalLink(base)))),
       card('Voix du Père Noël',
-        el('p', { class: 'muted' }, 'Range les enregistrements dans le dossier assets/audio avec exactement ces noms.'),
+        VOICE_BUTTONS
+          ? el('p', { class: 'muted' }, 'Range les enregistrements dans le dossier assets/audio avec exactement ces noms.')
+          : el('p', { class: 'muted' }, 'Voix désactivées : Charly a un tuto animé à la place (sans son ni texte). Ces textes restent ici si tu enregistres ta voix un jour : range les mp3 dans assets/audio avec ces noms, puis mets VOICE_BUTTONS à true dans data/voices.js.'),
         el('ul', { class: 'sounds' }, Object.keys(AUDIO).map(soundRow)),
         VOICE_PENDING.map((v) => el('p', {}, el('strong', {}, `${v.label} (pas encore relié au jeu) : `), v.text))),
       card('Images du jeu', el('div', { class: 'images' }, Object.entries(IMAGES).map(([id, path]) =>

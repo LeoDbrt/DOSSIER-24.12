@@ -2,11 +2,11 @@
 // L'enfant le touche, puis cherche la vraie botte dans la vraie pièce : elle cache une bande du planning.
 // Terry fait la même mission en texte si Charly a quitté le jeu.
 import { el, clear } from '../ui/dom.js';
-import { img, audio } from '../../data/assets.js';
+import { img } from '../../data/assets.js';
 import { MYSTERY_HOTSPOT, MYSTERY_ASPECT } from '../../data/ch3.js';
 import { isInsideHotspot, toContentPoint } from '../lib/hotspot.js';
 import { createTapGuard } from '../lib/tapguard.js';
-import { mountAudioButtons } from '../ui/audio.js';
+import { mountVoice } from '../ui/audio.js';
 import { iconButton } from '../ui/identity.js';
 
 export function mount(root, { mission, audio: player, done }) {
@@ -25,7 +25,7 @@ export function mount(root, { mission, audio: player, done }) {
     if (voiceMode) {
       const foundVoice = el('div', { class: 'voice-row' });
       root.append(foundVoice);
-      cleanups.push(mountAudioButtons(foundVoice, audio('voice-ch3-charly-found'), { play: 'Écouter', replay: 'Réécouter' }, player));
+      cleanups.push(mountVoice(foundVoice, 'voice-ch3-charly-found', player));
     } else {
       root.append(el('p', { class: 'intro' }, 'C’est une botte de lutin. Cherche la même dans la vraie pièce : elle cache une bande de papier. Elle sert à Johan.'));
     }
@@ -47,7 +47,7 @@ export function mount(root, { mission, audio: player, done }) {
 
   if (voiceMode) {
     root.append(voice, room);
-    cleanups.push(mountAudioButtons(voice, audio('voice-ch3-charly-intro'), { play: 'Écouter', replay: 'Réécouter' }, player));
+    cleanups.push(mountVoice(voice, 'voice-ch3-charly-intro', player));
   } else {
     root.append(
       el('p', { class: 'intro' }, 'Mission de Charly : s’il a quitté le jeu, elle est pour toi. Un objet n’a rien à faire dans cette pièce. Touche-le sur l’image.'),

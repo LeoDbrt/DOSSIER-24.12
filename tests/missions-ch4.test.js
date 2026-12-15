@@ -21,7 +21,7 @@ const ch4 = MISSIONS.filter((x) => x.chapter === 4);
 test('chapitre 4 : une mission par joueur plus la mission de remplacement de Terry, aucune en brouillon', () => {
   assert.deepEqual(ch4.map((x) => x.id).sort(), ['ch4-assistant', 'ch4-celine', 'ch4-johan', 'ch4-lou', 'ch4-terry', 'ch4-terry-assistant']);
   assert.ok(ch4.every((x) => !x.draft));
-  assert.ok(ch4.every((x) => x.hints.length === 3));
+  assert.ok(ch4.every((x) => x.hints.length === (x.player === 'charly' ? 1 : 3)));
   for (const x of ch4) assert.ok(existsSync(`js/missions/${x.id}.js`), x.id);
 });
 test('chapitre 4 : les cinq chiffres forment le code final 56431 que la TV accepte', () => {
@@ -107,14 +107,12 @@ test('Lou : le lutin avance d’une case, bute sur un mur sans bouger, gagne sur
   assert.equal(game.won(), false);
   assert.equal(game.steps(), 0);
 });
-test('Charly : trois étoiles cachées parmi les images, voix pour Charly, texte pour Terry', () => {
+test('Charly : trois étoiles cachées parmi les images, tuto animé pour Charly, texte pour Terry', () => {
   assert.equal(ASSISTANT.grid.filter((s) => s === ASSISTANT.target).length, ASSISTANT.count);
   assert.ok(ASSISTANT.grid.every((s) => IMAGES[`symbol-${s}`]));
-  assert.ok(m('ch4-assistant').hints.every((h) => h.voice));
+  assert.deepEqual(m('ch4-assistant').hints, [{ tuto: true }]);
   assert.ok(m('ch4-terry-assistant').hints.every((h) => typeof h.text === 'string'));
-  for (const id of ['voice-ch4-charly-intro', 'voice-ch4-charly-hint1', 'voice-ch4-charly-hint2', 'voice-ch4-charly-hint3']) {
-    assert.ok(AUDIO[id], id); assert.ok(VOICES[id], `texte de ${id}`);
-  }
+  assert.ok(AUDIO['voice-ch4-charly-intro'] && VOICES['voice-ch4-charly-intro']);
 });
 test('Lou : l’image de la cachette de son cadeau existe', () => {
   assert.equal(m('ch4-lou').giftImage, 'scene-hideout-lou');

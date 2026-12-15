@@ -5,12 +5,13 @@ import { SOLE_TARGET, TIMELINES } from './ch3.js';
 import { CODE_WORD } from './ch4.js';
 import { PROOF_CODES, GHOSTS } from './ch5.js';
 
-const voice = (ch, who, n) => ({ voice: `voice-${ch}-${who}-hint${n}` });
+// Charly ne lit pas et n'a pas de voix : son aide, c'est le tuto animé (l'ampoule le relance).
+const TUTO = [{ tuto: true }];
 
 export const MISSIONS = [
   // ---- Chapitre 1 : les badges (un symbole chacun)
   { id: 'ch1-charly', chapter: 1, player: 'charly', kind: 'pairs', symbol: 'star', answers: [],
-    hints: [voice('ch1', 'charly', 1), voice('ch1', 'charly', 2), voice('ch1', 'charly', 3)] },
+    hints: TUTO },
   { id: 'ch1-lou', chapter: 1, player: 'lou', kind: 'glyphs', symbol: 'bell',
     // Clé : signe -> lettre. Le message s'affiche de gauche à droite mais se lit de droite à gauche (E H C O L C -> CLOCHE).
     key: { 'g-circle': 'C', 'g-ring': 'L', 'g-square': 'O', 'g-triangle': 'H', 'g-diamond': 'E',
@@ -55,7 +56,7 @@ export const MISSIONS = [
   // ---- Chapitre 2 : le registre qui bugue (preuves : alibi22h, studio)
   { id: 'ch2-charly', chapter: 2, player: 'charly', kind: 'shadow', choices: ['tree', 'gift', 'candle'], correct: 'gift',
     rewardImage: 'scene-hideout-charly', answers: [],
-    hints: [voice('ch2', 'charly', 1), voice('ch2', 'charly', 2), voice('ch2', 'charly', 3)] },
+    hints: TUTO },
   { id: 'ch2-lou', chapter: 2, player: 'lou', kind: 'rhythm', length: 8, answers: [],
     rewardText: 'Code du studio : 417. Dis-le à l’écran commun.',
     hints: [{ text: 'Regarde les pastilles qui s’allument et chante leur son dans ta tête.' },
@@ -108,7 +109,7 @@ export const MISSIONS = [
 
   // ---- Chapitre 3 : les traces (preuves : empreintes, planning)
   { id: 'ch3-charly', chapter: 3, player: 'charly', kind: 'mystery', rewardImage: 'scene-boot', answers: [],
-    hints: [voice('ch3', 'charly', 1), voice('ch3', 'charly', 2), voice('ch3', 'charly', 3)] },
+    hints: TUTO },
   { id: 'ch3-lou', chapter: 3, player: 'lou', kind: 'footprints', target: SOLE_TARGET,
     suspects: ['sauveteur', 'popstar', 'technicien', 'coiffeur', 'pompon'], correct: ['technicien', 'pompon'], answers: [],
     rewardText: `Preuve des empreintes : deux lutins portent ces bottes. Code : ${PRINTS_CODE}. Dis-le à l’écran commun.`,
@@ -151,7 +152,7 @@ export const MISSIONS = [
             { text: 'Si tu bloques dans un cul-de-sac, reviens en arrière jusqu’au dernier carrefour et essaie l’autre chemin.' },
             { text: 'Cherche la sortie avec le cadeau : suis des yeux le chemin avec ton doigt avant de jouer.' }] },
   { id: 'ch4-assistant', chapter: 4, player: 'charly', kind: 'assistant', digitFor: 'charly', digit: 5, answers: [], digitSymbol: 'star',
-    hints: [voice('ch4', 'charly', 1), voice('ch4', 'charly', 2), voice('ch4', 'charly', 3)] },
+    hints: TUTO },
   // Si Charly a quitté le jeu, Terry fait la même mission avec le même chiffre (débloquée par l'organisateur).
   { id: 'ch4-terry-assistant', chapter: 4, player: 'terry', substituteFor: 'charly', kind: 'assistant', digitFor: 'charly', digit: 5, answers: [], digitSymbol: 'star',
     hints: [{ text: 'Regarde bien toutes les images, une par une.' },
@@ -160,7 +161,7 @@ export const MISSIONS = [
   // ---- Chapitre 5 : les cadeaux fantômes (cinq visites de la carte, une preuve chacune, code à 3 chiffres pour la TV)
   { id: 'ch5-charly', chapter: 5, player: 'charly', kind: 'ghosts', count: GHOSTS.count, answers: [],
     rewardText: `Tous les cadeaux fantômes sont attrapés ! Montre ton écran à un grand : il dit le code ${PROOF_CODES.symbole} à l’écran commun.`,
-    hints: [voice('ch5', 'charly', 1), voice('ch5', 'charly', 2), voice('ch5', 'charly', 3)] },
+    hints: TUTO },
   { id: 'ch5-terry', chapter: 5, player: 'terry', kind: 'horloge', answers: ['21h35', '2135'],
     rewardText: `Preuve de l’horloge : la porte des coulisses s’est ouverte à 21 h 35. Code : ${PROOF_CODES.horloge}. Dis-le à l’écran commun.`,
     hints: [{ text: 'Déroule le programme à la main : note la valeur de t après chaque passage dans la boucle (i = 1, 2, 3, 4, 5).' },

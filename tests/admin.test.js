@@ -39,9 +39,10 @@ test('code final saisi à la TV pendant le chapitre 4, et chapitres pas encore c
   assert.equal(chapter(1).tv.length, 1);
   assert.equal(chapter(3).tv.length, 2);
 });
-test('les aides vocales affichent le texte du Père Noël quand il est écrit', () => {
-  assert.match(mission('ch1-charly').hints[2], /traîneaux/);
-  assert.match(mission('ch2-charly').hints[0], /texte à écrire/);
+test('pour Charly, les aides indiquent « tuto animé »', () => {
+  assert.match(mission('ch1-charly').hints[0], /^Tuto animé/);
+  assert.equal(mission('ch1-charly').hints.length, 1);
+  assert.match(mission('ch2-charly').hints[0], /^Tuto animé/);
 });
 test('chaque son attendu a une entrée de texte', () => {
   assert.deepEqual(Object.keys(VOICES).sort(), Object.keys(AUDIO).sort());
