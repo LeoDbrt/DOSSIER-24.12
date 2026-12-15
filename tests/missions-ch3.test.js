@@ -150,6 +150,15 @@ test('stepAngles : chaque empreinte regarde la suivante (0° = vers le haut, 90�
   assert.equal(Math.round(stepAngles([[50, 50], [30, 30]])[0]), -45);
   assert.deepEqual(stepAngles([[10, 10]]), [0]);
 });
+test('la botte : l’écran de fin explique en images (botte, flèche, maison) et en une phrase ce qu’elle cache et à qui elle sert', () => {
+  assert.ok(existsSync(IMAGES['ui-house']));
+  const src = readFileSync('js/missions/ch3-charly.js', 'utf8');
+  for (const cls of ['boot-explain', 'bes-house', 'bes-arrow']) assert.match(src, new RegExp(cls), cls);
+  for (const id of ['ch3-charly', 'ch3-terry-botte']) {
+    assert.match(m(id).rewardText, /botte/); assert.match(m(id).rewardText, /bande/); assert.match(m(id).rewardText, /Johan/);
+  }
+  assert.equal(m('ch3-terry-botte').rewardText, m('ch3-charly').rewardText);
+});
 test('la botte est cachée dans une pièce choisie par Léo, sans la nommer à l’écran', () => {
   assert.ok(BOOT_ROOM in ROOMS);
   assert.match(MATERIAL.find((x) => x.id === 'boot').detail, new RegExp(ROOMS[BOOT_ROOM].label));

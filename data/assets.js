@@ -28,6 +28,7 @@ export const IMAGES = {
   'ui-quit': 'assets/img/ui/quit.svg',
   'ui-hand': 'assets/img/ui/hand.svg',
   'ui-print': 'assets/img/ui/print.svg',
+  'ui-house': 'assets/img/ui/house.svg',
   'ui-yes': 'assets/img/ui/yes.svg',
   'ui-no': 'assets/img/ui/no.svg',
   'ui-camera': 'assets/img/ui/camera.svg',

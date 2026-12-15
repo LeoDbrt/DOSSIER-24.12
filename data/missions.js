@@ -108,7 +108,7 @@ export const MISSIONS = [
             { text: 'Demandez-vous si le témoin a vraiment vu le lutin au moment de la modification.' }] },
 
   // ---- Chapitre 3 : les traces (preuves : empreintes, planning)
-  { id: 'ch3-charly', chapter: 3, player: 'charly', kind: 'steps', rewardImage: 'scene-boot', answers: [],
+  { id: 'ch3-charly', chapter: 3, player: 'charly', kind: 'steps', rewardImage: 'scene-boot', rewardText: 'La botte de lutin cache une bande de papier du planning. Cherche la même botte dans la maison, prends la bande et donne-la à Johan.', answers: [],
     hints: TUTO },
   { id: 'ch3-lou', chapter: 3, player: 'lou', kind: 'footprints', target: SOLE_TARGET,
     suspects: ['sauveteur', 'popstar', 'technicien', 'coiffeur', 'pompon'], correct: ['technicien', 'pompon'], answers: [],
@@ -125,7 +125,7 @@ export const MISSIONS = [
               { text: `Voici la suite de ta bande. ${clues.slice(2).join(' ')}` }] };
   }),
   // Si Charly a quitté le jeu, Terry fait la même mission avec la même image (sa page l'explique).
-  { id: 'ch3-terry-botte', chapter: 3, player: 'terry', substituteFor: 'charly', kind: 'steps', rewardImage: 'scene-boot', answers: [],
+  { id: 'ch3-terry-botte', chapter: 3, player: 'terry', substituteFor: 'charly', kind: 'steps', rewardImage: 'scene-boot', rewardText: 'La botte de lutin cache une bande de papier du planning. Cherche la même botte dans la maison, prends la bande et donne-la à Johan.', answers: [],
     hints: [{ text: 'Une seule empreinte brille à la fois : touche-la, puis la suivante apparaît en doré.' },
             { text: 'Les empreintes montent de la neige vers le haut de l’écran. Toucher une empreinte qui ne brille pas ne sert à rien.' },
             { text: 'Au bout des six empreintes, une botte de lutin apparaît. Retrouve la même dans la maison : elle cache une bande de papier.' }] },

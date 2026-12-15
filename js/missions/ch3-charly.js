@@ -11,6 +11,8 @@ import { createTapGuard } from '../lib/tapguard.js';
 import { mountVoice } from '../ui/audio.js';
 import { iconButton } from '../ui/identity.js';
 
+// Ce que la botte cache et à qui elle sert : dit en images à Charly (qui ne lit pas) et en une phrase à l'adulte qui l'accompagne.
+const BOOT_TEXT = 'La botte de lutin cache une bande de papier du planning. Cherche la même botte dans la maison, prends la bande et donne-la à Johan.';
 const STEP_NOTES = ['C', 'D', 'E', 'F', 'G', 'A'];
 
 export function mount(root, { mission, audio: player, done }) {
@@ -38,10 +40,15 @@ export function mount(root, { mission, audio: player, done }) {
       const foundVoice = el('div', { class: 'voice-row' });
       root.append(foundVoice);
       cleanups.push(mountVoice(foundVoice, 'voice-ch3-charly-found', player));
-    } else {
-      root.append(el('p', { class: 'intro' }, 'C’est une botte de lutin. Cherche la même dans la maison : elle cache une bande de papier. Elle sert à Johan.'));
     }
-    finish.append(el('img', { class: 'hideout', src: img('scene-boot'), alt: '' }),
+    // En images : la botte (avec sa bande de papier qui dépasse) → la maison, où il faut chercher la même.
+    const explain = el('div', { class: 'boot-explain', 'aria-hidden': 'true' },
+      el('img', { class: 'bes-boot', src: img('scene-boot'), alt: '', draggable: 'false' }),
+      el('span', { class: 'bes-arrow' }, '►'),
+      el('div', { class: 'bes-house' }, el('img', { src: img('ui-house'), alt: '', draggable: 'false' }),
+        el('img', { class: 'bes-mini', src: img('scene-boot'), alt: '', draggable: 'false' })));
+    finish.append(explain,
+      el('p', { class: voiceMode ? 'muted parent-note' : 'intro' }, (voiceMode ? 'Pour l’adulte qui accompagne Charly : ' : 'C’est une botte de lutin. ') + BOOT_TEXT),
       iconButton('ui-yes', voiceMode ? 'Je l’ai trouvée' : 'J’ai la bande', () => { if (guard()) done(); }, 'primary'));
     root.append(finish);
   };
