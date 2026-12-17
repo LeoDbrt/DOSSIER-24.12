@@ -12,6 +12,8 @@ export function mountTerminal(root, { done }) {
   const input = el('input', { class: 'term-in', type: 'text', autocapitalize: 'none', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', 'aria-label': 'Ligne de commande' });
   const form = el('form', { class: 'term-line' }, prompt, input);
   const after = el('div', { class: 'term-after' });
+  const suggest = el('div', { class: 'term-suggest', hidden: true, 'aria-label': 'Suggestions' });
+  const keys = el('div', { class: 'term-keys', role: 'toolbar', 'aria-label': 'Touches utiles du terminal' });
   const term = el('div', { class: 'term' }, out, form);
   const past = []; let cursor = 0; let shown = false;
 
@@ -31,6 +33,7 @@ export function mountTerminal(root, { done }) {
     e.preventDefault();
     const text = input.value;
     echo(text);
+    hideSuggest();
     input.value = '';
     if (text.trim() !== '') { past.push(text); cursor = past.length; }
     const r = shell.exec(text);
@@ -45,19 +48,41 @@ export function mountTerminal(root, { done }) {
       after.scrollIntoView?.({ block: 'nearest' });
     }
   });
+  // Actions partagées par le clavier d'ordinateur et par la barre de touches du téléphone.
+  const hideSuggest = () => { suggest.hidden = true; suggest.replaceChildren(); };
+  const history = (dir) => {
+    if (dir < 0) { if (cursor > 0) { cursor -= 1; input.value = past[cursor]; } }
+    else { cursor = Math.min(cursor + 1, past.length); input.value = past[cursor] ?? ''; }
+  };
+  const tab = () => {
+    const r = shell.complete(input.value);
+    if (r.line !== input.value) { input.value = r.line; hideSuggest(); return; }
+    if (r.options.length < 2) { hideSuggest(); return; }
+    suggest.replaceChildren(...r.options.map((o) => el('button', { type: 'button', class: 'term-chip', onpointerdown: (e) => e.preventDefault(),
+      onclick: () => { input.value = r.base + o + (o.endsWith('/') ? '' : ' '); hideSuggest(); input.focus(); } }, o)));
+    suggest.hidden = false;
+  };
+  const insert = (text) => {
+    const at = input.selectionStart ?? input.value.length;
+    input.setRangeText(text, at, input.selectionEnd ?? at, 'end');
+    hideSuggest(); input.focus();
+  };
+  [['Tab', 'Compléter avec Tab', tab], ['▲', 'Commande précédente', () => history(-1)], ['▼', 'Commande suivante', () => history(1)],
+    ...['/', '.', '-', '~', '*', '|'].map((c) => [c, `Insérer ${c}`, () => insert(c)])]
+    .forEach(([label, aria, run]) => keys.append(el('button', { type: 'button', class: 'term-key', 'aria-label': aria,
+      onpointerdown: (e) => e.preventDefault(), onclick: () => { run(); input.focus(); } }, label)));
+
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp') { e.preventDefault(); if (cursor > 0) { cursor -= 1; input.value = past[cursor]; } }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); cursor = Math.min(cursor + 1, past.length); input.value = past[cursor] ?? ''; }
-    else if (e.key === 'Tab') {
-      e.preventDefault();
-      const r = shell.complete(input.value);
-      if (r.line !== input.value) input.value = r.line;
-      else if (r.options.length > 1) { echo(input.value); render(r.options.join('  ')); scroll(); }
-    } else if (e.ctrlKey && e.key === 'l') { e.preventDefault(); out.replaceChildren(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); history(-1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); history(1); }
+    else if (e.key === 'Tab') { e.preventDefault(); tab(); }
+    else if (e.ctrlKey && e.key === 'l') { e.preventDefault(); out.replaceChildren(); }
     else if (e.ctrlKey && e.key === 'c') { e.preventDefault(); echo(`${input.value}^C`); input.value = ''; scroll(); }
   });
+  input.addEventListener('input', hideSuggest);
   term.addEventListener('click', () => { if (!getSelection()?.toString()) input.focus(); });
 
+  term.append(suggest, keys);
   root.append(el('p', { class: 'intro' }, FINALS.terry.intro), term, after);
   if (globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches) input.focus();
   return () => {};

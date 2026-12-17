@@ -1,4 +1,4 @@
-// Énigme finale de johan : remettre des cartes dans l'ordre grâce à des indices. Réussir donne la cachette du cadeau.
-import { mountSequence } from './sequence-ui.js';
+// Énigme finale de johan : le jeu des savonnettes contre Pompon. Gagner donne la cachette du cadeau.
+import { mountNim } from './nim-ui.js';
 
-export function mount(root, ctx) { return mountSequence(root, ctx, 'johan'); }
+export function mount(root, ctx) { return mountNim(root, ctx); }

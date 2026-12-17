@@ -52,25 +52,22 @@ export const FINALS = {
     hideout: { image: 'scene-hideout-celine', text: 'Ton cadeau est caché dans la salle de bain. Regarde bien l’image : c’est là qu’il t’attend.' },
   },
   johan: {
-    title: 'La chanson de Pompon',
-    intro: 'Pompon a écrit une chanson pour toi, mais ses six parties sont mélangées. Remets-les dans l’ordre, de l’intro à la fin. Chaque indice est un repère : il faut les croiser.',
-    items: [
-      { id: 'intro', label: 'L’intro' }, { id: 'c1', label: 'Le premier couplet' }, { id: 'r1', label: 'Le premier refrain' },
-      { id: 'c2', label: 'Le second couplet' }, { id: 'pont', label: 'Le pont' }, { id: 'rf', label: 'Le dernier refrain' },
-    ],
-    clues: [
-      { t: 'offset', a: 'pont', b: 'rf', n: 1, text: 'Le pont débouche directement sur le dernier refrain.' },
-      { t: 'before', a: 'r1', b: 'c2', text: 'Le second couplet n’arrive qu’après le premier refrain.' },
-      { t: 'offset', a: 'intro', b: 'r1', n: 2, text: 'Entre l’intro et le premier refrain, il y a exactement une partie.' },
-      { t: 'notfirst', a: 'pont', text: 'Le pont n’ouvre jamais la chanson.' },
-      { t: 'notnext', a: 'c2', b: 'rf', text: 'Le second couplet n’est pas collé au dernier refrain.' },
-    ],
-    solution: ['intro', 'c1', 'r1', 'c2', 'pont', 'rf'],
-    hints: ['Le pont est suivi directement du dernier refrain : ces deux cartes vont ensemble. Où peut se placer ce duo ?',
-      'L’intro et le premier refrain encadrent une seule partie. Une seule carte peut se glisser entre eux sans casser les autres indices.',
-      'L’ordre est : intro, premier couplet, premier refrain, second couplet, pont, dernier refrain.'],
+    title: 'Le défi des savonnettes',
+    intro: 'Pompon a empilé 22 savonnettes au bord de la baignoire. À tour de rôle, vous en prenez 1, 2 ou 3 : tu commences. Celui qui prend la dernière savonnette a perdu. Pompon joue très bien, mais il existe une façon de le battre à tous les coups.',
+    hints: ['Ne joue pas au hasard : certains nombres de savonnettes restantes sont dangereux pour celui qui doit jouer. Regarde ce qui se passe quand il en reste 1, puis 2, 3 et 4.',
+      'S’il reste 1 savonnette à Pompon, il perd. Pour lui en laisser 1, il faut qu’il en reste 5 avant son tour (il en prend 1, 2 ou 3, et tu complètes à 4). Remonte ce raisonnement : 5, 9, 13...',
+      'Les nombres à laisser à Pompon sont 1, 5, 9, 13, 17 et 21. Prends donc 1 savonnette au premier coup, puis après chaque coup de Pompon, complète à 4 (il en prend 2, tu en prends 2).'],
     hideout: { image: 'scene-hideout-johan', text: 'Ton cadeau est caché dans la salle de bain. Regarde bien l’image : c’est là qu’il t’attend.' },
   },
+};
+
+// Défi de Johan (jeu de Nim) : start savonnettes, on en prend 1 à max par tour, celui qui prend la dernière perd.
+// Pompon joue parfaitement ; avec start = 22 le premier joueur peut forcer la victoire en prenant 1 puis en complétant à max + 1.
+export const NIM = {
+  start: 22,
+  max: 3,
+  win: 'Bravo ! Il ne reste qu’une savonnette : Pompon est obligé de la prendre. Tu as gagné.',
+  lose: 'Tu as pris la dernière savonnette : tu as perdu cette manche. Pompon en remet 22, recommence !',
 };
 
 // Mastermind de Céline : 4 flacons différents parmi 6, 10 essais. La combinaison est tirée au hasard à chaque partie.

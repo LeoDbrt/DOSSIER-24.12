@@ -16,6 +16,7 @@ import { img } from '../../data/assets.js';
 import { el, clear } from '../ui/dom.js';
 import { renderQr } from '../ui/qr.js';
 import { mountKeypad } from '../ui/keypad.js';
+import { consumeJump } from '../lib/jump.js';
 import { createBoard } from '../ui/board.js';
 import { BOARD_SECTIONS } from '../../data/board.js';
 import { SUSPECTS, EVIDENCES } from '../../data/suspects.js';
@@ -71,6 +72,9 @@ export function bootTv(win = window) {
   const store = createStore();
   consumeReset(win, store);
   const board = createBoard(store);
+  // Répétition : ?ch6=cadeaux saute à l'étape voulue, avec les preuves des chapitres précédents déjà trouvées.
+  const jump = consumeJump(win, store);
+  if (jump) board.discover(...EVIDENCES.filter((e) => e.id !== 'accusation' || jump.verdict !== 'accuse').map((e) => e.id));
   const base = new URL('./', win.location.href).href;
   let view = store.get('tv.view', 'wall');
   let chapter = store.get('tv.chapter', 1);

@@ -399,12 +399,12 @@ export function createShell({ fs, user, host, home, target, banner = [] }) {
       const dir = walk(dirPart === '' ? '.' : dirPart.startsWith('~') ? home + dirPart.slice(1) : dirPart);
       options = dir.ok && isDir(dir.node) ? Object.keys(dir.node).filter((n) => n.startsWith(base) && (!n.startsWith('.') || base.startsWith('.'))).sort(byName) : [];
     }
-    if (!options.length) return { line, options: [] };
+    if (!options.length) return { line, options: [], base: before + dirPart };
     const dirs = options.map((o) => { if (first && !word.includes('/')) return false; const d = walk(`${dirPart}${o}`.replace(/^~/, home)); return d.ok && isDir(d.node); });
-    if (options.length === 1) return { line: `${before}${dirPart}${options[0]}${dirs[0] ? '/' : ' '}`, options: [] };
+    if (options.length === 1) return { line: `${before}${dirPart}${options[0]}${dirs[0] ? '/' : ' '}`, options: [], base: before + dirPart };
     let prefix = options[0];
     for (const o of options) while (!o.startsWith(prefix)) prefix = prefix.slice(0, -1);
-    return { line: `${before}${dirPart}${prefix}`, options: options.map((o, k) => (dirs[k] ? `${o}/` : o)) };
+    return { line: `${before}${dirPart}${prefix}`, options: options.map((o, k) => (dirs[k] ? `${o}/` : o)), base: before + dirPart };
   }
 
   return {

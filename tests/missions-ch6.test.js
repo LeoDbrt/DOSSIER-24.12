@@ -5,7 +5,7 @@ import { MISSIONS } from '../data/missions.js';
 import { SUSPECTS, EVIDENCES } from '../data/suspects.js';
 import { remainingSuspects } from '../js/lib/suspects.js';
 import { PROOFS, BOOT_CODE, PRINTS_CODE, PLANNING_CODE, ALIBI_CODE, CAVE_CODE, EXIT_CODE, FINAL_CODES } from '../data/config.js';
-import { ACCUSATION, CONFESSION, FINALS, CAVE } from '../data/ch6.js';
+import { ACCUSATION, CONFESSION, FINALS, CAVE, NIM } from '../data/ch6.js';
 import { IMAGES } from '../data/assets.js';
 import { MATERIAL } from '../data/material.js';
 import { satisfies, solutions, isSolution } from '../js/lib/sequence.js';
@@ -40,30 +40,8 @@ test('moteur d’ordre : solutions() énumère toutes les permutations qui respe
 test('chapitre 6 : une énigme finale par adulte (Terry, Céline, Johan), aucune en brouillon', () => {
   assert.deepEqual(ch6.map((x) => x.id).sort(), ['ch6-celine', 'ch6-johan', 'ch6-terry']);
   assert.ok(ch6.every((x) => !x.draft && x.hints.length === 3));
-  assert.deepEqual(Object.fromEntries(ch6.map((x) => [x.player, x.kind])), { terry: 'terminal', celine: 'mastermind', johan: 'sequence' });
+  assert.deepEqual(Object.fromEntries(ch6.map((x) => [x.player, x.kind])), { terry: 'terminal', celine: 'mastermind', johan: 'nim' });
   for (const x of ch6) assert.ok(existsSync(`js/missions/${x.id}.js`), x.id);
-});
-for (const who of ['johan']) {
-  test(`énigme finale de ${who} : une seule solution, et c’est la bonne`, () => {
-    const f = FINALS[who];
-    const ids = f.items.map((i) => i.id);
-    assert.equal(new Set(ids).size, ids.length);
-    assert.deepEqual([...f.solution].sort(), [...ids].sort());
-    const all = solutions(ids, f.clues);
-    assert.equal(all.length, 1, 'les indices doivent déterminer un seul ordre');
-    assert.deepEqual(all[0], f.solution);
-    assert.ok(f.clues.every((c) => typeof c.text === 'string' && c.text.length > 10 && !emoji.test(c.text)));
-    assert.ok(f.clues.every((c) => ids.includes(c.a) && (c.b === undefined || ids.includes(c.b))));
-  });
-  test(`énigme finale de ${who} : aucun indice ne suffit seul (il faut les combiner)`, () => {
-    const f = FINALS[who];
-    const ids = f.items.map((i) => i.id);
-    for (const c of f.clues) assert.ok(solutions(ids, [c]).length > 1, c.text);
-  });
-}
-test('énigme de Johan : une chanson de six parties avec au moins un indice négatif', () => {
-  assert.ok(FINALS.johan.items.length >= 6);
-  assert.ok(FINALS.johan.clues.some((c) => c.t === 'notfirst' || c.t === 'notnext' || c.t === 'notlast'), 'Johan a au moins un indice négatif');
 });
 test('énigmes finales : chaque cachette (chambre de Terry, salle de bain pour Céline et Johan) a une image connue et un code TV à 3 chiffres unique', () => {
   const codes = Object.values(FINAL_CODES);
@@ -160,4 +138,29 @@ test('TV : chapitre 6 construit en quatre étapes, avec l’aveu sur la scène 1
 test('cave.js : pas d’exception à prévoir dans le test de publication', () => {
   const src = readFileSync('tests/publish.test.js', 'utf8');
   assert.ok(!src.includes("'js/pages/detective.js -> ../ui/cave.js'"));
+});
+
+test('Johan : le jeu des savonnettes (Nim) est réglé pour que le premier joueur puisse gagner, et pas par hasard', () => {
+  assert.equal(NIM.start % (NIM.max + 1), 2, 'départ = 2 modulo 4 : prendre 1 laisse une position perdante à Pompon');
+  assert.ok(NIM.start >= 15 && NIM.start <= 30 && NIM.max === 3);
+  assert.ok(NIM.win.length > 20 && NIM.lose.length > 20 && !emoji.test(NIM.win + NIM.lose));
+  assert.ok(FINALS.johan.intro.includes(String(NIM.start)));
+  assert.ok(FINALS.johan.hints[2].includes('1, 5, 9, 13, 17'));
+});
+test('TV : ?ch6=… saute à l’étape voulue et nettoie l’adresse', async () => {
+  const { consumeJump, CH6_STAGES } = await import('../js/lib/jump.js');
+  const { createStore } = await import('../js/lib/storage.js');
+  const mem = new Map();
+  const fakeStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k), key: (i) => [...mem.keys()][i], get length() { return mem.size; } };
+  const store = createStore(fakeStorage);
+  const win = { location: { href: 'https://x.github.io/jeu/index.html?ch6=cadeaux' }, history: { replaceState: (_a, _b, url) => { win.location.href = `https://x.github.io${url}`; } } };
+  assert.deepEqual(consumeJump(win, store), { verdict: 'gifts' });
+  assert.equal(store.get('tv.verdict'), 'gifts'); assert.equal(store.get('tv.chapter'), 6); assert.equal(store.get('tv.view'), 'play');
+  assert.ok(!win.location.href.includes('ch6'));
+  assert.equal(consumeJump({ location: { href: 'https://x/?ch6=nimporte' } }, store), null);
+  assert.equal(consumeJump({ location: { href: 'https://x/' } }, store), null);
+  assert.deepEqual(Object.values(CH6_STAGES).sort(), ['accuse', 'cave', 'confession', 'gifts']);
+});
+test('téléphone : le code des cadeaux dit à quelle étape de la TV il se tape', () => {
+  for (const x of ch6) assert.ok(x.tvCodeLabel.includes('Trois cadeaux à retrouver'), x.id);
 });

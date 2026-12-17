@@ -7,7 +7,7 @@ import { SUSPECTS } from '../../data/suspects.js';
 import { TIMELINES } from '../../data/ch3.js';
 import { CODE_WORD, GRID, EXTRACTS, EXTRACT_ORDER, ASSISTANT } from '../../data/ch4.js';
 import { badgeResult, LIAR, TRAIL, LULLABY, PROOF_CODES } from '../../data/ch5.js';
-import { FINALS, ACCUSATION } from '../../data/ch6.js';
+import { ACCUSATION, NIM } from '../../data/ch6.js';
 import { NOTES } from '../../data/notes.js';
 import { solidAlibis } from './alibis.js';
 import { DECK } from '../missions/ch1-charly.js';
@@ -44,11 +44,7 @@ const ANSWER = {
   footprints: (m) => `Choisir ${m.correct.map((id) => SUSPECTS.find((s) => s.id === id).label).join(' et ')} : reçoit le code ${PRINTS_CODE}`,
   terminal: (m) => `Terminal de Pompon : lire LISEZMOI.txt, « cd /atelier », puis hiver, decembre, et « ls -a » pour voir le fichier caché .message_de_pompon.txt à lire avec « cat » : montre la cachette du cadeau (chambre de Terry), avec le code ${FINAL_CODES[m.finalOf]} à taper à l’écran commun`,
   mastermind: (m) => `Mastermind : trouver 4 flacons différents parmi 6 en 10 essais (combinaison au hasard à chaque partie), puis essuyer la buée du miroir : montre la cachette du cadeau (salle de bain), avec le code ${FINAL_CODES[m.finalOf]} à taper à l’écran commun`,
-  sequence: (m) => {
-    const f = FINALS[m.finalOf];
-    const label = (id) => f.items.find((i) => i.id === id).label;
-    return `${f.solution.map(label).join(' → ')} : montre la cachette du cadeau, avec le code ${FINAL_CODES[m.finalOf]} à taper à l’écran commun`;
-  },
+  nim: (m) => `Jeu des savonnettes (${NIM.start}, on en prend 1 à ${NIM.max}, celui qui prend la dernière perd) : prendre 1 au premier coup, puis compléter à ${NIM.max + 1} après chaque coup de Pompon (il en prend 2, on en prend 2). Montre la cachette du cadeau (salle de bain), avec le code ${FINAL_CODES[m.finalOf]} à taper à l’écran commun`,
   chrono: (m) => {
     const t = TIMELINES[m.timeline];
     const label = (id) => t.events.find((e) => e.id === id).label;
