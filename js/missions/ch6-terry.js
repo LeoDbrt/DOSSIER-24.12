@@ -1,4 +1,4 @@
-// Énigme finale de terry : remettre des cartes dans l'ordre grâce à des indices. Réussir donne la cachette du cadeau.
-import { mountSequence } from './sequence-ui.js';
+// Énigme finale de terry : le terminal de Pompon. Réussir donne la cachette du cadeau (dans sa chambre).
+import { mountTerminal } from './terminal-ui.js';
 
-export function mount(root, ctx) { return mountSequence(root, ctx, 'terry'); }
+export function mount(root, ctx) { return mountTerminal(root, ctx); }

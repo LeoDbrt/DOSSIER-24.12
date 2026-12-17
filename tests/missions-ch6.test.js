@@ -39,10 +39,11 @@ test('moteur d’ordre : solutions() énumère toutes les permutations qui respe
 
 test('chapitre 6 : une énigme finale par adulte (Terry, Céline, Johan), aucune en brouillon', () => {
   assert.deepEqual(ch6.map((x) => x.id).sort(), ['ch6-celine', 'ch6-johan', 'ch6-terry']);
-  assert.ok(ch6.every((x) => !x.draft && x.kind === 'sequence' && x.hints.length === 3));
+  assert.ok(ch6.every((x) => !x.draft && x.hints.length === 3));
+  assert.deepEqual(Object.fromEntries(ch6.map((x) => [x.player, x.kind])), { terry: 'terminal', celine: 'mastermind', johan: 'sequence' });
   for (const x of ch6) assert.ok(existsSync(`js/missions/${x.id}.js`), x.id);
 });
-for (const who of ['terry', 'celine', 'johan']) {
+for (const who of ['johan']) {
   test(`énigme finale de ${who} : une seule solution, et c’est la bonne`, () => {
     const f = FINALS[who];
     const ids = f.items.map((i) => i.id);
@@ -60,12 +61,11 @@ for (const who of ['terry', 'celine', 'johan']) {
     for (const c of f.clues) assert.ok(solutions(ids, [c]).length > 1, c.text);
   });
 }
-test('énigmes finales : la difficulté monte de Céline (5 cartes minimum) à Johan, qui a plus de cartes que Terry ou autant', () => {
-  assert.ok(FINALS.celine.items.length >= 5);
-  assert.ok(FINALS.johan.items.length >= FINALS.terry.items.length);
+test('énigme de Johan : une chanson de six parties avec au moins un indice négatif', () => {
+  assert.ok(FINALS.johan.items.length >= 6);
   assert.ok(FINALS.johan.clues.some((c) => c.t === 'notfirst' || c.t === 'notnext' || c.t === 'notlast'), 'Johan a au moins un indice négatif');
 });
-test('énigmes finales : chaque cachette a une image connue et un code TV à 3 chiffres unique', () => {
+test('énigmes finales : chaque cachette (chambre de Terry, salle de bain pour Céline et Johan) a une image connue et un code TV à 3 chiffres unique', () => {
   const codes = Object.values(FINAL_CODES);
   assert.equal(codes.length, 3);
   for (const who of ['terry', 'celine', 'johan']) {
@@ -73,6 +73,8 @@ test('énigmes finales : chaque cachette a une image connue et un code TV à 3 c
     assert.ok(FINALS[who].hideout.image in IMAGES, who);
     assert.ok(existsSync(IMAGES[FINALS[who].hideout.image]), who);
     assert.ok(FINALS[who].hideout.text.length > 20);
+    assert.match(FINALS[who].hideout.text, who === 'terry' ? /chambre/ : /salle de bain/, who);
+    assert.ok(!/grenier|étage/.test(FINALS[who].hideout.text), who);
   }
   const others = [...Object.values(PROOFS).flat(), BOOT_CODE, PRINTS_CODE, PLANNING_CODE, ALIBI_CODE, CAVE_CODE, EXIT_CODE, '56431'];
   for (const c of codes) assert.ok(!others.includes(c), `code déjà utilisé : ${c}`);

@@ -3,11 +3,11 @@ import { ROOMS, ENVELOPE_ROOM, BOOT_ROOM } from './ch3.js';
 export const MATERIAL = [
   { id: 'pc', name: 'PC relié à la TV', detail: 'Câble HDMI, chargeur branché.' },
   { id: 'phones', name: 'Un téléphone ou une tablette par joueur', detail: 'Chargés, connectés à Internet, son activé.' },
-  { id: 'gifts', name: '7 cadeaux', detail: '5 personnels à l’étage, 2 bonus au sous-sol.' },
+  { id: 'gifts', name: '7 cadeaux', detail: '5 personnels (dont Terry dans sa chambre, Céline et Johan dans la salle de bain), 2 bonus au sous-sol.' },
   { id: 'envelope', name: 'Enveloppe du chapitre 3', detail: `À cacher dans ${ROOMS[ENVELOPE_ROOM].label}. Contient les 5 cartes « dessous de botte » et 5 des 6 bandes du planning (tout est dans print.html, à imprimer et découper).` },
   { id: 'boot', name: 'Botte de lutin (chapitre 3)', detail: `Contient la 6e bande du planning (celle de Johan, voir print.html). À cacher dans ${ROOMS[BOOT_ROOM].label}, à hauteur d’enfant : Charly (ou Terry) la cherche après avoir suivi les traces de pas.` },
   { id: 'lou-gift', name: 'Cadeau de Lou (chapitre 4)', detail: 'À cacher dans la chambre de Lou. L’image assets/img/scenes/hideout-lou.svg est provisoire : elle sera remplacée plus tard par une vidéo.' },
-  { id: 'hideouts-upstairs', name: 'Cachettes des cadeaux de Terry, Céline et Johan (chapitre 6)', detail: 'À cacher à l’étage, dans le grenier du Père Noël. Les images assets/img/scenes/hideout-terry.svg, hideout-celine.svg et hideout-johan.svg sont provisoires : à remplacer par une photo de l’endroit exact.' },
+  { id: 'hideouts-upstairs', name: 'Cachettes des cadeaux de Terry, Céline et Johan (chapitre 6)', detail: 'Terry : dans sa chambre. Céline et Johan : dans la salle de bain (deux cachettes différentes). Les images assets/img/scenes/hideout-terry.svg, hideout-celine.svg et hideout-johan.svg sont provisoires : à remplacer par une photo de l’endroit exact (celle de Céline apparaît sous la buée d’un miroir).' },
   { id: 'hideouts-cellar', name: 'Les deux cadeaux bonus (sous-sol)', detail: 'À cacher dans l’atelier secret (sous-sol). Les images assets/img/scenes/bonus-1.svg et bonus-2.svg sont provisoires : à remplacer par une photo de chaque cachette.' },
   { id: 'cellar-qr', name: 'QR code du sous-sol', detail: 'À imprimer ci-dessous et coller sur la porte.' },
 ];
