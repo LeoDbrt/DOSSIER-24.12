@@ -2,11 +2,12 @@
 import { MISSIONS } from '../../data/missions.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
-import { CODE_ORDER, PROOFS, MODIFICATION_HOUR, PRINTS_CODE, PLANNING_CODE, BOOT_CODE } from '../../data/config.js';
+import { CODE_ORDER, PROOFS, MODIFICATION_HOUR, PRINTS_CODE, PLANNING_CODE, BOOT_CODE, FINAL_CODES, CAVE_CODE } from '../../data/config.js';
 import { SUSPECTS } from '../../data/suspects.js';
 import { TIMELINES } from '../../data/ch3.js';
 import { CODE_WORD, GRID, EXTRACTS, EXTRACT_ORDER, ASSISTANT } from '../../data/ch4.js';
 import { badgeResult, LIAR, TRAIL, LULLABY, PROOF_CODES } from '../../data/ch5.js';
+import { FINALS, ACCUSATION } from '../../data/ch6.js';
 import { NOTES } from '../../data/notes.js';
 import { solidAlibis } from './alibis.js';
 import { DECK } from '../missions/ch1-charly.js';
@@ -41,6 +42,11 @@ const ANSWER = {
   lullaby: () => `Rejouer ${LULLABY.map((n) => NOTES[n].solfege.toUpperCase()).join(', ')} : reçoit le code ${PROOF_CODES.melodie}`,
   steps: () => `Toucher les 6 empreintes dorées dans l’ordre, jusqu’à la botte, puis retrouver la vraie botte : elle contient la bande de Johan. Le téléphone affiche aussi un code (${BOOT_CODE}) à taper sur la télé pour montrer le message à tout le monde`,
   footprints: (m) => `Choisir ${m.correct.map((id) => SUSPECTS.find((s) => s.id === id).label).join(' et ')} : reçoit le code ${PRINTS_CODE}`,
+  sequence: (m) => {
+    const f = FINALS[m.finalOf];
+    const label = (id) => f.items.find((i) => i.id === id).label;
+    return `${f.solution.map(label).join(' → ')} : montre la cachette du cadeau, avec le code ${FINAL_CODES[m.finalOf]} à taper à l’écran commun`;
+  },
   chrono: (m) => {
     const t = TIMELINES[m.timeline];
     const label = (id) => t.events.find((e) => e.id === id).label;
@@ -76,6 +82,12 @@ function tvCodes(n) {
   if (n === 5) {
     const label = { horloge: 'L’horloge (Terry)', menteur: 'Le menteur (Céline)', botte: 'La piste (Lou)', symbole: 'Les cadeaux fantômes (Charly)', melodie: 'La berceuse (Johan)' };
     return Object.entries(PROOF_CODES).map(([id, code]) => ({ label: label[id], code }));
+  }
+  if (n === 6) {
+    const who = { terry: 'Terry', celine: 'Céline', johan: 'Johan' };
+    return [{ label: `Accusation : désigner ${ACCUSATION.culprit === 'pompon' ? 'Pompon' : ACCUSATION.culprit} (le technicien est refusé), puis l’aveu se lance`, code: 'Pompon' },
+      ...Object.entries(FINAL_CODES).map(([id, code]) => ({ label: `Cadeau de ${who[id]} retrouvé`, code })),
+      { label: 'Porte du sous-sol : le code s’affiche à la TV quand les trois cadeaux sont retrouvés', code: CAVE_CODE }];
   }
   return [];
 }

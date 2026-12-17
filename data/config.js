@@ -20,3 +20,6 @@ export const CHAPTER_PROOFS = { 2: ['alibi22h', 'studio'], 3: ['empreintes', 'pl
 // Porte du sous-sol : le QR code collé dessus ouvre l'atelier secret seulement avec ce code.
 // Il s'affichera sur l'écran commun à la fin de l'enquête (chapitre 6) ; il est aussi dans la page admin.
 export const CAVE_CODE = '3607';
+// Chapitre 6 : chaque énigme finale donne un code à 3 chiffres. Le taper sur l'écran commun, une fois le cadeau retrouvé,
+// le marque ; avec les trois, l'écran commun affiche CAVE_CODE (le code de la porte du sous-sol).
+export const FINAL_CODES = { terry: '741', celine: '268', johan: '593' };

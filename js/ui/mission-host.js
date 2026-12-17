@@ -20,8 +20,8 @@ function renderReward(box, mission) {
   if (mission.rewardImage) box.append(el('img', { class: 'hideout', src: img(mission.rewardImage), alt: '' }));
   if (mission.rewardText) box.append(el('p', { class: 'reward-text' }, mission.rewardText));
   // Code à taper sur l'écran commun pour montrer un message à tout le monde (les appareils ne se parlent pas).
-  if (mission.tvCode) box.append(el('p', { class: 'muted' }, 'Code à taper sur l’écran commun pour montrer ce message à tout le monde :'), el('div', { class: 'tv-code' }, mission.tvCode));
   if (mission.giftImage) box.append(el('h2', {}, 'Ton cadeau t’attend !'), el('img', { class: 'hideout', src: img(mission.giftImage), alt: '' }), el('p', {}, mission.giftText));
+  if (mission.tvCode) box.append(el('p', { class: 'muted' }, mission.tvCodeLabel ?? 'Code à taper sur l’écran commun pour montrer ce message à tout le monde :'), el('div', { class: 'tv-code' }, mission.tvCode));
   if (mission.digit !== undefined) box.append(el('div', { class: 'digit' }, String(mission.digit)),
     el('p', { class: 'muted' }, `Ton chiffre. Place numéro ${CODE_ORDER.indexOf(mission.digitFor) + 1} du code.`));
   // Pour un tout-petit : le chiffre se compte aussi en images.

@@ -242,6 +242,10 @@ test('annonce de la botte sur la télé : un jingle, puis assez de temps pour li
   assert.ok(BOOT_ALERT.notes.length >= 4 && BOOT_ALERT.notes.every((n) => n in NOTES));
   assert.ok(BOOT_ALERT.repeat >= 1);
   const src = readFileSync('js/pages/tv.js', 'utf8');
+  // Responsive : l'annonce vit dans la scène mise à l'échelle et sa carte n'a jamais de hauteur imposée (le fond suit le texte).
+  assert.match(src, /stage\.append\(veil\)/, 'annonce ajoutée dans la scène, pas dans le body');
+  assert.doesNotMatch(src, /height:\s*`\$\{/, 'aucune hauteur en pixels imposée à la carte');
+  assert.doesNotMatch(src, /getBoundingClientRect\(\);[\s\S]{0,40}innerWidth/);
   for (const word of ['BOOT_ALERT', 'boot-veil', 'boot-fly', 'melodyToWav']) assert.match(src, new RegExp(word), word);
   const css = readFileSync('css/tv.css', 'utf8');
   assert.match(css, /prefers-reduced-motion[\s\S]*boot-fly/, 'mouvement supprimé si l’utilisateur le demande');

@@ -117,7 +117,7 @@ test('Charly : trois étoiles cachées parmi les images, tuto animé pour Charly
 test('Lou : l’image de la cachette de son cadeau existe', () => {
   assert.equal(m('ch4-lou').giftImage, 'scene-hideout-lou');
   assert.match(m('ch4-lou').giftText, /chambre/);
-  assert.doesNotMatch(m('ch4-lou').giftText + MATERIAL.map((x) => x.detail).join(' '), /grenier/);
+  assert.doesNotMatch(m('ch4-lou').giftText + MATERIAL.find((x) => x.id === 'lou-gift').detail, /grenier/);
   assert.ok(IMAGES['scene-hideout-lou']);
   assert.ok(existsSync(IMAGES['scene-hideout-lou']));
   assert.ok(MATERIAL.some((x) => /Lou/.test(x.name + x.detail) && /cadeau|cachette/i.test(x.name + x.detail)));
@@ -140,5 +140,5 @@ test('la TV : le code des archives se saisit pendant le chapitre 4 et ouvre le c
   const tv = readFileSync('js/pages/tv.js', 'utf8');
   assert.match(tv, /chapter === 4/);
   assert.doesNotMatch(tv, /chapter === 5\) \{\s*panel\.append/);
-  assert.match(tv, /hasEntry = \[1, 2, 3, 4, 5\]/);
+  assert.match(tv, /hasEntry = \[1, 2, 3, 4, 5, 6\]/);
 });

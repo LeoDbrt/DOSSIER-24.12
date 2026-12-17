@@ -7,7 +7,8 @@ import { buildPlayerLink, buildChapterLink } from '../lib/links.js';
 import { MISSIONS } from '../../data/missions.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
-import { CODE_ORDER, PROOFS, CHAPTER_PROOFS, BOOT_CODE } from '../../data/config.js';
+import { CODE_ORDER, PROOFS, CHAPTER_PROOFS, BOOT_CODE, FINAL_CODES, CAVE_CODE } from '../../data/config.js';
+import { ACCUSATION, CONFESSION } from '../../data/ch6.js';
 import { ROOMS, ENVELOPE_ROOM, BOOT_NEWS, BOOT_ALERT } from '../../data/ch3.js';
 import { NOTES } from '../../data/notes.js';
 import { melodyToWav } from '../lib/wav.js';
@@ -16,7 +17,9 @@ import { el, clear } from '../ui/dom.js';
 import { renderQr } from '../ui/qr.js';
 import { mountKeypad } from '../ui/keypad.js';
 import { createBoard } from '../ui/board.js';
-import { mountStage } from '../lib/stage.js';
+import { BOARD_SECTIONS } from '../../data/board.js';
+import { SUSPECTS, EVIDENCES } from '../../data/suspects.js';
+import { mountStage, STAGE_W, STAGE_H } from '../lib/stage.js';
 import { consumeReset } from '../lib/reset.js';
 
 const REGISTRY_SYMBOLS = MISSIONS.filter((m) => m.chapter === 1).map((m) => m.symbol);
@@ -30,6 +33,8 @@ const PROOF_CARDS = { alibi22h: ['Les alibis', '2 chiffres'], studio: ['Le studi
 const PROOF_PANELS = { 2: { title: 'Réparez le registre', done: 'Le registre est réparé !' },
   3: { title: 'Rassemblez les traces', done: 'Les traces sont rassemblées !' },
   5: { title: 'Réunissez les 5 preuves', done: 'Les cinq preuves sont réunies !' } };
+const FINALISTS = [['terry', 'Terry'], ['celine', 'Céline'], ['johan', 'Johan']];
+const EVIDENCE_LABEL = Object.fromEntries(BOARD_SECTIONS.find((b) => b.id === 'evidence').items.map((i) => [i.id, i.label]));
 const FINAL_CODE = CODE_ORDER.map((p) => MISSIONS.find((m) => m.chapter === 4 && m.digitFor === p).digit).join('');
 
 // Un QR code qui pointe vers « localhost » est illisible pour un téléphone : il faut l'adresse Wi-Fi du PC.
@@ -46,6 +51,11 @@ export function acceptCode(stage, input) {
     // Annonce de la botte (chapitre 3) : un code lu sur le téléphone de Charly montre le message à tout le monde.
     case 'boot':
       return { ok: Boolean(input) && checkAnswer(input.answer, [BOOT_CODE]) };
+    // Chapitre 6 : l'accusation (seul Pompon est le bon coupable) et le code de chaque cadeau retrouvé.
+    case 'accuse':
+      return { ok: Boolean(input) && input.id === ACCUSATION.culprit };
+    case 'final':
+      return { ok: Boolean(input) && Object.hasOwn(FINAL_CODES, input.id) && checkAnswer(input.answer, [FINAL_CODES[input.id]]) };
     case 'proof': {
       const accepted = input && PROOFS[input.id];
       return { ok: Boolean(accepted) && checkAnswer(input.answer, accepted) };
@@ -87,28 +97,32 @@ export function bootTv(win = window) {
   }
 
   // Annonce de la botte : le message apparaît en grand au milieu de l'écran avec un jingle, puis rétrécit jusqu'à sa carte.
+  // Tout vit DANS la scène 1920x1080 (mise à l'échelle par stage.js) : l'annonce suit donc la taille de la fenêtre comme le reste.
+  // La carte n'a jamais de hauteur imposée : son fond suit son texte, à toutes les tailles.
   function announceBoot() {
-    const document = win.document;
+    const stage = win.document.getElementById('stage');
     const target = () => app.querySelector('.boot-news');
     const first = target();
     if (!first) return;
     announcing = true;
     first.classList.add('pending');
+    const box = stage.getBoundingClientRect();
+    const k = box.width / STAGE_W; // échelle actuelle de la scène
     const rect = first.getBoundingClientRect();
+    const left = (rect.left - box.left) / k, top = (rect.top - box.top) / k, width = rect.width / k, height = rect.height / k;
     const fly = first.cloneNode(true);
     fly.classList.remove('pending'); fly.classList.add('boot-fly');
-    Object.assign(fly.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
-    const scale = Math.min(1.8, (win.innerWidth * 0.9) / rect.width);
-    fly.style.setProperty('--dx', `${win.innerWidth / 2 - (rect.left + rect.width / 2)}px`);
-    fly.style.setProperty('--dy', `${win.innerHeight / 2 - (rect.top + rect.height / 2)}px`);
-    fly.style.setProperty('--s', String(scale));
+    Object.assign(fly.style, { left: `${left}px`, top: `${top}px`, width: `${width}px` });
+    fly.style.setProperty('--dx', `${STAGE_W / 2 - (left + width / 2)}px`);
+    fly.style.setProperty('--dy', `${STAGE_H / 2 - (top + height / 2)}px`);
+    fly.style.setProperty('--s', String(Math.min(1.8, (STAGE_W * 0.9) / width)));
     const veil = el('div', { class: 'boot-veil', role: 'alert' }, el('p', { class: 'boot-veil-title' }, 'Nouveau message du lutin !'), fly);
-    document.body.append(veil);
+    stage.append(veil);
     // Jingle : les mêmes notes que sur les téléphones (un simple <audio>, lisible partout).
     const url = win.URL.createObjectURL(new win.Blob([melodyToWav(BOOT_ALERT.notes.map((n) => NOTES[n]), { stepSec: 0.2 })], { type: 'audio/wav' }));
     const jingle = new win.Audio(url);
-    const ring = (left) => { jingle.currentTime = 0; Promise.resolve(jingle.play()).catch(() => {}); if (left > 1) timers.push(setTimeout(() => ring(left - 1), BOOT_ALERT.notes.length * 200 + 500)); };
     const timers = [];
+    const ring = (left) => { jingle.currentTime = 0; Promise.resolve(jingle.play()).catch(() => {}); if (left > 1) timers.push(setTimeout(() => ring(left - 1), BOOT_ALERT.notes.length * 200 + 500)); };
     ring(BOOT_ALERT.repeat);
     let landed = false;
     const land = () => {
@@ -119,12 +133,121 @@ export function bootTv(win = window) {
       for (const v of ['--dx', '--dy']) fly.style.setProperty(v, '0px');
       fly.style.setProperty('--s', '1');
       const finish = () => { veil.remove(); announcing = false; target()?.classList.remove('pending'); win.URL.revokeObjectURL(url); };
-      const calm = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (calm) finish(); else timers.push(setTimeout(finish, 1000));
+      if (win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) finish(); else timers.push(setTimeout(finish, 1000));
     };
     timers.push(setTimeout(land, BOOT_ALERT.showMs));
     veil.addEventListener('click', land);
     win.document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { land(); win.document.removeEventListener('keydown', onKey); } });
+  }
+
+  // Chapitre 6, « Le verdict » : quatre étapes (accuse -> confession -> gifts -> cave), mémorisées dans tv.verdict.
+  // La carte de scan du chapitre n'apparaît qu'à partir de l'aveu : les énigmes finales ne s'ouvrent pas avant.
+  const verdictStage = () => store.get('tv.verdict', 'accuse');
+  const setVerdict = (next, message = '') => { store.set('tv.verdict', next); flash = message; save(); render(); };
+  let confessNow = false;
+
+  function verdictPanel(panel) {
+    const stage = verdictStage();
+    panel.classList.add('verdict', `v-${stage}`);
+    if (stage === 'accuse') accusePanel(panel);
+    else if (stage === 'confession') confessionPanel(panel);
+    else if (stage === 'gifts') giftsPanel(panel);
+    else cavePanel(panel);
+  }
+
+  function accusePanel(panel) {
+    const found = board.discovered();
+    const marks = (id) => EVIDENCES.filter((e) => found.includes(e.id) && e.marks?.includes(id)).map((e) => EVIDENCE_LABEL[e.id]);
+    let chosen = null;
+    const message = el('p', { class: 'verdict-msg', role: 'alert' });
+    const go = el('button', { type: 'button', class: 'big-btn accuse-go', disabled: 'true' }, 'J’accuse !');
+    const cards = ACCUSATION.options.map((id) => {
+      const s = SUSPECTS.find((x) => x.id === id);
+      const card = el('button', { type: 'button', class: 'accuse-card', 'data-suspect': id, 'aria-pressed': 'false',
+        onclick: () => {
+          chosen = id; message.textContent = ''; go.disabled = false; go.removeAttribute('disabled');
+          for (const c of cards) { const on = c.dataset.suspect === id; c.classList.toggle('chosen', on); c.setAttribute('aria-pressed', String(on)); }
+        } },
+        el('img', { src: img(`silhouette-${id}`), alt: '' }),
+        el('strong', {}, s.label), el('span', { class: 'place' }, s.place),
+        el('ul', { class: 'marks' }, marks(id).map((m) => el('li', {}, m))));
+      return card;
+    });
+    go.addEventListener('click', () => {
+      if (!chosen) return;
+      if (acceptCode('accuse', { id: chosen }).ok) {
+        board.discover('accusation'); confessNow = true;
+        setVerdict('confession', 'Le coupable est démasqué !');
+      } else {
+        message.textContent = ACCUSATION.wrong[chosen] ?? 'Ce n’est pas lui. Relisez vos preuves.';
+        message.className = 'verdict-msg ko';
+      }
+    });
+    panel.append(el('h2', {}, ACCUSATION.title), el('p', { class: 'help' }, ACCUSATION.intro),
+      el('div', { class: 'accuse-row' }, cards), message, go);
+  }
+
+  function confessionPanel(panel) {
+    const line = el('p', { class: 'confess-line', 'aria-live': 'polite' });
+    const dots = el('ol', { class: 'confess-dots', 'aria-hidden': 'true' }, CONFESSION.lines.map(() => el('li')));
+    const next = el('button', { type: 'button', class: 'big-btn confess-next', hidden: 'true' }, 'Continuer');
+    const start = el('button', { type: 'button', class: 'big-btn' }, 'Écouter l’aveu de Pompon');
+    const stage = el('div', { class: 'confess-stage' }, line, dots);
+    panel.append(el('h2', {}, CONFESSION.title),
+      el('div', { class: 'confess' }, el('img', { class: 'confess-img', src: img('silhouette-pompon'), alt: '' }), stage), start, next);
+    next.addEventListener('click', () => setVerdict('gifts', 'Trois cadeaux à retrouver !'));
+    let timers = [], audio = null, url = null, index = -1;
+    const stop = () => { timers.forEach(clearTimeout); timers = []; audio?.pause(); if (url) { win.URL.revokeObjectURL(url); url = null; } };
+    stopKeypad = stop;
+    const show = (i) => {
+      index = i; line.textContent = CONFESSION.lines[i];
+      line.classList.remove('in'); void line.offsetWidth; line.classList.add('in');
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= i));
+    };
+    const step = () => {
+      if (index + 1 < CONFESSION.lines.length) { show(index + 1); timers.push(setTimeout(step, CONFESSION.lineMs)); }
+      else { audio?.pause(); next.hidden = false; next.removeAttribute('hidden'); }
+    };
+    const run = () => {
+      start.remove();
+      url = win.URL.createObjectURL(new win.Blob([melodyToWav(CONFESSION.notes.map((n) => NOTES[n]), { stepSec: 0.6 })], { type: 'audio/wav' }));
+      audio = new win.Audio(url); audio.loop = true; audio.volume = 0.5;
+      Promise.resolve(audio.play()).catch(() => {});
+      step();
+    };
+    // Cliquer sur le texte passe à la phrase suivante (le meneur peut accélérer).
+    stage.addEventListener('click', () => { if (index >= 0 && next.hidden) { timers.forEach(clearTimeout); timers = []; step(); } });
+    start.addEventListener('click', run);
+    // Juste après l'accusation, le clic « J'accuse ! » permet déjà de jouer le son : l'aveu démarre seul.
+    if (confessNow) { confessNow = false; run(); }
+  }
+
+  function giftsPanel(panel) {
+    const found = board.discovered();
+    const open = (id) => found.includes(`gift-${id}`);
+    panel.classList.add('compact');
+    panel.append(el('h2', {}, 'Trois cadeaux à retrouver'),
+      el('p', { class: 'help' }, 'Terry, Céline et Johan ont chacun une dernière énigme sur leur téléphone. Quand un cadeau est retrouvé, tapez son code ici.'),
+      el('div', { class: 'proofs' }, FINALISTS.map(([id, name]) => el('div', { class: `proof${open(id) ? ' done' : ''}`, 'data-gift': id },
+        el('strong', {}, `Cadeau de ${name}`), el('span', {}, open(id) ? '✓ Retrouvé' : 'Code à 3 chiffres')))));
+    stopKeypad = mountKeypad(panel, { mode: 'digits', max: 3,
+      submit: (v) => {
+        const typed = v.join('');
+        const hit = FINALISTS.map(([id]) => id).find((id) => !open(id) && acceptCode('final', { id, answer: typed }).ok);
+        return hit ? { ok: true, id: hit } : { ok: false };
+      },
+      onOk: ({ id }) => {
+        board.discover(`gift-${id}`);
+        if (FINALISTS.every(([who]) => board.discovered().includes(`gift-${who}`))) setVerdict('cave', 'Tous les cadeaux sont retrouvés !');
+        else { flash = 'Cadeau noté !'; save(); render(); }
+      } });
+  }
+
+  function cavePanel(panel) {
+    panel.append(el('h2', {}, 'La porte de l’atelier secret'),
+      el('p', { class: 'cave-intro' }, 'Descendez au sous-sol, toujours avec un adulte pour Charly. Scannez le QR code collé sur la porte et tapez ce code :'),
+      el('div', { class: 'cave-code', 'aria-label': `Code de la porte : ${CAVE_CODE.split('').join(' ')}` }, CAVE_CODE.split('').map((d) => el('span', {}, d))),
+      el('p', { class: 'cave-merry' }, 'Joyeux Noël, détectives !'));
   }
 
   // Remplit le panneau de saisie. Renvoie false si ce chapitre n'a rien à saisir.
@@ -174,7 +297,8 @@ export function bootTv(win = window) {
       stopKeypad = mountKeypad(panel, { mode: 'digits', max: 5,
         submit: (v) => acceptCode('ch5', v),
         onOk: () => { board.discover(...[1, 2, 3, 4, 5].map((i) => `digit-${i}`)); goChapter(5, 'La carte du Pôle Nord s’ouvre.'); } });
-    } else return false;
+    } else if (chapter === 6) verdictPanel(panel);
+    else return false;
     return true;
   }
 
@@ -187,7 +311,9 @@ export function bootTv(win = window) {
   function renderPlay() {
     const suspects = el('section', { class: 'suspect-panel' });
     const panel = el('section', { class: 'entry' });
-    const hasEntry = [1, 2, 3, 4, 5].includes(chapter);
+    const hasEntry = [1, 2, 3, 4, 5, 6].includes(chapter);
+    // Avant l'aveu, le chapitre 6 n'a pas de QR : les énigmes finales ne doivent pas s'ouvrir trop tôt.
+    const showScan = chapter !== 6 || ['gifts', 'cave'].includes(verdictStage());
     clear(app).append(el('main', { class: 'play' },
       el('header', { class: 'bar' },
         el('div', {}, el('p', { class: 'kicker' }, `Chapitre ${chapter} sur ${CHAPTERS.length}`), el('h1', {}, CHAPTERS[chapter - 1].title)),
@@ -198,7 +324,7 @@ export function bootTv(win = window) {
         hasEntry ? panel
           : el('div', { class: 'scan-hero' }, qrBox(480), el('p', {}, 'Scannez pour ouvrir votre mission'))),
       el('aside', { class: 'side' }, suspects,
-        hasEntry ? el('div', { class: 'scan' }, qrBox(220), el('p', {}, 'Scannez pour ouvrir votre mission')) : null),
+        hasEntry && showScan ? el('div', { class: 'scan' }, qrBox(220), el('p', {}, 'Scannez pour ouvrir votre mission')) : null),
       // Boutons du meneur de jeu : volontairement discrets (les flèches du clavier marchent aussi).
       el('nav', { class: 'ctl' },
         el('button', { type: 'button', onclick: () => goChapter(chapter - 1) }, '‹ Précédent'),

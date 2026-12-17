@@ -85,7 +85,7 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 .step-print.lit img, .tuto-print.picked img { opacity: .95; filter: drop-shadow(0 0 6px #7fd0ff); }
 .step-print.shake { animation: shake .4s; }
 .steps-field.done .step-print { opacity: .3; }
-.step-boot, .tuto-reveal { position: absolute; left: 50%; top: 50%; width: 9rem; height: auto; transform: translate(-50%, -50%); }
+.step-boot, .tuto-reveal { position: absolute; left: 50%; top: 50%; width: auto; height: min(9rem, 55%); aspect-ratio: 1; transform: translate(-50%, -50%); }
 .step-boot { animation: step-boot .6s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes step-pulse { 50% { transform: scale(1.1); } }
 @keyframes step-boot { from { transform: translate(-50%, -50%) scale(.2); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
@@ -202,3 +202,18 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
   .tuto-badge.show { transition: none; }
 }
 .voice-row[hidden] { display: none; }
+/* Énigmes finales (chapitre 6) : la liste d'indices suit la largeur de l'écran, jamais de débordement. */
+.clue-title { margin: .6rem 0 .3rem; font-size: 1.05rem; color: var(--gold); }
+.clues { margin: 0 0 1rem; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+.clues li { background: var(--bg); border-left: 5px solid var(--gold); border-radius: 10px; padding: .6rem .8rem; overflow-wrap: anywhere; line-height: 1.35; }
+/* Atelier secret (écran final) : une colonne sur téléphone, deux cadeaux côte à côte quand la place le permet. */
+.cave { max-width: 56rem; margin: 0 auto; }
+.cave h1 { margin: 0 0 .6rem; overflow-wrap: anywhere; }
+.cave-banner { display: block; width: 100%; height: auto; max-height: min(40vh, 18rem); object-fit: cover; border-radius: 14px; margin: 0 0 .8rem; }
+.cave-welcome, .cave-goodbye { font-size: 1.1rem; line-height: 1.4; margin: .5rem 0; }
+.cave-goodbye { font-weight: 700; color: var(--gold); text-align: center; margin-top: 1rem; }
+.cave-gifts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; margin: .8rem 0; }
+.cave-gift { margin: 0; background: var(--bg2); border-radius: var(--radius); padding: .7rem; min-width: 0; }
+.cave-gift img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.cave-gift figcaption { display: flex; flex-direction: column; gap: .3rem; margin-top: .5rem; overflow-wrap: anywhere; }
+.cave-gift strong { color: var(--gold); }

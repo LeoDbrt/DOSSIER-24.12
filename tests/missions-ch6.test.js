@@ -1,0 +1,161 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { MISSIONS } from '../data/missions.js';
+import { SUSPECTS, EVIDENCES } from '../data/suspects.js';
+import { remainingSuspects } from '../js/lib/suspects.js';
+import { PROOFS, BOOT_CODE, PRINTS_CODE, PLANNING_CODE, ALIBI_CODE, CAVE_CODE, EXIT_CODE, FINAL_CODES } from '../data/config.js';
+import { ACCUSATION, CONFESSION, FINALS, CAVE } from '../data/ch6.js';
+import { IMAGES } from '../data/assets.js';
+import { MATERIAL } from '../data/material.js';
+import { satisfies, solutions, isSolution } from '../js/lib/sequence.js';
+import { acceptCode } from '../js/pages/tv.js';
+import { answerSheet } from '../js/lib/answers.js';
+
+const ch6 = MISSIONS.filter((x) => x.chapter === 6);
+const emoji = /\p{Extended_Pictographic}/u;
+
+test('moteur d’ordre : chaque type d’indice se vérifie sur un ordre donné', () => {
+  const o = ['a', 'b', 'c', 'd'];
+  assert.equal(satisfies(o, { t: 'first', a: 'a' }), true);
+  assert.equal(satisfies(o, { t: 'last', a: 'd' }), true);
+  assert.equal(satisfies(o, { t: 'before', a: 'a', b: 'c' }), true);
+  assert.equal(satisfies(o, { t: 'before', a: 'c', b: 'a' }), false);
+  assert.equal(satisfies(o, { t: 'offset', a: 'a', b: 'c', n: 2 }), true);
+  assert.equal(satisfies(o, { t: 'offset', a: 'c', b: 'a', n: 2 }), false);
+  assert.equal(satisfies(o, { t: 'notnext', a: 'a', b: 'c' }), true);
+  assert.equal(satisfies(o, { t: 'notnext', a: 'a', b: 'b' }), false);
+  assert.equal(satisfies(o, { t: 'notfirst', a: 'b' }), true);
+  assert.equal(satisfies(o, { t: 'notlast', a: 'd' }), false);
+  assert.throws(() => satisfies(o, { t: 'inconnu', a: 'a' }));
+});
+test('moteur d’ordre : solutions() énumère toutes les permutations qui respectent tous les indices', () => {
+  const found = solutions(['a', 'b', 'c'], [{ t: 'before', a: 'a', b: 'b' }]);
+  assert.equal(found.length, 3);
+  assert.deepEqual(solutions(['a', 'b'], [{ t: 'first', a: 'a' }, { t: 'first', a: 'b' }]), []);
+  assert.equal(isSolution(['a', 'b', 'c'], ['a', 'b', 'c'], [{ t: 'before', a: 'a', b: 'c' }]), true);
+  assert.equal(isSolution(['a', 'c'], ['a', 'b', 'c'], []), false); // il manque une carte
+});
+
+test('chapitre 6 : une énigme finale par adulte (Terry, Céline, Johan), aucune en brouillon', () => {
+  assert.deepEqual(ch6.map((x) => x.id).sort(), ['ch6-celine', 'ch6-johan', 'ch6-terry']);
+  assert.ok(ch6.every((x) => !x.draft && x.kind === 'sequence' && x.hints.length === 3));
+  for (const x of ch6) assert.ok(existsSync(`js/missions/${x.id}.js`), x.id);
+});
+for (const who of ['terry', 'celine', 'johan']) {
+  test(`énigme finale de ${who} : une seule solution, et c’est la bonne`, () => {
+    const f = FINALS[who];
+    const ids = f.items.map((i) => i.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.deepEqual([...f.solution].sort(), [...ids].sort());
+    const all = solutions(ids, f.clues);
+    assert.equal(all.length, 1, 'les indices doivent déterminer un seul ordre');
+    assert.deepEqual(all[0], f.solution);
+    assert.ok(f.clues.every((c) => typeof c.text === 'string' && c.text.length > 10 && !emoji.test(c.text)));
+    assert.ok(f.clues.every((c) => ids.includes(c.a) && (c.b === undefined || ids.includes(c.b))));
+  });
+  test(`énigme finale de ${who} : aucun indice ne suffit seul (il faut les combiner)`, () => {
+    const f = FINALS[who];
+    const ids = f.items.map((i) => i.id);
+    for (const c of f.clues) assert.ok(solutions(ids, [c]).length > 1, c.text);
+  });
+}
+test('énigmes finales : la difficulté monte de Céline (5 cartes minimum) à Johan, qui a plus de cartes que Terry ou autant', () => {
+  assert.ok(FINALS.celine.items.length >= 5);
+  assert.ok(FINALS.johan.items.length >= FINALS.terry.items.length);
+  assert.ok(FINALS.johan.clues.some((c) => c.t === 'notfirst' || c.t === 'notnext' || c.t === 'notlast'), 'Johan a au moins un indice négatif');
+});
+test('énigmes finales : chaque cachette a une image connue et un code TV à 3 chiffres unique', () => {
+  const codes = Object.values(FINAL_CODES);
+  assert.equal(codes.length, 3);
+  for (const who of ['terry', 'celine', 'johan']) {
+    assert.match(FINAL_CODES[who], /^\d{3}$/);
+    assert.ok(FINALS[who].hideout.image in IMAGES, who);
+    assert.ok(existsSync(IMAGES[FINALS[who].hideout.image]), who);
+    assert.ok(FINALS[who].hideout.text.length > 20);
+  }
+  const others = [...Object.values(PROOFS).flat(), BOOT_CODE, PRINTS_CODE, PLANNING_CODE, ALIBI_CODE, CAVE_CODE, EXIT_CODE, '56431'];
+  for (const c of codes) assert.ok(!others.includes(c), `code déjà utilisé : ${c}`);
+  assert.equal(new Set(codes).size, 3);
+});
+test('chaque mission finale a son code TV et sa cachette dans la récompense', () => {
+  for (const x of ch6) {
+    const who = x.player;
+    assert.equal(x.tvCode, FINAL_CODES[who]);
+    assert.equal(x.giftImage, FINALS[who].hideout.image);
+    assert.equal(x.giftText, FINALS[who].hideout.text);
+    assert.equal(x.finalOf, who);
+  }
+});
+
+test('accusation : avant elle il reste deux suspects, après elle seul Pompon', () => {
+  const upToCh5 = EVIDENCES.filter((e) => e.id !== 'accusation');
+  assert.deepEqual(remainingSuspects(SUSPECTS.map((s) => s.id), upToCh5).sort(), ['pompon', 'technicien']);
+  const accusation = EVIDENCES.find((e) => e.id === 'accusation');
+  assert.deepEqual(accusation.clears, ['technicien']);
+  assert.deepEqual(remainingSuspects(SUSPECTS.map((s) => s.id), EVIDENCES), ['pompon']);
+});
+test('accusation : seule l’accusation de Pompon est acceptée, le technicien est refusé avec une explication', () => {
+  assert.equal(ACCUSATION.culprit, 'pompon');
+  assert.deepEqual([...ACCUSATION.options].sort(), ['pompon', 'technicien']);
+  assert.equal(acceptCode('accuse', { id: 'pompon' }).ok, true);
+  assert.equal(acceptCode('accuse', { id: 'technicien' }).ok, false);
+  assert.equal(acceptCode('accuse', { id: 'popstar' }).ok, false);
+  assert.equal(acceptCode('accuse', null).ok, false);
+  assert.ok(ACCUSATION.wrong.technicien.length > 40);
+  assert.ok(!('pompon' in ACCUSATION.wrong));
+});
+test('codes des cadeaux : la TV accepte le bon code de chacun, et seulement le sien', () => {
+  for (const who of ['terry', 'celine', 'johan']) {
+    assert.equal(acceptCode('final', { id: who, answer: FINAL_CODES[who] }).ok, true);
+    assert.equal(acceptCode('final', { id: who, answer: ' ' + FINAL_CODES[who].split('').join(' ') }).ok, true);
+  }
+  assert.equal(acceptCode('final', { id: 'terry', answer: FINAL_CODES.celine }).ok, false);
+  assert.equal(acceptCode('final', { id: 'lou', answer: FINAL_CODES.terry }).ok, false);
+  assert.equal(acceptCode('final', null).ok, false);
+});
+
+test('aveu de Pompon : des phrases courtes et tendres, sans emoji, qui tiennent en moins d’une minute', () => {
+  assert.ok(CONFESSION.lines.length >= 5 && CONFESSION.lines.length <= 9);
+  for (const l of CONFESSION.lines) { assert.ok(l.length > 10 && l.length <= 130, l); assert.ok(!emoji.test(l), l); }
+  assert.ok(CONFESSION.lineMs >= 3000 && CONFESSION.lineMs <= 7000);
+  assert.ok(CONFESSION.lines.length * CONFESSION.lineMs <= 60000);
+  assert.ok(CONFESSION.lines.join(' ').includes('Pompon'));
+  assert.ok(CONFESSION.lines.join(' ').toLowerCase().includes('pardon'));
+  assert.ok(CONFESSION.notes.length >= 5 && CONFESSION.notes.every((n) => /^[A-G]$/.test(n)));
+});
+test('aveu : il ne révèle aucune cachette (les cachettes arrivent avec les énigmes)', () => {
+  const text = CONFESSION.lines.join(' ').toLowerCase();
+  for (const word of ['sous-sol', 'grenier', 'armoire', 'cave', 'étage', 'derrière']) assert.ok(!text.includes(word), word);
+});
+
+test('atelier secret : deux cadeaux bonus avec image connue, et le code de la porte est à 4 chiffres', () => {
+  assert.equal(CAVE.gifts.length, 2);
+  for (const g of CAVE.gifts) { assert.ok(g.image in IMAGES); assert.ok(existsSync(IMAGES[g.image])); assert.ok(g.text.length > 20); assert.ok(!emoji.test(g.text)); }
+  assert.ok(CAVE.title.length > 5 && CAVE.welcome.length > 20 && CAVE.goodbye.length > 10);
+  assert.ok(existsSync('js/ui/cave.js'));
+});
+test('matériel : les trois cachettes d’étage et les deux cadeaux bonus sont dans la liste de l’organisateur', () => {
+  const ids = MATERIAL.map((m) => m.id);
+  assert.ok(ids.includes('hideouts-upstairs'));
+  assert.ok(ids.includes('hideouts-cellar'));
+});
+
+test('feuille de réponses : le chapitre 6 donne l’accusation, les trois énigmes, les codes TV et le code de la porte', () => {
+  const sheet = answerSheet().find((c) => c.n === 6);
+  assert.equal(sheet.missions.length, 3);
+  for (const m of sheet.missions) assert.ok(m.answer.length > 20 && !/préparation/i.test(m.answer), m.id);
+  const codes = sheet.tv.map((t) => t.code);
+  for (const c of [...Object.values(FINAL_CODES), CAVE_CODE]) assert.ok(codes.includes(c), c);
+  assert.ok(sheet.tv.some((t) => /accusation/i.test(t.label)));
+});
+
+test('TV : chapitre 6 construit en quatre étapes, avec l’aveu sur la scène 1920×1080', () => {
+  const src = readFileSync('js/pages/tv.js', 'utf8');
+  for (const stage of ["'accuse'", "'confession'", "'gifts'", "'cave'"]) assert.ok(src.includes(stage), stage);
+  assert.ok(src.includes('CONFESSION') && src.includes('ACCUSATION') && src.includes('CAVE_CODE'));
+});
+test('cave.js : pas d’exception à prévoir dans le test de publication', () => {
+  const src = readFileSync('tests/publish.test.js', 'utf8');
+  assert.ok(!src.includes("'js/pages/detective.js -> ../ui/cave.js'"));
+});

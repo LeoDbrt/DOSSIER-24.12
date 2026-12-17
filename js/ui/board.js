@@ -45,7 +45,9 @@ export function createBoard(store) {
             el('div', {}, el('strong', {}, slot.found ? slot.label : '?'),
               slot.found ? el('span', {}, SUSPECTS.find((s) => s.id === slot.id).place) : null),
             proof ? el('em', {}, 'Écarté', el('small', {}, proofNames.find((p) => p.id === proof.id).label))
-              : slot.marks.length ? el('em', { class: 'mark' }, 'Piste', el('small', {}, slot.marks.map((id) => proofNames.find((p) => p.id === id).label).join(', '))) : null);
+              // Au-delà de deux preuves on les compte : la liste ferait déborder la fiche hors de l'écran.
+              : discovered.includes('accusation') && slot.found && left === 1 ? el('em', { class: 'mark' }, 'Coupable', el('small', {}, 'Accusé par l’équipe'))
+              : slot.marks.length ? el('em', { class: 'mark' }, 'Piste', el('small', {}, slot.marks.length > 2 ? `${slot.marks.length} preuves` : slot.marks.map((id) => proofNames.find((p) => p.id === id).label).join(', '))) : null);
         })));
     },
   };

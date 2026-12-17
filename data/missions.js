@@ -1,9 +1,10 @@
 // Contenu des missions. draft: true = texte ou média pas encore prêt (bloque release-check).
 // Les missions des chapitres 5 et 6 sont ajoutées dans leurs tâches.
-import { ALIBI_CODE, PRINTS_CODE, PLANNING_CODE, BOOT_CODE } from './config.js';
+import { ALIBI_CODE, PRINTS_CODE, PLANNING_CODE, BOOT_CODE, FINAL_CODES } from './config.js';
 import { SOLE_TARGET, TIMELINES, BOOT_NEWS } from './ch3.js';
 import { CODE_WORD } from './ch4.js';
 import { PROOF_CODES, GHOSTS } from './ch5.js';
+import { FINALS } from './ch6.js';
 
 // Charly ne lit pas et n'a pas de voix : son aide, c'est le tuto animé (l'ampoule le relance).
 const TUTO = [{ tuto: true }];
@@ -182,4 +183,12 @@ export const MISSIONS = [
     hints: [{ text: 'Écoute plusieurs fois la berceuse avant de jouer, et chante-la dans ta tête.' },
             { text: 'La berceuse a 7 notes. Elle monte, puis redescend.' },
             { text: 'Les notes sont : mi, sol, la, sol, mi, ré, do.' }] },
+
+  // ---- Chapitre 6 : le verdict. L'accusation et l'aveu se passent sur l'écran commun ; Terry, Céline et Johan
+  // ont chacun une énigme d'ordre qui mène à la cachette de leur cadeau et donne un code à taper à la TV.
+  ...['terry', 'celine', 'johan'].map((who) => ({
+    id: `ch6-${who}`, chapter: 6, player: who, kind: 'sequence', finalOf: who, answers: [],
+    giftImage: FINALS[who].hideout.image, giftText: FINALS[who].hideout.text,
+    tvCode: FINAL_CODES[who], tvCodeLabel: 'Quand tu as retrouvé ton cadeau, tape ce code sur l’écran commun :',
+    hints: FINALS[who].hints.map((text) => ({ text })) })),
 ];

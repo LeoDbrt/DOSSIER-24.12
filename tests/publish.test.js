@@ -27,7 +27,5 @@ test('tous les imports relatifs des modules pointent vers un fichier existant', 
       if (!existsSync(target)) missing.push(`${f} -> ${m[1]}`);
     }
   }
-  // Imports volontairement chargés plus tard, avec écran de secours : à retirer d'ici quand le fichier existe.
-  const planned = ['js/pages/detective.js -> ../ui/cave.js']; // tâche 14
-  assert.deepEqual(missing.filter((m) => !planned.includes(m)), []);
+  assert.deepEqual(missing, []);
 });

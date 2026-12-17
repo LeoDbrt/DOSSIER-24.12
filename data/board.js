@@ -10,7 +10,7 @@ export const BOARD_SECTIONS = [
   { id: 'evidence', title: 'Preuves',
     items: EVIDENCES.map((e) => ({ id: e.id, label: { alibi22h: 'Alibis de 22 h', studio: 'Dossier du studio pop',
       empreintes: 'Empreintes', planning: 'Planning de la nuit', horloge: 'Horloge des coulisses',
-      menteur: 'Déclarations', botte: 'Piste de bottes', symbole: 'Cadeaux fantômes', melodie: 'Berceuse' }[e.id] ?? e.id })) },
+      menteur: 'Déclarations', botte: 'Piste de bottes', symbole: 'Cadeaux fantômes', melodie: 'Berceuse', accusation: 'Accusation' }[e.id] ?? e.id })) },
   { id: 'suspects', title: 'Suspects', opensWith: 'suspects-open',
     items: SUSPECTS.map((s) => ({ id: s.id, label: s.label })) },
   { id: 'code', title: 'Code secret',
