@@ -13,6 +13,11 @@ body.print { background: #fff; color: #10253b; }
 .strip img { width: 3rem; height: 3rem; flex: none; }
 .strip ul { margin: 0; padding-left: 1.1rem; flex: 1; }
 .strip .where { flex: none; font-size: .8rem; color: #5a6b80; }
+.gift-tags { display: flex; flex-wrap: wrap; gap: 1rem; }
+.gift-tag { display: flex; flex-direction: column; align-items: center; gap: .2rem; width: 11rem; padding: .7rem .6rem; border: 2px dashed #7a8aa0; border-radius: 10px; background: #fff; text-align: center; break-inside: avoid; }
+.gift-tag .tag-for { font-weight: 800; }
+.gift-tag .tag-label { font-size: .8rem; color: #5a6b80; }
+.gift-tag .tag-code { font-size: 2.2rem; letter-spacing: .3rem; color: #10253b; }
 .cellar figure { margin: 0; display: inline-block; text-align: center; } .cellar .qr { width: 13rem; }
 .cellar figcaption { font-weight: 800; font-size: 1.2rem; }
 @media print {

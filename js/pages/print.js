@@ -6,6 +6,9 @@ import { soleSvg } from '../lib/soles.js';
 import { img } from '../../data/assets.js';
 import { SUSPECTS } from '../../data/suspects.js';
 import { SOLES, STRIPS, ROOMS, ENVELOPE_ROOM, BOOT_ROOM } from '../../data/ch3.js';
+import { FINAL_CODES } from '../../data/config.js';
+
+const TAG_NAMES = { terry: 'Terry', celine: 'Céline', johan: 'Johan' };
 
 export function bootPrint(win = window) {
   const app = win.document.getElementById('app');
@@ -23,6 +26,10 @@ export function bootPrint(win = window) {
     el('img', { src: img(`symbol-${s.mark}`), alt: '' }),
     el('ul', {}, s.lines.map((line) => el('li', {}, line))),
     el('span', { class: 'where no-print' }, s.inBoot ? 'À glisser dans la botte' : 'À mettre dans l’enveloppe'));
+  const giftTag = ([who, code]) => el('div', { class: 'gift-tag', 'data-gift': who },
+    el('span', { class: 'tag-for' }, `Cadeau de ${TAG_NAMES[who]}`),
+    el('span', { class: 'tag-label' }, 'Code pour l’écran commun'),
+    el('strong', { class: 'tag-code' }, code));
   const qr = el('div', { class: 'qr' });
   queueMicrotask(() => renderQr(qr, buildFinalLink(base), 260));
 
@@ -39,6 +46,10 @@ export function bootPrint(win = window) {
       el('h2', {}, 'Planning déchiré : 6 bandes'),
       el('p', { class: 'no-print' }, '5 bandes vont dans l’enveloppe. La bande marquée du cadeau (Johan) va dans la botte.'),
       el('div', { class: 'strips' }, STRIPS.map(strip))),
+    el('section', { class: 'tags' },
+      el('h2', {}, 'Étiquettes des cadeaux (chapitre 6)'),
+      el('p', { class: 'no-print' }, 'Découpe chaque étiquette et colle-la sur le cadeau (dessous ou à l’intérieur du papier). Le code n’est affiché sur aucun téléphone : les joueurs doivent retrouver le cadeau pour le lire.'),
+      el('div', { class: 'gift-tags' }, Object.entries(FINAL_CODES).map(giftTag))),
     el('section', { class: 'cellar' },
       el('h2', {}, 'Porte du sous-sol'),
       el('p', { class: 'no-print' }, 'À coller sur la porte, côté joueurs.'),

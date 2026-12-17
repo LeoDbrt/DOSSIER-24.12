@@ -21,6 +21,7 @@ function renderReward(box, mission) {
   if (mission.rewardText) box.append(el('p', { class: 'reward-text' }, mission.rewardText));
   // Code à taper sur l'écran commun pour montrer un message à tout le monde (les appareils ne se parlent pas).
   if (mission.giftImage) box.append(el('h2', {}, 'Ton cadeau t’attend !'), el('img', { class: 'hideout', src: img(mission.giftImage), alt: '' }), el('p', {}, mission.giftText));
+  if (mission.giftTagNote) box.append(el('p', { class: 'gift-tag-note' }, mission.giftTagNote));
   if (mission.tvCode) box.append(el('p', { class: 'muted' }, mission.tvCodeLabel ?? 'Code à taper sur l’écran commun pour montrer ce message à tout le monde :'), el('div', { class: 'tv-code' }, mission.tvCode));
   if (mission.digit !== undefined) box.append(el('div', { class: 'digit' }, String(mission.digit)),
     el('p', { class: 'muted' }, `Ton chiffre. Place numéro ${CODE_ORDER.indexOf(mission.digitFor) + 1} du code.`));

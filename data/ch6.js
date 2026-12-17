@@ -1,6 +1,5 @@
-// Chapitre 6, « Le verdict » : accusation, aveu de Pompon, trois énigmes finales, atelier secret.
+// Chapitre 6, « Le verdict » : accusation, conclusion de l'enquête, trois énigmes finales, atelier secret.
 // Tout le texte est ici, modifiable sans toucher au code. Les images des cachettes sont provisoires (voir le matériel).
-import { LULLABY } from './ch5.js';
 
 // Accusation : il ne reste que deux suspects. La TV demande « qui accusez-vous ? ».
 export const ACCUSATION = {
@@ -13,31 +12,30 @@ export const ACCUSATION = {
   },
 };
 
-// Aveu : une phrase à la fois, avec la berceuse de Pompon en fond (des notes, pas de voix). Pas de cachette ici.
-export const CONFESSION = {
-  title: 'Pompon avoue',
+// Conclusion de l'enquête : une phrase à la fois, lue par le Pôle Nord (pas de voix, pas de musique). Pas de cachette ici.
+export const CASE_CLOSED = {
+  title: 'Affaire résolue !',
   lineMs: 5500,
-  notes: LULLABY,
   lines: [
-    'C’est moi… Je suis Pompon, le lutin apprenti.',
-    'Je voulais vous faire une grande surprise pour Noël, à tous les cinq.',
-    'J’ai voulu changer les adresses des cadeaux dans le registre, et j’ai tout brouillé. Pardon !',
-    'Alors j’ai caché les cadeaux : un pour chacun de vous, et deux autres pour toute la famille.',
-    'Vous avez cherché, réfléchi, vous vous êtes aidés. Vous avez été de vrais détectives.',
-    'Pour me faire pardonner, voici trois dernières énigmes. Chacune mène au cadeau de son détective.',
-    'Quand chacun aura trouvé le sien, venez me retrouver dans mon atelier secret.',
+    'Le coupable, c’est Pompon, le lutin apprenti !',
+    'Il avait menti sur son alibi : à 21 h 35, il ne dormait pas, il était dans les coulisses de la scène.',
+    'Ses bottes, la piste de pas partie de la scène des lutins, la berceuse qu’il fredonne : tout menait à lui.',
+    'Il préparait une surprise de Noël. À 22 h, en changeant les adresses des cadeaux, il a brouillé tout le registre du Pôle Nord.',
+    'Les cadeaux sont cachés dans la maison, protégés par ses défis : un pour chacun, et deux pour toute la famille.',
+    'Terry, Céline et Johan ont chacun une dernière mission pour retrouver le leur.',
+    'Quand chaque cadeau sera retrouvé, l’atelier secret de Pompon s’ouvrira.',
   ],
 };
 
 // Les trois énigmes finales.
 //  - Terry : un terminal simulé (données dans data/ch6-terminal.js), cadeau dans sa chambre.
 //  - Céline : un Mastermind de flacons (MASTERMIND ci-dessous) puis la buée d'un miroir, cadeau dans la salle de bain.
-//  - Johan : remettre des parties de chanson dans l'ordre (clues : t = type d'indice, voir js/lib/sequence.js), cadeau dans la salle de bain.
-// Chaque indice d'ordre, seul, laisse plusieurs ordres possibles : il faut les croiser (un test le vérifie).
+//  - Johan : le jeu des savonnettes (Nim) contre Pompon, cadeau dans la salle de bain.
+// Le code à 3 chiffres de chaque cadeau n'apparaît PAS sur le téléphone : il est écrit sur l'étiquette collée au cadeau (print.html).
 export const FINALS = {
   terry: {
     title: 'Le terminal de Pompon',
-    intro: 'Pompon t’a ouvert un accès à son ordinateur du Pôle Nord. Quelque part dans ses fichiers se trouve le message qui indique où est caché ton cadeau. Tape tes commandes dans le terminal, puis valide chacune avec Entrée.',
+    intro: 'Pompon a laissé un compte ouvert à ton nom sur son ordinateur du Pôle Nord. Quelque part dans ses fichiers se trouve le message qui indique où il a caché ton cadeau. Tape tes commandes dans le terminal, puis valide chacune avec Entrée.',
     hints: ['Dans un terminal : « ls » liste le contenu du dossier, « cd nom » entre dans un dossier, « cat nom » lit un fichier, « pwd » dit où tu es. Commence par lire LISEZMOI.txt.',
       '« cd /atelier » te mène directement à l’atelier : le / du début veut dire « depuis la racine de l’ordinateur ». « cd .. » remonte d’un dossier. Cherche la saison de Noël, puis le mois.',
       'Les fichiers dont le nom commence par un point sont cachés : « ls -a » les montre. Le message est dans /atelier/hiver/decembre, lis-le avec « cat ».'],
@@ -53,7 +51,7 @@ export const FINALS = {
   },
   johan: {
     title: 'Le défi des savonnettes',
-    intro: 'Pompon a empilé 22 savonnettes au bord de la baignoire. À tour de rôle, vous en prenez 1, 2 ou 3 : tu commences. Celui qui prend la dernière savonnette a perdu. Pompon joue très bien, mais il existe une façon de le battre à tous les coups.',
+    intro: 'Pour garder ses cachettes, Pompon te défie : 22 savonnettes sont rangées sur l’étagère de la salle de bain. À tour de rôle, vous en prenez 1, 2 ou 3 : tu commences. Celui qui prend la dernière savonnette a perdu. Pompon joue très bien, mais il existe une façon de le battre à tous les coups.',
     hints: ['Ne joue pas au hasard : certains nombres de savonnettes restantes sont dangereux pour celui qui doit jouer. Regarde ce qui se passe quand il en reste 1, puis 2, 3 et 4.',
       'S’il reste 1 savonnette à Pompon, il perd. Pour lui en laisser 1, il faut qu’il en reste 5 avant son tour (il en prend 1, 2 ou 3, et tu complètes à 4). Remonte ce raisonnement : 5, 9, 13...',
       'Les nombres à laisser à Pompon sont 1, 5, 9, 13, 17 et 21. Prends donc 1 savonnette au premier coup, puis après chaque coup de Pompon, complète à 4 (il en prend 2, tu en prends 2).'],
@@ -90,7 +88,7 @@ export const MASTERMIND = {
 // Écran final : les deux cadeaux bonus, partagés. Les cachettes (images) sont provisoires.
 export const CAVE = {
   title: 'L’atelier secret de Pompon',
-  welcome: 'Bienvenue dans mon atelier secret ! C’est ici que je prépare mes plus belles surprises. Cherchez bien : deux cadeaux vous attendent.',
+  welcome: 'Voici l’atelier secret de Pompon, là où il préparait ses surprises. Cherchez bien : deux cadeaux vous attendent.',
   gifts: [
     { id: 'bonus-1', image: 'scene-bonus-1', text: 'Premier cadeau pour toute la famille. Regardez bien l’image : il est caché là.' },
     { id: 'bonus-2', image: 'scene-bonus-2', text: 'Deuxième cadeau pour toute la famille. Regardez bien l’image : il est caché là.' },

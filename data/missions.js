@@ -187,11 +187,12 @@ export const MISSIONS = [
             { text: 'La berceuse a 7 notes. Elle monte, puis redescend.' },
             { text: 'Les notes sont : mi, sol, la, sol, mi, ré, do.' }] },
 
-  // ---- Chapitre 6 : le verdict. L'accusation et l'aveu se passent sur l'écran commun ; Terry, Céline et Johan
-  // ont chacun une énigme d'ordre qui mène à la cachette de leur cadeau et donne un code à taper à la TV.
+  // ---- Chapitre 6 : le verdict. L'accusation et la conclusion de l'enquête se passent sur l'écran commun ; Terry, Céline et Johan
+  // ont chacun une énigme qui mène à la cachette de leur cadeau. Le code à taper à la TV est écrit sur l'étiquette du cadeau (print.html), pas sur le téléphone.
   ...['terry', 'celine', 'johan'].map((who) => ({
     id: `ch6-${who}`, chapter: 6, player: who, kind: FINAL_KIND[who], finalOf: who, answers: [],
     giftImage: FINALS[who].hideout.image, giftText: FINALS[who].hideout.text,
-    tvCode: FINAL_CODES[who], tvCodeLabel: 'Quand tu as retrouvé ton cadeau, tape ce code sur l’écran commun (étape « Trois cadeaux à retrouver ») :',
+    giftCode: FINAL_CODES[who],
+    giftTagNote: 'Sur ton cadeau, une étiquette porte un code à 3 chiffres. Quand tu l’as en main, tape ce code sur l’écran commun (étape « Trois cadeaux à retrouver »).',
     hints: FINALS[who].hints.map((text) => ({ text })) })),
 ];

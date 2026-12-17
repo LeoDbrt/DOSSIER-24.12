@@ -1,6 +1,6 @@
-// Raccourci de répétition : ouvrir la TV avec ?ch6=accusation | aveu | cadeaux | porte saute directement à cette étape du chapitre 6.
+// Raccourci de répétition : ouvrir la TV avec ?ch6=accusation | resolu | cadeaux | porte saute directement à cette étape du chapitre 6.
 // Le paramètre est retiré de l'adresse ensuite (comme ?reset=1), pour ne pas recommencer à chaque rechargement.
-export const CH6_STAGES = { accusation: 'accuse', aveu: 'confession', cadeaux: 'gifts', porte: 'cave' };
+export const CH6_STAGES = { accusation: 'accuse', resolu: 'solved', cadeaux: 'gifts', porte: 'cave' };
 
 export function consumeJump(win, store) {
   let url;

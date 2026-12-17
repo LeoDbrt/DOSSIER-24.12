@@ -8,7 +8,7 @@ import { MISSIONS } from '../../data/missions.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
 import { CODE_ORDER, PROOFS, CHAPTER_PROOFS, BOOT_CODE, FINAL_CODES, CAVE_CODE } from '../../data/config.js';
-import { ACCUSATION, CONFESSION } from '../../data/ch6.js';
+import { ACCUSATION, CASE_CLOSED } from '../../data/ch6.js';
 import { ROOMS, ENVELOPE_ROOM, BOOT_NEWS, BOOT_ALERT } from '../../data/ch3.js';
 import { NOTES } from '../../data/notes.js';
 import { melodyToWav } from '../lib/wav.js';
@@ -144,17 +144,16 @@ export function bootTv(win = window) {
     win.document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { land(); win.document.removeEventListener('keydown', onKey); } });
   }
 
-  // Chapitre 6, « Le verdict » : quatre étapes (accuse -> confession -> gifts -> cave), mémorisées dans tv.verdict.
-  // La carte de scan du chapitre n'apparaît qu'à partir de l'aveu : les énigmes finales ne s'ouvrent pas avant.
+  // Chapitre 6, « Le verdict » : quatre étapes (accuse -> solved -> gifts -> cave), mémorisées dans tv.verdict.
+  // La carte de scan du chapitre n'apparaît qu'à partir des cadeaux : les énigmes finales ne s'ouvrent pas avant.
   const verdictStage = () => store.get('tv.verdict', 'accuse');
   const setVerdict = (next, message = '') => { store.set('tv.verdict', next); flash = message; save(); render(); };
-  let confessNow = false;
 
   function verdictPanel(panel) {
     const stage = verdictStage();
     panel.classList.add('verdict', `v-${stage}`);
     if (stage === 'accuse') accusePanel(panel);
-    else if (stage === 'confession') confessionPanel(panel);
+    else if (stage === 'solved') solvedPanel(panel);
     else if (stage === 'gifts') giftsPanel(panel);
     else cavePanel(panel);
   }
@@ -180,8 +179,8 @@ export function bootTv(win = window) {
     go.addEventListener('click', () => {
       if (!chosen) return;
       if (acceptCode('accuse', { id: chosen }).ok) {
-        board.discover('accusation'); confessNow = true;
-        setVerdict('confession', 'Le coupable est démasqué !');
+        board.discover('accusation');
+        setVerdict('solved', 'Le coupable est démasqué !');
       } else {
         message.textContent = ACCUSATION.wrong[chosen] ?? 'Ce n’est pas lui. Relisez vos preuves.';
         message.className = 'verdict-msg ko';
@@ -191,39 +190,28 @@ export function bootTv(win = window) {
       el('div', { class: 'accuse-row' }, cards), message, go);
   }
 
-  function confessionPanel(panel) {
+  function solvedPanel(panel) {
     const line = el('p', { class: 'confess-line', 'aria-live': 'polite' });
-    const dots = el('ol', { class: 'confess-dots', 'aria-hidden': 'true' }, CONFESSION.lines.map(() => el('li')));
+    const dots = el('ol', { class: 'confess-dots', 'aria-hidden': 'true' }, CASE_CLOSED.lines.map(() => el('li')));
     const next = el('button', { type: 'button', class: 'big-btn confess-next', hidden: 'true' }, 'Continuer');
-    const start = el('button', { type: 'button', class: 'big-btn' }, 'Écouter l’aveu de Pompon');
     const stage = el('div', { class: 'confess-stage' }, line, dots);
-    panel.append(el('h2', {}, CONFESSION.title),
-      el('div', { class: 'confess' }, el('img', { class: 'confess-img', src: img('silhouette-pompon'), alt: '' }), stage), start, next);
+    panel.append(el('h2', {}, CASE_CLOSED.title),
+      el('div', { class: 'confess' }, el('img', { class: 'confess-img', src: img('silhouette-pompon'), alt: '' }), stage), next);
     next.addEventListener('click', () => setVerdict('gifts', 'Trois cadeaux à retrouver !'));
-    let timers = [], audio = null, url = null, index = -1;
-    const stop = () => { timers.forEach(clearTimeout); timers = []; audio?.pause(); if (url) { win.URL.revokeObjectURL(url); url = null; } };
-    stopKeypad = stop;
+    let timers = [], index = -1;
+    stopKeypad = () => { timers.forEach(clearTimeout); timers = []; };
     const show = (i) => {
-      index = i; line.textContent = CONFESSION.lines[i];
+      index = i; line.textContent = CASE_CLOSED.lines[i];
       line.classList.remove('in'); void line.offsetWidth; line.classList.add('in');
       [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= i));
     };
     const step = () => {
-      if (index + 1 < CONFESSION.lines.length) { show(index + 1); timers.push(setTimeout(step, CONFESSION.lineMs)); }
-      else { audio?.pause(); next.hidden = false; next.removeAttribute('hidden'); }
-    };
-    const run = () => {
-      start.remove();
-      url = win.URL.createObjectURL(new win.Blob([melodyToWav(CONFESSION.notes.map((n) => NOTES[n]), { stepSec: 0.6 })], { type: 'audio/wav' }));
-      audio = new win.Audio(url); audio.loop = true; audio.volume = 0.5;
-      Promise.resolve(audio.play()).catch(() => {});
-      step();
+      if (index + 1 < CASE_CLOSED.lines.length) { show(index + 1); timers.push(setTimeout(step, CASE_CLOSED.lineMs)); }
+      else { next.hidden = false; next.removeAttribute('hidden'); }
     };
     // Cliquer sur le texte passe à la phrase suivante (le meneur peut accélérer).
     stage.addEventListener('click', () => { if (index >= 0 && next.hidden) { timers.forEach(clearTimeout); timers = []; step(); } });
-    start.addEventListener('click', run);
-    // Juste après l'accusation, le clic « J'accuse ! » permet déjà de jouer le son : l'aveu démarre seul.
-    if (confessNow) { confessNow = false; run(); }
+    step();
   }
 
   function giftsPanel(panel) {
@@ -231,7 +219,7 @@ export function bootTv(win = window) {
     const open = (id) => found.includes(`gift-${id}`);
     panel.classList.add('compact');
     panel.append(el('h2', {}, 'Trois cadeaux à retrouver'),
-      el('p', { class: 'help' }, 'Terry, Céline et Johan ont chacun une dernière énigme sur leur téléphone. Quand un cadeau est retrouvé, tapez son code ici.'),
+      el('p', { class: 'help' }, 'Terry, Céline et Johan ont chacun une dernière énigme sur leur téléphone. Chaque cadeau porte une étiquette avec un code à 3 chiffres : une fois le cadeau en main, tapez son code ici.'),
       el('div', { class: 'proofs' }, FINALISTS.map(([id, name]) => el('div', { class: `proof${open(id) ? ' done' : ''}`, 'data-gift': id },
         el('strong', {}, `Cadeau de ${name}`), el('span', {}, open(id) ? '✓ Retrouvé' : 'Code à 3 chiffres')))));
     stopKeypad = mountKeypad(panel, { mode: 'digits', max: 3,
@@ -316,7 +304,7 @@ export function bootTv(win = window) {
     const suspects = el('section', { class: 'suspect-panel' });
     const panel = el('section', { class: 'entry' });
     const hasEntry = [1, 2, 3, 4, 5, 6].includes(chapter);
-    // Avant l'aveu, le chapitre 6 n'a pas de QR : les énigmes finales ne doivent pas s'ouvrir trop tôt.
+    // Avant les cadeaux, le chapitre 6 n'a pas de QR : les énigmes finales ne doivent pas s'ouvrir trop tôt.
     const showScan = chapter !== 6 || ['gifts', 'cave'].includes(verdictStage());
     clear(app).append(el('main', { class: 'play' },
       el('header', { class: 'bar' },

@@ -5,7 +5,7 @@ import { MISSIONS } from '../data/missions.js';
 import { SUSPECTS, EVIDENCES } from '../data/suspects.js';
 import { remainingSuspects } from '../js/lib/suspects.js';
 import { PROOFS, BOOT_CODE, PRINTS_CODE, PLANNING_CODE, ALIBI_CODE, CAVE_CODE, EXIT_CODE, FINAL_CODES } from '../data/config.js';
-import { ACCUSATION, CONFESSION, FINALS, CAVE, NIM } from '../data/ch6.js';
+import { ACCUSATION, CASE_CLOSED, FINALS, CAVE, NIM } from '../data/ch6.js';
 import { IMAGES } from '../data/assets.js';
 import { MATERIAL } from '../data/material.js';
 import { satisfies, solutions, isSolution } from '../js/lib/sequence.js';
@@ -61,7 +61,8 @@ test('énigmes finales : chaque cachette (chambre de Terry, salle de bain pour C
 test('chaque mission finale a son code TV et sa cachette dans la récompense', () => {
   for (const x of ch6) {
     const who = x.player;
-    assert.equal(x.tvCode, FINAL_CODES[who]);
+    assert.equal(x.giftCode, FINAL_CODES[who]);
+    assert.equal(x.tvCode, undefined, 'le code n’est pas affiché sur le téléphone');
     assert.equal(x.giftImage, FINALS[who].hideout.image);
     assert.equal(x.giftText, FINALS[who].hideout.text);
     assert.equal(x.finalOf, who);
@@ -95,18 +96,20 @@ test('codes des cadeaux : la TV accepte le bon code de chacun, et seulement le s
   assert.equal(acceptCode('final', null).ok, false);
 });
 
-test('aveu de Pompon : des phrases courtes et tendres, sans emoji, qui tiennent en moins d’une minute', () => {
-  assert.ok(CONFESSION.lines.length >= 5 && CONFESSION.lines.length <= 9);
-  for (const l of CONFESSION.lines) { assert.ok(l.length > 10 && l.length <= 130, l); assert.ok(!emoji.test(l), l); }
-  assert.ok(CONFESSION.lineMs >= 3000 && CONFESSION.lineMs <= 7000);
-  assert.ok(CONFESSION.lines.length * CONFESSION.lineMs <= 60000);
-  assert.ok(CONFESSION.lines.join(' ').includes('Pompon'));
-  assert.ok(CONFESSION.lines.join(' ').toLowerCase().includes('pardon'));
-  assert.ok(CONFESSION.notes.length >= 5 && CONFESSION.notes.every((n) => /^[A-G]$/.test(n)));
+test('conclusion de l’enquête : des phrases courtes, sans emoji, sans musique, qui tiennent en moins d’une minute', () => {
+  assert.ok(CASE_CLOSED.lines.length >= 5 && CASE_CLOSED.lines.length <= 9);
+  for (const l of CASE_CLOSED.lines) { assert.ok(l.length > 10 && l.length <= 130, l); assert.ok(!emoji.test(l), l); }
+  assert.ok(CASE_CLOSED.lineMs >= 3000 && CASE_CLOSED.lineMs <= 7000);
+  assert.ok(CASE_CLOSED.lines.length * CASE_CLOSED.lineMs <= 60000);
+  assert.ok(CASE_CLOSED.lines[0].includes('Pompon'), 'la première phrase désigne le coupable');
+  assert.equal(CASE_CLOSED.notes, undefined, 'plus de berceuse sur cet écran');
+  const tv = readFileSync('js/pages/tv.js', 'utf8');
+  const solved = tv.slice(tv.indexOf('function solvedPanel'), tv.indexOf('function giftsPanel'));
+  assert.ok(solved.length > 200 && !/Audio|melodyToWav|\.play\(/.test(solved), 'aucun son dans l’écran de conclusion');
 });
-test('aveu : il ne révèle aucune cachette (les cachettes arrivent avec les énigmes)', () => {
-  const text = CONFESSION.lines.join(' ').toLowerCase();
-  for (const word of ['sous-sol', 'grenier', 'armoire', 'cave', 'étage', 'derrière']) assert.ok(!text.includes(word), word);
+test('conclusion : elle ne révèle aucune cachette (les cachettes arrivent avec les énigmes)', () => {
+  const text = CASE_CLOSED.lines.join(' ').toLowerCase();
+  for (const word of ['sous-sol', 'grenier', 'armoire', 'cave', 'étage', 'derrière', 'chambre', 'salle de bain']) assert.ok(!text.includes(word), word);
 });
 
 test('atelier secret : deux cadeaux bonus avec image connue, et le code de la porte est à 4 chiffres', () => {
@@ -130,10 +133,10 @@ test('feuille de réponses : le chapitre 6 donne l’accusation, les trois énig
   assert.ok(sheet.tv.some((t) => /accusation/i.test(t.label)));
 });
 
-test('TV : chapitre 6 construit en quatre étapes, avec l’aveu sur la scène 1920×1080', () => {
+test('TV : chapitre 6 construit en quatre étapes, avec la conclusion sur la scène 1920×1080', () => {
   const src = readFileSync('js/pages/tv.js', 'utf8');
-  for (const stage of ["'accuse'", "'confession'", "'gifts'", "'cave'"]) assert.ok(src.includes(stage), stage);
-  assert.ok(src.includes('CONFESSION') && src.includes('ACCUSATION') && src.includes('CAVE_CODE'));
+  for (const stage of ["'accuse'", "'solved'", "'gifts'", "'cave'"]) assert.ok(src.includes(stage), stage);
+  assert.ok(src.includes('CASE_CLOSED') && src.includes('ACCUSATION') && src.includes('CAVE_CODE'));
 });
 test('cave.js : pas d’exception à prévoir dans le test de publication', () => {
   const src = readFileSync('tests/publish.test.js', 'utf8');
@@ -159,8 +162,17 @@ test('TV : ?ch6=… saute à l’étape voulue et nettoie l’adresse', async ()
   assert.ok(!win.location.href.includes('ch6'));
   assert.equal(consumeJump({ location: { href: 'https://x/?ch6=nimporte' } }, store), null);
   assert.equal(consumeJump({ location: { href: 'https://x/' } }, store), null);
-  assert.deepEqual(Object.values(CH6_STAGES).sort(), ['accuse', 'cave', 'confession', 'gifts']);
+  assert.deepEqual(Object.values(CH6_STAGES).sort(), ['accuse', 'cave', 'gifts', 'solved']);
 });
-test('téléphone : le code des cadeaux dit à quelle étape de la TV il se tape', () => {
-  for (const x of ch6) assert.ok(x.tvCodeLabel.includes('Trois cadeaux à retrouver'), x.id);
+test('téléphone : le code des cadeaux n’apparaît jamais, la consigne renvoie à l’étiquette et à l’étape de la TV', () => {
+  for (const x of ch6) {
+    assert.ok(x.giftTagNote.includes('étiquette') && x.giftTagNote.includes('Trois cadeaux à retrouver'), x.id);
+    assert.ok(!x.giftTagNote.includes(x.giftCode) && !x.giftTagNote.match(/\d{3}/), x.id);
+    assert.ok(!JSON.stringify([x.giftImage, x.giftText, x.hints]).includes(x.giftCode), x.id);
+  }
+});
+test('impression : une étiquette par cadeau, avec le bon code', () => {
+  const src = readFileSync('js/pages/print.js', 'utf8');
+  assert.ok(src.includes('FINAL_CODES') && src.includes('gift-tag'));
+  assert.ok(readFileSync('data/material.js', 'utf8').includes('étiquette'));
 });

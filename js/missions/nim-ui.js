@@ -2,6 +2,7 @@
 import { el, clear } from '../ui/dom.js';
 import { FINALS, NIM } from '../../data/ch6.js';
 import { pomponMove } from '../lib/nim.js';
+import { img } from '../../data/assets.js';
 import { feedback, say } from './common.js';
 
 export function mountNim(root, { done }, rng = Math.random) {
@@ -11,14 +12,20 @@ export function mountNim(root, { done }, rng = Math.random) {
   const timers = [];
   const msg = feedback();
   const info = (text) => { msg.textContent = text; msg.className = 'feedback'; };
-  const stack = el('div', { class: 'nim-stack', 'aria-hidden': 'true' });
+  // Vue de face : Pompon au fond, les savonnettes rangées sur deux étagères devant lui (la première étagère reçoit les 11 premières).
+  const soaps = Array.from({ length: NIM.start }, () => el('i', { class: 'soap' }));
+  const perShelf = Math.ceil(NIM.start / 2);
+  const pompon = el('img', { class: 'nim-pompon', src: img('scene-nim-pompon'), alt: '' });
+  const stack = el('div', { class: 'nim-stack', 'aria-hidden': 'true' }, pompon,
+    el('div', { class: 'nim-shelf' }, soaps.slice(0, perShelf)), el('div', { class: 'nim-shelf' }, soaps.slice(perShelf)));
   const count = el('p', { class: 'nim-count', 'aria-live': 'polite' });
   const buttons = el('div', { class: 'nim-actions' });
   const history = el('ol', { class: 'nim-log' });
 
   const draw = () => {
-    clear(stack); clear(buttons); clear(history);
-    for (let k = 0; k < NIM.start; k++) stack.append(el('i', { class: `soap${k < left ? '' : ' gone'}` }));
+    clear(buttons); clear(history);
+    soaps.forEach((s, k) => s.classList.toggle('gone', k >= left));
+    stack.classList.toggle('thinking', busy && left > 1);
     count.textContent = left === 1 ? 'Il reste 1 savonnette.' : `Il reste ${left} savonnettes.`;
     for (let n = 1; n <= NIM.max; n++) buttons.append(el('button', { type: 'button', class: 'btn primary nim-take', disabled: busy || n > left, onclick: () => take(n) }, `Prendre ${n}`));
     log.forEach((l) => history.append(el('li', {}, l)));

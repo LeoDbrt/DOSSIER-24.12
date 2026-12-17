@@ -40,7 +40,7 @@ export function bootAdmin(win = window) {
         el('summary', {}, el('h2', {}, `Chapitre ${c.n} : ${c.title}`), el('span', { class: 'muted' }, c.minutes)),
         c.tv.map((t) => el('p', { class: 'tv-code' }, `TV · ${t.label} : `, el('strong', { class: 'code' }, t.code))),
         c.n === 6 ? el('p', { class: 'muted' }, 'Pour répéter, ouvrir la TV directement à une étape : ',
-          [['accusation', 'accusation'], ['aveu', 'aveu'], ['cadeaux', 'trois cadeaux (clavier des codes)'], ['porte', 'porte de l’atelier']].map(([k, label], i) =>
+          [['accusation', 'accusation'], ['resolu', 'enquête résolue'], ['cadeaux', 'trois cadeaux (clavier des codes)'], ['porte', 'porte de l’atelier']].map(([k, label], i) =>
             [i ? ' · ' : '', el('a', { href: `${base}index.html?ch6=${k}`, target: '_blank', rel: 'noopener' }, label)]).flat()) : null,
         c.missions.length === 0 ? el('p', { class: 'muted' }, c.tv.length ? 'Pas de mission sur téléphone.' : 'Pas encore construit.') : null,
         c.missions.map((m) => el('article', { class: 'mission-answer', 'data-mission': m.id },
