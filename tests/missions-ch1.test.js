@@ -40,7 +40,7 @@ test('Céline : exactement 3 erreurs, chacune contredit une ligne de la fiche', 
   assert.equal(wrong.length, 3);
   for (const x of wrong) assert.ok(Number.isInteger(x.contradicts) && c.sheet[x.contradicts], x.id);
   assert.equal(new Set(wrong.map((x) => x.contradicts)).size, 3, 'trois lignes de fiche différentes');
-  assert.ok(c.letter.length >= 7 && c.letter.length <= 9);
+  assert.equal(c.letter.length, 10);
 });
 test('Céline : la bonne sélection est acceptée, une sélection partielle ou fausse non', () => {
   const c = m('ch1-celine');
@@ -49,22 +49,30 @@ test('Céline : la bonne sélection est acceptée, une sélection partielle ou f
   assert.equal(isSymbolSet(good.slice(0, 2), good), false);
   assert.equal(isSymbolSet([...good.slice(0, 2), c.letter.find((x) => !x.wrong).id], good), false);
 });
-test('Céline : la fiche dit neuf rennes ; la phrase fausse en compte huit avec Rudolph, la phrase piège huit plus Rudolph', () => {
+test('Céline : la fiche dit neuf rennes ; la phrase fausse en compte sept (2 rangées de 3 + Rudolph), la phrase piège neuf (2 rangées de 4 + Rudolph)', () => {
   const c = m('ch1-celine');
   assert.ok(c.sheet.some((l) => /neuf rennes/.test(l)));
-  assert.ok(c.letter.some((x) => x.wrong && /huit rennes, Rudolph compris/.test(x.text)));
-  assert.ok(c.letter.some((x) => x.trap && /huit rennes/.test(x.text) && /Rudolph en plus/.test(x.text)));
+  assert.ok(c.letter.some((x) => x.wrong && /deux rangées de trois rennes/.test(x.text) && /Rudolph/.test(x.text)));
+  assert.ok(c.letter.some((x) => x.trap && /deux rangées de quatre rennes/.test(x.text) && /Rudolph/.test(x.text)));
 });
-test('Céline : les erreurs se déduisent (pas de mots de la fiche) et il y a au moins 2 pièges justes', () => {
+test('Céline : les erreurs demandent une déduction (aucun mot de la fiche, aucun chiffre total), 4 pièges justes, 10 phrases', () => {
   const c = m('ch1-celine');
   const lieu = c.letter.find((x) => x.wrong && x.contradicts === 0);
-  assert.ok(!/Pôle|Nord|Sud/.test(lieu.text));
-  assert.ok(/Antarctique/.test(lieu.text));
+  assert.ok(!/Pôle|Nord|Sud|Antarctique|banquise/.test(lieu.text));
+  assert.ok(/manchots/.test(lieu.text));
+  const rennes = c.letter.find((x) => x.wrong && x.contradicts === 1);
+  assert.ok(!/neuf|huit|sept|\d/.test(rennes.text), 'le total doit se calculer');
   const heure = c.letter.find((x) => x.wrong && x.contradicts === 2);
-  assert.ok(!/minuit|nuit/.test(heure.text));
-  assert.ok(c.letter.filter((x) => x.trap).length >= 2);
+  assert.ok(!/minuit|nuit|six/.test(heure.text));
+  assert.ok(/sept heures/.test(heure.text));
+  assert.equal(c.letter.filter((x) => x.trap).length, 4);
   assert.ok(c.letter.filter((x) => x.trap).every((x) => !x.wrong));
   assert.deepEqual(c.letter.filter((x) => x.wrong).map((x) => x.id), ['l1', 'l4', 'l6']);
+});
+test('Céline : la fiche est repliée au départ et le message d’erreur ne révèle pas combien de phrases sont justes', async () => {
+  const src = await (await import('node:fs/promises')).readFile(new URL('../js/missions/ch1-celine.js', import.meta.url), 'utf8');
+  assert.ok(!/open: true/.test(src));
+  assert.ok(!/Au moins une/.test(src));
 });
 test('Céline : la 3e aide donne les numéros des phrases fausses', () => {
   const c = m('ch1-celine');

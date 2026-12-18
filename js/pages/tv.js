@@ -314,7 +314,7 @@ export function bootTv(win = window) {
     // (elle coupe le pied du sapin). Panneau vert à droite : saisie du chapitre et liste des suspects.
     const scanCard = hasEntry && showScan
       ? el('div', { class: 'scan' }, qrBox(240), el('p', {}, 'Scannez pour ouvrir votre mission', el('small', {}, 'avec ton téléphone'))) : null;
-    clear(app).append(el('main', { class: 'play tv-card' },
+    clear(app).append(el('main', { class: `play tv-card${chapter % 2 === 0 ? ' flip' : ''}` },
       el('div', { class: 'tv-light' },
         el('span', { class: 'globe', 'aria-hidden': 'true' }), el('span', { class: 'globe-in', 'aria-hidden': 'true' }),
         el('span', { class: 'bokeh b3', 'aria-hidden': 'true' }), el('span', { class: 'bokeh b4', 'aria-hidden': 'true' }),

@@ -23,11 +23,11 @@ export function mount(root, { mission, done }) {
     if (!guard()) return;
     if (selected.size !== expected.length) return say(msg, `Il y a exactement ${expected.length} erreurs. Sélectionne ${expected.length} phrases.`);
     if (isSymbolSet([...selected], expected)) { say(msg, 'Tu as démasqué les trois erreurs !', true); setTimeout(() => done(), 700); }
-    else say(msg, 'Au moins une de tes phrases est juste. Relis la fiche.');
+    else say(msg, 'Ce n’est pas ça. Relis la fiche et compare-la phrase par phrase.');
   };
   root.append(
     el('p', { class: 'intro' }, 'Cette lettre est signée du Père Noël, mais elle contient 3 erreurs : 3 phrases contredisent sa fiche d’identité. Touche-les, puis valide.'),
-    el('details', { class: 'reminder', open: true },
+    el('details', { class: 'reminder' },
       el('summary', {}, 'Fiche d’identité du Père Noël'),
       el('ul', { class: 'sheet' }, mission.sheet.map((t) => el('li', {}, t)))),
     el('div', { class: 'letter' }, lines),

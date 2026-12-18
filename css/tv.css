@@ -49,6 +49,16 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .scan-hero .qr { width: 100%; } .scan-hero p { margin: .6rem 0 0; font-size: 1.5rem; font-weight: 700; }
 
 .tv-dark { position: absolute; left: 800px; top: 0; right: 0; bottom: 0; padding: 28px 56px 28px 40px; display: flex; flex-direction: column; gap: 14px; color: var(--text); }
+
+/* Alternance : aux chapitres pairs, la mise en page est inversée (zone claire et sapin à droite, panneau vert à gauche). */
+.play.flip .tv-light { clip-path: path('M1808 0 H1208 C1118 80 978 190 988 400 C998 580 1108 760 1082 968 H1808 Z'); }
+.play.flip .globe { left: 1198px; } .play.flip .globe-in { left: 1266px; }
+.play.flip .b3 { left: 1664px; } .play.flip .b4 { left: 1128px; }
+.play.flip .sapin { left: 1259px; transform: scaleX(-1); }
+.play.flip .band { clip-path: path('M1808 672 C1718 634 1618 664 1546 626 C1478 596 1436 594 1388 594 C1336 594 1308 600 1248 616 C1168 636 1088 624 978 664 L978 968 H1808 Z'); }
+.play.flip .bar { left: 1224px; text-align: right; } .play.flip .steps { justify-content: flex-end; }
+.play.flip .scan { left: auto; right: 64px; flex-direction: row-reverse; text-align: right; }
+.play.flip .tv-dark { left: 0; right: 800px; padding: 28px 40px 28px 56px; }
 .flash { align-self: center; margin: 0; padding: .35rem 1.6rem; border-radius: 999px; background: var(--pine); font-size: 1.3rem; font-weight: 700; }
 .focus { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .entry { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
@@ -148,7 +158,7 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .big-btn:disabled { opacity: .35; cursor: default; }
 .entry.verdict { gap: .8rem; max-width: 100%; }
 .entry.verdict h2 { font-size: 1.9rem; } .entry.verdict .help { margin: 0; font-size: 1.15rem; max-width: 52rem; }
-.entry.verdict .proofs { flex-wrap: nowrap; gap: 1.2rem; } .entry.verdict .proof { width: 15rem; }
+.entry.verdict .proofs { flex-wrap: nowrap; gap: 1rem; } .entry.verdict .proof { width: 13.6rem; }
 .accuse-row { display: flex; gap: 2rem; justify-content: center; }
 .accuse-card { font: inherit; color: var(--text); width: 22rem; background: var(--bg); border: 4px solid var(--card); border-radius: 24px; padding: .9rem 1rem 1rem; display: flex; flex-direction: column; align-items: center; gap: .3rem; cursor: pointer; text-align: center; }
 .accuse-card img { width: 5rem; height: 6.5rem; object-fit: contain; border-radius: 12px; }
