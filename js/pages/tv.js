@@ -86,18 +86,22 @@ export function bootTv(win = window) {
   const goChapter = (n, message = '') => { chapter = Math.min(6, Math.max(1, n)); flash = message; save(); render(); };
 
   function renderWall() {
-    clear(app).append(el('main', { class: 'wall' },
-      el('h1', {}, 'Le Grand Jeu de Noël'),
-      el('p', { class: 'sub' }, 'Chaque détective scanne son code avec son téléphone ou sa tablette.'),
-      isLocalHost(win.location.hostname)
-        ? el('p', { class: 'warn', role: 'alert' }, 'Attention : cette page est ouverte avec « localhost ». Les téléphones ne pourront pas ouvrir les QR codes. Ouvre cette page avec l’adresse Wi-Fi du PC (affichée dans le terminal par npm run dev).')
-        : null,
+    // Accueil : panneau vert à gauche (titre, bouton), zone claire à droite : tous les QR codes sont sur fond blanc dans la zone claire.
+    clear(app).append(el('main', { class: 'wall tv-card' },
+      el('span', { class: 'bokeh b1', 'aria-hidden': 'true' }), el('span', { class: 'bokeh b2', 'aria-hidden': 'true' }),
+      el('div', { class: 'wall-dark' },
+        el('div', { class: 'wall-text' },
+          isLocalHost(win.location.hostname)
+            ? el('p', { class: 'warn', role: 'alert' }, 'Attention : cette page est ouverte avec « localhost ». Les téléphones ne pourront pas ouvrir les QR codes. Ouvre cette page avec l’adresse Wi-Fi du PC (affichée dans le terminal par npm run dev).')
+            : null,
+          el('h1', {}, 'Le Grand Jeu de Noël'),
+          el('p', { class: 'sub' }, 'Chaque détective scanne son code avec son téléphone ou sa tablette.'),
+          el('button', { type: 'button', class: 'big-btn', onclick: () => { view = 'play'; chapter = 1; save(); render(); } }, 'Commencer l’enquête'))),
       el('div', { class: 'wall-grid' }, PLAYERS.map((p) => {
         const qr = el('div', { class: 'qr' });
-        queueMicrotask(() => renderQr(qr, buildPlayerLink(base, p.id), 300));
-        return el('figure', { class: 'wall-card' }, qr, el('figcaption', {}, p.firstName));
-      })),
-      el('button', { type: 'button', class: 'big-btn', onclick: () => { view = 'play'; chapter = 1; save(); render(); } }, 'Commencer l’enquête')));
+        queueMicrotask(() => renderQr(qr, buildPlayerLink(base, p.id), 240));
+        return el('figure', { class: 'wall-card', 'data-player': p.id }, qr, el('figcaption', {}, p.firstName));
+      }))));
   }
 
   // Annonce de la botte : le message apparaît en grand au milieu de l'écran avec un jingle, puis rétrécit jusqu'à sa carte.
@@ -306,22 +310,32 @@ export function bootTv(win = window) {
     const hasEntry = [1, 2, 3, 4, 5, 6].includes(chapter);
     // Avant les cadeaux, le chapitre 6 n'a pas de QR : les énigmes finales ne doivent pas s'ouvrir trop tôt.
     const showScan = chapter !== 6 || ['gifts', 'cave'].includes(verdictStage());
-    clear(app).append(el('main', { class: 'play' },
-      el('header', { class: 'bar' },
-        el('div', {}, el('p', { class: 'kicker' }, `Chapitre ${chapter} sur ${CHAPTERS.length}`), el('h1', {}, CHAPTERS[chapter - 1].title)),
+    // Zone claire à gauche : titre du chapitre, sapin dans sa boule à neige, et en bas une zone verte ondulée qui porte le QR code
+    // (elle coupe le pied du sapin). Panneau vert à droite : saisie du chapitre et liste des suspects.
+    const scanCard = hasEntry && showScan
+      ? el('div', { class: 'scan' }, qrBox(240), el('p', {}, 'Scannez pour ouvrir votre mission', el('small', {}, 'avec ton téléphone'))) : null;
+    clear(app).append(el('main', { class: 'play tv-card' },
+      el('div', { class: 'tv-light' },
+        el('span', { class: 'globe', 'aria-hidden': 'true' }), el('span', { class: 'globe-in', 'aria-hidden': 'true' }),
+        el('span', { class: 'bokeh b3', 'aria-hidden': 'true' }), el('span', { class: 'bokeh b4', 'aria-hidden': 'true' }),
+        el('img', { class: 'sapin', src: img('scene-sapin'), alt: '' }),
+        el('span', { class: 'band', 'aria-hidden': 'true' }),
+        el('header', { class: 'bar' },
+          el('p', { class: 'kicker' }, `Chapitre ${chapter} sur ${CHAPTERS.length}`), el('h1', {}, CHAPTERS[chapter - 1].title),
+          el('ol', { class: 'steps', 'aria-hidden': 'true' }, CHAPTERS.map((c) =>
+            el('li', { class: c.n < chapter ? 'done' : c.n === chapter ? 'now' : '' })))),
+        scanCard),
+      el('div', { class: 'tv-dark' },
         flash ? el('p', { class: 'flash', role: 'status' }, flash) : null,
-        el('ol', { class: 'steps', 'aria-hidden': 'true' }, CHAPTERS.map((c) =>
-          el('li', { class: c.n < chapter ? 'done' : c.n === chapter ? 'now' : '' })))),
-      el('div', { class: 'focus' },
-        hasEntry ? panel
-          : el('div', { class: 'scan-hero' }, qrBox(480), el('p', {}, 'Scannez pour ouvrir votre mission'))),
-      el('aside', { class: 'side' }, suspects,
-        hasEntry && showScan ? el('div', { class: 'scan' }, qrBox(220), el('p', {}, 'Scannez pour ouvrir votre mission')) : null),
-      // Boutons du meneur de jeu : volontairement discrets (les flèches du clavier marchent aussi).
+        el('div', { class: 'focus' },
+          hasEntry ? panel
+            : el('div', { class: 'scan-hero' }, qrBox(480), el('p', {}, 'Scannez pour ouvrir votre mission'))),
+        el('aside', { class: 'side' }, suspects))),
+      // Boutons du meneur de jeu : volontairement discrets, sous la carte (les flèches du clavier marchent aussi).
       el('nav', { class: 'ctl' },
         el('button', { type: 'button', onclick: () => goChapter(chapter - 1) }, '‹ Précédent'),
         el('button', { type: 'button', onclick: () => goChapter(chapter + 1) }, 'Suivant ›'),
-        el('button', { type: 'button', onclick: () => { view = 'wall'; save(); render(); } }, 'Accueil'))));
+        el('button', { type: 'button', onclick: () => { view = 'wall'; save(); render(); } }, 'Accueil')));
     board.render(suspects);
     if (hasEntry) entryPanel(panel);
   }

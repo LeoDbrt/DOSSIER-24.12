@@ -1,25 +1,33 @@
-body.print { background: #fff; color: #10253b; }
+/* Kit d'impression : papier blanc, encre vert nuit, panneaux vert sapin. Les couleurs de fond sont forcées à l'impression. */
+html { background: #fff; }
+body.print { background: #fff; color: var(--ink); }
+.print, .print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.print h2 { break-after: avoid; }
 .print main { max-width: 60rem; margin: 0 auto; padding: 1.2rem; }
-.print h1, .print h2 { color: #10253b; }
-.print .action { font: inherit; font-size: 1.1rem; color: #fff; background: var(--green); border: 0; border-radius: 14px; padding: .7rem 1.4rem; cursor: pointer; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
-.sole-card { display: grid; grid-template-columns: 1fr 1fr; border: 2px dashed #7a8aa0; border-radius: 12px; overflow: hidden; break-inside: avoid; background: #fff; }
+.print h1, .print h2 { color: var(--ink); }
+.print .action { font: inherit; font-weight: 700; font-size: 1.1rem; color: var(--cream); background: var(--red); border: 0; border-radius: var(--pill); padding: .8rem 1.8rem; cursor: pointer; box-shadow: var(--shadow-btn); }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem; }
+.sole-card { display: grid; grid-template-columns: 1fr 1fr; border: 2px dashed #8fa89b; border-radius: 24px; overflow: hidden; break-inside: avoid; background: var(--cream); }
 .sole-face svg { display: block; width: 100%; height: auto; }
-.sole-back { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; padding: .4rem; background: #16385e; color: #fff; text-align: center; font-size: .85rem; border-left: 2px dashed #7a8aa0; }
-.sole-back img { width: 70%; height: auto; }
-.strips { display: flex; flex-direction: column; gap: .8rem; }
-.strip { display: flex; align-items: center; gap: .9rem; padding: .7rem 1.1rem; background: #f4efe6; border: 2px dashed #7a8aa0; break-inside: avoid;
+.sole-back { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; padding: .6rem; background: var(--bg2); color: var(--cream); text-align: center; font-family: var(--font-title); font-weight: 600; font-size: 1.2rem; border-left: 2px dashed #8fa89b; }
+.sole-back img { width: 75%; height: auto; }
+.strips { display: flex; flex-direction: column; gap: 1.2rem; }
+.strip { display: flex; align-items: center; gap: 1.2rem; padding: 1.1rem 1.6rem; font-size: 1.3rem; background: var(--cream); border: 2px dashed #8fa89b; break-inside: avoid;
   clip-path: polygon(0 8%, 3% 0, 6% 9%, 9% 0, 12% 8%, 100% 0, 100% 100%, 12% 92%, 9% 100%, 6% 91%, 3% 100%, 0 92%); }
-.strip img { width: 3rem; height: 3rem; flex: none; }
+.strip img { width: 4.6rem; height: 4.6rem; flex: none; }
 .strip ul { margin: 0; padding-left: 1.1rem; flex: 1; }
-.strip .where { flex: none; font-size: .8rem; color: #5a6b80; }
-.gift-tags { display: flex; flex-wrap: wrap; gap: 1rem; }
-.gift-tag { display: flex; flex-direction: column; align-items: center; gap: .2rem; width: 11rem; padding: .7rem .6rem; border: 2px dashed #7a8aa0; border-radius: 10px; background: #fff; text-align: center; break-inside: avoid; }
-.gift-tag .tag-for { font-weight: 800; }
-.gift-tag .tag-label { font-size: .8rem; color: #5a6b80; }
-.gift-tag .tag-code { font-size: 2.2rem; letter-spacing: .3rem; color: #10253b; }
-.cellar figure { margin: 0; display: inline-block; text-align: center; } .cellar .qr { width: 13rem; }
-.cellar figcaption { font-weight: 800; font-size: 1.2rem; }
+.strip .where { flex: none; font-size: .8rem; color: var(--ink-soft); }
+.gift-tags { display: flex; flex-wrap: wrap; gap: 1.4rem; }
+.gift-tag { display: flex; flex-direction: column; align-items: center; gap: .4rem; width: 17rem; padding: 1.4rem 1rem; border: 2px dashed #8fa89b; border-radius: 28px; background: var(--cream); text-align: center; break-inside: avoid; }
+.gift-tag .tag-for { font-family: var(--font-title); font-weight: 600; font-size: 1.5rem; }
+.gift-tag .tag-label { font-size: 1.05rem; color: var(--ink-soft); }
+.gift-tag .tag-code { font-family: var(--font-title); font-weight: 700; font-size: 4.2rem; line-height: 1.1; letter-spacing: .5rem; color: var(--pine); }
+.cellar { text-align: center; break-before: page; }
+.cellar figure { margin: 0 auto; text-align: center; }
+.cellar .qr { width: min(36rem, 100%); margin: 0 auto; padding: .6rem; background: #fff; border: 2px solid var(--line); border-radius: 36px; }
+.cellar .qr svg { display: block; width: 100%; height: auto; }
+.cellar figcaption { font-family: var(--font-title); font-weight: 600; font-size: 2.6rem; margin-top: .6rem; }
+.cellar-hint { font-size: 1.4rem; color: var(--ink-soft); margin: .4rem 0 0; }
 @media print {
   .print .no-print { display: none; }
   .print main { padding: 0; max-width: none; }

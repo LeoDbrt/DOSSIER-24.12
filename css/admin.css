@@ -28,7 +28,7 @@ body.admin #app { max-width: 60rem; margin: 0 auto; padding: 1rem; }
 .admin p.ok { color: #7be0a1; }
 .admin .warn { background: #5a1f19; border: 2px solid var(--red); border-radius: 12px; padding: .5rem .8rem; }
 .admin .qr-grid { display: flex; flex-wrap: wrap; gap: .8rem; }
-.admin figure { margin: 0; width: 9rem; background: #fff; color: #10253b; border-radius: 14px; padding: .4rem; text-align: center; font-weight: 700; break-inside: avoid; }
+.admin figure { margin: 0; width: 9rem; background: #fff; color: var(--ink); border-radius: 24px; padding: .5rem; text-align: center; font-family: var(--font-title); font-weight: 600; break-inside: avoid; }
 .admin .qr svg { display: block; width: 100%; height: auto; }
 .admin .images { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .6rem; }
 .admin .images a { display: flex; flex-direction: column; align-items: center; gap: .3rem; background: var(--bg); border-radius: 12px; padding: .5rem; text-decoration: none; font-size: .75rem; text-align: center; overflow-wrap: anywhere; }
@@ -38,7 +38,7 @@ body.admin #app { max-width: 60rem; margin: 0 auto; padding: 1rem; }
   body.admin, body.admin #app { background: #fff; color: #000; }
   .admin header, .admin .card:not(.printable), .admin .no-print, .admin .warn { display: none; }
   .admin .card.printable { background: #fff; padding: 0; }
-  .admin figure { border: 1px solid #999; width: 40mm; }
+  .admin figure { border: 1px solid #999; width: 40mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .admin .qr-group { break-inside: avoid; }
 }
 .admin .chapter-fold > summary { color: var(--text); justify-content: space-between; gap: .8rem; flex-wrap: wrap; }

@@ -70,19 +70,19 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 .order-empty { color: var(--muted); text-align: center; align-self: center; }
 .order-card { display: flex; gap: .7rem; align-items: center; text-align: left; font: inherit; color: var(--text); background: var(--card); border: 3px solid transparent; border-radius: 14px; padding: .7rem .8rem; min-height: 52px; width: 100%; cursor: pointer; touch-action: manipulation; }
 .order-card.placed { border-color: var(--gold); background: var(--bg2); }
-.order-no { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--gold); color: #10253b; font-weight: 800; }
+.order-no { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--gold); color: #14352B; font-weight: 800; }
 .sole-fig { margin: 0 0 1rem; text-align: center; } .sole-fig figcaption { color: var(--muted); margin-top: .3rem; }
 .sole-big { width: min(46%, 11rem); margin: 0 auto; border-radius: 12px; overflow: hidden; } .sole-big svg { display: block; width: 100%; height: auto; }
 .picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .6rem; margin-bottom: 1rem; }
 .pick { display: flex; flex-direction: column; align-items: center; gap: .3rem; font: inherit; font-size: .95rem; color: var(--text); background: var(--card); border: 3px solid transparent; border-radius: 14px; padding: .5rem; min-height: 52px; cursor: pointer; touch-action: manipulation; }
 .pick img { width: 4.4rem; height: auto; } .pick.flagged { border-color: var(--gold); background: var(--bg); }
 /* Traces de pas (Charly, chapitre 3) : seule l'empreinte suivante brille. */
-.steps-field { position: relative; height: 24rem; margin: .8rem 0; border-radius: 20px; background: #0b1930; overflow: hidden; }
+.steps-field { position: relative; height: 24rem; margin: .8rem 0; border-radius: 20px; background: var(--night); overflow: hidden; }
 .step-print { position: absolute; width: 4.5rem; height: 4.5rem; margin: -2.25rem 0 0 -2.25rem; border: 0; border-radius: 50%; background: transparent; padding: .3rem; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .step-print img, .tuto-print img { width: 100%; height: 100%; transform: rotate(var(--rot, 0deg)); opacity: .28; filter: grayscale(.6); transition: opacity .25s, filter .25s; }
 .step-print.next, .tuto-print.next { background: rgba(244, 197, 66, .22); box-shadow: 0 0 0 3px var(--gold); animation: step-pulse 1s ease-in-out infinite; }
 .step-print.next img, .tuto-print.next img { opacity: 1; filter: drop-shadow(0 0 8px var(--gold)); }
-.step-print.lit img, .tuto-print.picked img { opacity: .95; filter: drop-shadow(0 0 6px #7fd0ff); }
+.step-print.lit img, .tuto-print.picked img { opacity: .95; filter: drop-shadow(0 0 6px #8FD0B8); }
 .step-print.shake { animation: shake .4s; }
 .steps-field.done .step-print { opacity: .3; }
 .step-boot, .tuto-reveal { position: absolute; left: 50%; top: 50%; width: auto; height: min(9rem, 55%); aspect-ratio: 1; transform: translate(-50%, -50%); }
@@ -123,36 +123,36 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 
 /* Chapitre 4 : labyrinthe de Lou */
 .maze { display: grid; grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr)); width: min(100%, 22rem); margin: .8rem auto; padding: 4px; gap: 2px;
-  background: #0b1930; border-radius: 12px; touch-action: manipulation; }
+  background: var(--night); border-radius: 12px; touch-action: manipulation; }
 .maze-cell { aspect-ratio: 1; border-radius: 4px; display: grid; place-items: center; position: relative; }
-.maze-cell.wall { background: #3a4d7a; }
-.maze-cell.path { background: #dfe9ff; }
+.maze-cell.wall { background: #2B7A52; }
+.maze-cell.path { background: #E3F0E8; }
 .maze-cell img { width: 88%; height: 88%; object-fit: contain; grid-area: 1 / 1; }
 .maze-pad { display: grid; grid-template-columns: repeat(3, 4.2rem); grid-template-areas: ". up ." "left . right" ". down ."; gap: .5rem; justify-content: center; margin: .6rem 0 1rem; }
-.maze-btn { width: 4.2rem; height: 4.2rem; border-radius: 16px; border: 3px solid #fff3; background: #2f6fd6; color: #fff; font-size: 1.7rem; cursor: pointer; touch-action: manipulation; }
-.maze-btn:active { transform: scale(1.08); background: #4a86ea; }
+.maze-btn { width: 4.2rem; height: 4.2rem; border-radius: 16px; border: 3px solid #fff3; background: #D63B30; color: #fff; font-size: 1.7rem; cursor: pointer; touch-action: manipulation; }
+.maze-btn:active { transform: scale(1.08); background: #E3584D; }
 .maze-up { grid-area: up; } .maze-left { grid-area: left; } .maze-right { grid-area: right; } .maze-down { grid-area: down; }
 
 /* Chapitre 5 : visites de la carte */
 .scene-fig { margin: .6rem 0; text-align: center; }
-.facts { background: #0b1930; border-radius: 12px; padding: .6rem .9rem; margin-block: .8rem; }
+.facts { background: var(--night); border-radius: 12px; padding: .6rem .9rem; margin-block: .8rem; }
 .facts h3 { margin: .2rem 0; } .facts li { margin-block: .35rem; }
 .statements { display: grid; gap: .5rem; margin-block: .6rem; }
 .statement { text-align: left; display: grid; gap: .15rem; }
-.trail { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); width: min(100%, 22rem); margin: .8rem auto; gap: 3px; padding: 4px; background: #0b1930; border-radius: 12px; }
-.trail-cell { aspect-ratio: 1; display: grid; place-items: center; position: relative; background: #dfe9ff; border-radius: 6px; border: 0; color: #1d2f52; font: inherit; padding: 0; }
-.trail-cell.empty { background: #b9c9e6; }
-.trail-step { font-size: 1.25rem; line-height: 1; color: #1d2f52; }
-.trail-stone { width: 55%; height: 55%; border-radius: 50%; background: #7a8aa8; }
+.trail { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); width: min(100%, 22rem); margin: .8rem auto; gap: 3px; padding: 4px; background: var(--night); border-radius: 12px; }
+.trail-cell { aspect-ratio: 1; display: grid; place-items: center; position: relative; background: #E3F0E8; border-radius: 6px; border: 0; color: #14352B; font: inherit; padding: 0; }
+.trail-cell.empty { background: #C9DDD1; }
+.trail-step { font-size: 1.25rem; line-height: 1; color: #14352B; }
+.trail-stone { width: 55%; height: 55%; border-radius: 50%; background: #8fa89b; }
 .trail-door { font-size: .62rem; font-weight: 700; color: #fff; background: #3a2f2f; border: 2px solid #c9b27a; border-radius: 4px; padding: .2rem .15rem; }
 .trail-start { background: #f4e3a8; cursor: pointer; touch-action: manipulation; }
 .trail-start small { position: absolute; bottom: 1px; left: 0; right: 0; font-size: .52rem; font-weight: 700; text-align: center; word-break: keep-all; }
 .trail-start .trail-step { margin-bottom: .5rem; }
 .trail-start.right { background: #9fe0a8; }
 .piano { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: .8rem 0; }
-.piano-key { min-height: 6rem; border-radius: 0 0 8px 8px; border: 2px solid #8a93a8; background: #fff; color: #1d2f52; font-weight: 700; font-size: .78rem; cursor: pointer; touch-action: manipulation; padding: 0 0 .5rem; display: flex; align-items: flex-end; justify-content: center; }
-.piano-key:active { background: #cfe0ff; }
-.ghost-field { position: relative; height: 22rem; margin: .8rem 0; border-radius: 20px; background: #0b1930; overflow: hidden; }
+.piano-key { min-height: 6rem; border-radius: 0 0 8px 8px; border: 2px solid #8fa89b; background: #fff; color: #14352B; font-weight: 700; font-size: .78rem; cursor: pointer; touch-action: manipulation; padding: 0 0 .5rem; display: flex; align-items: flex-end; justify-content: center; }
+.piano-key:active { background: #E3F0E8; }
+.ghost-field { position: relative; height: 22rem; margin: .8rem 0; border-radius: 20px; background: var(--night); overflow: hidden; }
 .ghost { position: absolute; width: 5.2rem; height: 5.2rem; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); padding: .5rem; cursor: pointer; touch-action: manipulation; animation: ghost-float 4.5s ease-in-out infinite; }
 .ghost img { width: 100%; height: 100%; opacity: .6; filter: grayscale(.4) blur(.4px); }
 .ghost.pop { animation: ghost-pop .3s ease-out forwards; }
@@ -162,7 +162,7 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 @keyframes ghost-float { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(14px, -10px); } 50% { transform: translate(-6px, -16px); } 75% { transform: translate(-14px, 6px); } }
 @keyframes ghost-pop { to { transform: scale(1.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ghost { animation: none; } }
-.converter { background: #0b1930; border-radius: 12px; padding: .6rem .9rem; margin-block: .8rem; display: grid; gap: .5rem; }
+.converter { background: var(--night); border-radius: 12px; padding: .6rem .9rem; margin-block: .8rem; display: grid; gap: .5rem; }
 .converter h3 { margin: .1rem 0; font-size: 1rem; }
 .converter-result { margin: 0; min-height: 1.4em; font-weight: 700; color: var(--gold); }
 .bytes.code-small { font-size: .85rem; letter-spacing: 0; overflow-x: auto; }
@@ -177,12 +177,12 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 .tuto-item.picked { border-color: var(--gold); }
 .tuto-item.hop { animation: tuto-hop .5s ease-in-out 3; border-color: var(--green); }
 .tuto-item.shake, .tuto-stage.shake { animation: shake .4s 2; }
-.tuto-shadow-box { width: 8rem; height: 8rem; border-radius: 24px; background: #0b1930; padding: 1rem; }
+.tuto-shadow-box { width: 8rem; height: 8rem; border-radius: 24px; background: var(--night); padding: 1rem; }
 .tuto-shadow-box img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0); opacity: .85; transition: filter .4s, opacity .4s; }
 .tuto-shadow-box.found img { filter: none; opacity: 1; }
 .tuto-ghosts .tuto-item { background: rgba(255,255,255,.18); border-radius: 50%; opacity: .75; animation: ghost-float 4s ease-in-out infinite; }
 .tuto-ghosts .tuto-item.hop { animation: ghost-pop .45s ease-out forwards; }
-.tuto-steps { background: #0b1930; }
+.tuto-steps { background: var(--night); }
 .tuto-print { position: absolute; width: 4.5rem; height: 4.5rem; margin: -2.25rem 0 0 -2.25rem; border: 0; border-radius: 50%; background: transparent; padding: .3rem; }
 .tuto-print.shake { animation: shake .4s 2; }
 .tuto-reveal { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
@@ -219,13 +219,13 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 .cave-gift strong { color: var(--gold); }
 
 /* ---- Énigmes finales : terminal de Pompon (Terry), Mastermind et buée (Céline) ---- */
-.term { background: #0a111d; border: 2px solid #2b4a73; border-radius: 12px; padding: .5rem .6rem; margin: 0 0 1rem; min-width: 0; cursor: text;
-  font-family: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; color: #d7e3f4; }
+.term { background: #0E2D21; border: 2px solid #2B7A52; border-radius: 12px; padding: .5rem .6rem; margin: 0 0 1rem; min-width: 0; cursor: text;
+  font-family: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; color: #E3F0E8; }
 .term:focus-within { border-color: var(--gold); }
 .term-out { max-height: min(46vh, 22rem); max-height: min(46dvh, 22rem); overflow-y: auto; overscroll-behavior: contain; font-size: clamp(11px, 3.2vw, 14px); line-height: 1.35; }
 .term-row { white-space: pre-wrap; overflow-wrap: anywhere; }
 .term-prompt { color: #6ee7a0; margin-right: .4em; }
-.term-dir { color: #7fb2ff; font-weight: 700; }
+.term-dir { color: #8FD0B8; font-weight: 700; }
 .term-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .2rem; font-size: clamp(11px, 3.2vw, 14px); margin: 0; }
 .term-line .term-prompt { overflow-wrap: anywhere; min-width: 0; }
 .term .term-in[type=text] { flex: 1 1 8rem; min-width: 0; width: 8rem; max-width: none; background: transparent; border: 0; border-radius: 0; outline: 0; color: #fff; font: inherit; font-size: 1rem; padding: .35rem 0; caret-color: #6ee7a0; }
@@ -260,22 +260,34 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 /* Terminal : suggestions à toucher et barre de touches (téléphone sans touche Tab ni flèches) */
 .term-suggest { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 0; }
 .term-suggest[hidden] { display: none; }
-.term-chip { min-height: 40px; padding: .3rem .7rem; border: 2px solid #2b4a73; border-radius: 10px; background: #12203a; color: #d7e3f4; font: inherit; font-size: clamp(11px, 3.4vw, 14px); cursor: pointer; touch-action: manipulation; overflow-wrap: anywhere; }
+.term-chip { min-height: 40px; padding: .3rem .7rem; border: 2px solid #2B7A52; border-radius: 10px; background: #153F2D; color: #E3F0E8; font: inherit; font-size: clamp(11px, 3.4vw, 14px); cursor: pointer; touch-action: manipulation; overflow-wrap: anywhere; }
 .term-keys { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0 0; }
-.term-key { flex: 1 1 2.4rem; min-width: 2.4rem; min-height: 44px; padding: .2rem .4rem; border: 2px solid #2b4a73; border-radius: 10px; background: #12203a; color: #d7e3f4; font: inherit; font-size: .95rem; cursor: pointer; touch-action: manipulation; }
+.term-key { flex: 1 1 2.4rem; min-width: 2.4rem; min-height: 44px; padding: .2rem .4rem; border: 2px solid #2B7A52; border-radius: 10px; background: #153F2D; color: #E3F0E8; font: inherit; font-size: .95rem; cursor: pointer; touch-action: manipulation; }
 
 /* Défi des savonnettes (Johan) */
-.nim-stack { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: .35rem; min-height: 13rem; max-width: 24rem; margin: 0 auto .6rem; padding: 4.8rem .7rem .7rem; overflow: hidden; border-radius: 14px;
-  background: linear-gradient(#cfe6f2, #b9d8e8 62%, #a3c9dc); }
-.nim-pompon { position: absolute; left: 50%; bottom: 0; height: 92%; max-height: 14rem; width: auto; transform: translateX(-50%); z-index: 0; }
-.nim-stack.thinking .nim-pompon { animation: nim-bob .5s ease-in-out infinite alternate; }
-@keyframes nim-bob { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-.35rem); } }
-.nim-shelf { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(11, 1fr); align-items: end; gap: 3px; padding: 0 .3rem; border-bottom: .55rem solid #9a6b3f; box-shadow: 0 .25rem 0 #6f4a28; }
+.nim-stack { display: flex; flex-direction: column; gap: 1.1rem; max-width: 24rem; margin: 0 auto .8rem; padding: 1.1rem .7rem .9rem; border-radius: 14px;
+  background: linear-gradient(#E3F0E8, #CFE3D8 62%, #B9D3C5); }
+.nim-shelf { display: grid; grid-template-columns: repeat(11, 1fr); align-items: end; gap: 3px; padding: 0 .3rem; border-bottom: .55rem solid #9a6b3f; box-shadow: 0 .25rem 0 #6f4a28; }
 .soap { display: block; aspect-ratio: 3 / 2; border-radius: 4px; border: 2px solid rgba(0,0,0,.25); background: #f6e7a8; box-shadow: inset 0 .25rem 0 rgba(255,255,255,.55); transition: opacity .25s, transform .25s; }
 .soap:nth-child(3n+1) { background: #f6b8c8; } .soap:nth-child(3n+2) { background: #bfe3a4; }
 .soap.gone { opacity: 0; transform: translateY(-.8rem) scale(.7); }
-@media (prefers-reduced-motion: reduce) { .nim-stack.thinking .nim-pompon { animation: none; } .soap { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .soap { transition: none; } }
 .nim-count { margin: 0 0 .6rem; font-size: 1.15rem; font-weight: 700; }
 .nim-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .nim-take { flex: 1 1 6rem; min-height: 56px; }
 .nim-log { margin: .6rem 0 0; padding-left: 1.4rem; color: var(--muted); font-size: .95rem; }
+
+/* Refonte « boule à neige » : en-tête clair arrondi (onde), contenu sur fond vert profond, boutons en pilule. */
+.header { background: var(--cream); color: var(--ink); border-radius: 0 0 50% 50% / 0 0 28px 28px; padding: .9rem 1.4rem 1.3rem; box-shadow: 0 8px 22px rgba(0, 0, 0, .22); position: relative; z-index: 1; }
+.header .role { color: var(--ink-soft); }
+.header .who { font-family: var(--font-title); font-weight: 600; font-size: 1.15rem; }
+.header img { background: var(--pale); border-radius: 50%; padding: 4px; box-sizing: content-box; }
+.header .scan-btn { background: var(--red); color: var(--cream); border: 0; box-shadow: var(--shadow-btn); }
+.mission { border-radius: 32px; padding: 1.3rem; }
+.mission h2, .screen h2 { font-family: var(--font-title); }
+.big-card, .letter-line, .order-card, .pick { border-radius: 24px; }
+.maze { background: var(--night); border-radius: 24px; } .maze-cell.path { background: var(--pale); }
+.maze-btn { border-radius: 999px; border: 0; box-shadow: var(--shadow-btn); color: var(--cream); }
+.logic-grid .cell { border-radius: 16px; } .piano-key { border-color: #8fa89b; }
+.steps-field, .ghost-field, .converter, .facts { border-radius: 28px; }
+.reward .digit { text-shadow: 0 3px 0 rgba(0, 0, 0, .25); }

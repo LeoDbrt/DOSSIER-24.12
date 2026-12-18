@@ -6,7 +6,8 @@ export function renderQr(el, text, sizePx) {
   qr.addData(text);
   qr.make();
   const cell = Math.max(2, Math.floor(sizePx / (qr.getModuleCount() + 8)));
-  el.innerHTML = qr.createSvgTag({ cellSize: cell, margin: cell * 4, scalable: true });
+  // Modules vert nuit sur fond blanc : le fond reste toujours blanc (zone de silence de 4 modules) pour une lecture fiable.
+  el.innerHTML = qr.createSvgTag({ cellSize: cell, margin: cell * 4, scalable: true }).replace('fill="black"', 'fill="#14352B"');
   const svg = el.querySelector('svg');
   if (svg) { svg.setAttribute('width', sizePx); svg.setAttribute('height', sizePx); svg.setAttribute('role', 'img'); }
 }

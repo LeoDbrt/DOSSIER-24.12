@@ -31,7 +31,7 @@ export function bootPrint(win = window) {
     el('span', { class: 'tag-label' }, 'Code pour l’écran commun'),
     el('strong', { class: 'tag-code' }, code));
   const qr = el('div', { class: 'qr' });
-  queueMicrotask(() => renderQr(qr, buildFinalLink(base), 260));
+  queueMicrotask(() => renderQr(qr, buildFinalLink(base), 720));
 
   app.replaceChildren(
     el('header', { class: 'no-print' },
@@ -52,6 +52,6 @@ export function bootPrint(win = window) {
       el('div', { class: 'gift-tags' }, Object.entries(FINAL_CODES).map(giftTag))),
     el('section', { class: 'cellar' },
       el('h2', {}, 'Porte du sous-sol'),
-      el('p', { class: 'no-print' }, 'À coller sur la porte, côté joueurs.'),
-      el('figure', {}, qr, el('figcaption', {}, 'L’atelier secret'))));
+      el('p', { class: 'no-print' }, 'À coller sur la porte, côté joueurs. Une page entière : le QR code se scanne de loin.'),
+      el('figure', {}, qr, el('figcaption', {}, 'L’atelier secret de Pompon'), el('p', { class: 'cellar-hint' }, 'Scanne ce code avec le téléphone de ton équipe.'))));
 }
