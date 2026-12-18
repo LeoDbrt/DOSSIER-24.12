@@ -22,6 +22,7 @@ import { BOARD_SECTIONS } from '../../data/board.js';
 import { SUSPECTS, EVIDENCES } from '../../data/suspects.js';
 import { mountStage, STAGE_W, STAGE_H } from '../lib/stage.js';
 import { consumeReset } from '../lib/reset.js';
+import { mountIntro, introWanted } from '../ui/intro.js';
 
 const REGISTRY_SYMBOLS = MISSIONS.filter((m) => m.chapter === 1).map((m) => m.symbol);
 const DECOYS = ['candle', 'candy', 'sled', 'mitten', 'moon'];
@@ -96,7 +97,8 @@ export function bootTv(win = window) {
             : null,
           el('h1', {}, 'Le Grand Jeu de Noël'),
           el('p', { class: 'sub' }, 'Chaque détective scanne son code avec son téléphone ou sa tablette.'),
-          el('button', { type: 'button', class: 'big-btn', onclick: () => { view = 'play'; chapter = 1; save(); render(); } }, 'Commencer l’enquête'))),
+          el('button', { type: 'button', class: 'big-btn', onclick: () => { view = 'play'; chapter = 1; save(); render(); } }, 'Commencer l’enquête'),
+          el('button', { type: 'button', class: 'replay-intro', onclick: () => playIntro() }, 'Revoir l’introduction'))),
       el('div', { class: 'wall-grid' }, PLAYERS.map((p) => {
         const qr = el('div', { class: 'qr' });
         queueMicrotask(() => renderQr(qr, buildPlayerLink(base, p.id), 240));
@@ -341,10 +343,25 @@ export function bootTv(win = window) {
   }
 
   function render() { stopKeypad(); stopKeypad = () => {}; return view === 'wall' ? renderWall() : renderPlay(); }
+
+  // Petit film d'introduction (sans parole) : joué sur l'accueil au premier lancement, puis à la demande.
+  function playIntro() {
+    clear(app);
+    mountIntro(win, app, { onDone: () => { store.set('tv.introSeen', true); render(); } });
+  }
+
   win.document.addEventListener('keydown', (e) => {
     if (view !== 'play' || e.ctrlKey || e.altKey) return;
     if (e.key === 'ArrowRight' && chapter !== 1 && chapter !== 4) goChapter(chapter + 1);
     if (e.key === 'ArrowLeft' && chapter !== 1 && chapter !== 4) goChapter(chapter - 1);
   });
-  render();
+  let forced = false;
+  try {
+    const url = new URL(win.location.href);
+    forced = url.searchParams.get('intro') === '1';
+    if (forced) { url.searchParams.delete('intro'); win.history.replaceState(null, '', url.pathname + url.search + url.hash); }
+  } catch { /* adresse illisible : on garde le comportement normal */ }
+  const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  if (view === 'wall' && !jump && introWanted({ seen: store.get('tv.introSeen', false), forced, reducedMotion })) playIntro();
+  else render();
 }
