@@ -61,7 +61,7 @@ export const MISSIONS = [
 
   // ---- Chapitre 2 : le registre qui bugue (preuves : alibi22h, studio)
   { id: 'ch2-charly', chapter: 2, player: 'charly', kind: 'shadow', choices: ['tree', 'gift', 'candle'], correct: 'gift',
-    rewardImage: 'scene-hideout-charly', answers: [],
+    rewardImage: 'scene-hideout-charly', rewardText: 'Ton cadeau est à l’étage. Va le chercher avec un adulte !', answers: [],
     hints: TUTO },
   { id: 'ch2-lou', chapter: 2, player: 'lou', kind: 'rhythm', length: 8, answers: [],
     rewardText: 'Code du studio : 417. Dis-le à l’écran commun.',
@@ -153,7 +153,7 @@ export const MISSIONS = [
             { text: 'L’ordre est : extrait 2 (la même note répétée), extrait 4 (qui monte vers le do), extrait 1 (la note fa répétée), extrait 3.' }] },
   { id: 'ch4-lou', chapter: 4, player: 'lou', kind: 'maze', digitFor: 'lou', digit: 6, answers: [],
     rewardText: `Le mot-code est « ${CODE_WORD} ». Dis-le à Terry, Céline et Johan : il ouvre leurs dossiers.`,
-    giftImage: 'scene-hideout-lou', giftText: 'Ton cadeau t’attend dans ta chambre. Va le chercher avec un adulte !',
+    giftImage: 'scene-hideout-lou', giftText: 'Ton cadeau t’attend à l’étage. Va le chercher avec un adulte !',
     hints: [{ text: 'Touche les flèches pour faire avancer le lutin, une case à la fois. Les murs sont les cases foncées.' },
             { text: 'Si tu bloques dans un cul-de-sac, reviens en arrière jusqu’au dernier carrefour et essaie l’autre chemin.' },
             { text: 'Cherche la sortie avec le cadeau : suis des yeux le chemin avec ton doigt avant de jouer.' }] },

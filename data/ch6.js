@@ -28,9 +28,9 @@ export const CASE_CLOSED = {
 };
 
 // Les trois énigmes finales.
-//  - Terry : un terminal simulé (données dans data/ch6-terminal.js), cadeau dans sa chambre.
-//  - Céline : un Mastermind de flacons (MASTERMIND ci-dessous) puis la buée d'un miroir, cadeau dans la salle de bain.
-//  - Johan : le jeu des savonnettes (Nim) contre Pompon, cadeau dans la salle de bain.
+//  - Terry : un terminal simulé (données dans data/ch6-terminal.js), cadeau caché à l’étage.
+//  - Céline : un Mastermind de flacons (MASTERMIND ci-dessous) puis la buée d'un miroir, cadeau caché à l’étage.
+//  - Johan : le jeu des savonnettes (Nim) contre Pompon, cadeau caché à l’étage.
 // Le code à 3 chiffres de chaque cadeau n'apparaît PAS sur le téléphone : il est écrit sur l'étiquette collée au cadeau (print.html).
 export const FINALS = {
   terry: {
@@ -39,23 +39,23 @@ export const FINALS = {
     hints: ['Dans un terminal : « ls » liste le contenu du dossier, « cd nom » entre dans un dossier, « cat nom » lit un fichier, « pwd » dit où tu es. Commence par lire LISEZMOI.txt.',
       '« cd /atelier » te mène directement à l’atelier : le / du début veut dire « depuis la racine de l’ordinateur ». « cd .. » remonte d’un dossier. Cherche la saison de Noël, puis le mois.',
       'Les fichiers dont le nom commence par un point sont cachés : « ls -a » les montre. Le message est dans /atelier/hiver/decembre, lis-le avec « cat ».'],
-    hideout: { image: 'scene-hideout-terry', text: 'Ton cadeau est caché dans ta chambre. Regarde bien l’image : c’est là qu’il t’attend.' },
+    hideout: { image: 'scene-hideout-terry', text: 'Ton cadeau est caché à l’étage. Regarde bien la photo : c’est là qu’il t’attend.' },
   },
   celine: {
     title: 'Le placard de Pompon',
-    intro: 'Le placard de la salle de bain de Pompon est verrouillé par une combinaison de 4 flacons, tous différents, à choisir parmi 6. Après chaque essai, Pompon te dit combien de flacons sont bien placés et combien sont dans la combinaison mais mal placés. Trouve-la en 10 essais.',
+    intro: 'Le placard de Pompon est verrouillé par une combinaison de 4 flacons, tous différents, à choisir parmi 6. Après chaque essai, Pompon te dit combien de flacons sont bien placés et combien sont dans la combinaison mais mal placés. Trouve-la en 10 essais.',
     hints: ['Commence par un essai avec quatre flacons différents. Ensuite, change seulement un ou deux flacons à la fois pour voir ce qui bouge dans la réponse.',
       'La combinaison utilise 4 flacons sur 6, donc chaque essai contient toujours au moins 2 bons flacons (bien ou mal placés). Cherche à repérer les 2 flacons qui ne servent pas.',
       'Quand tu connais les 4 bons flacons, il ne reste qu’à les ranger : échange deux flacons et regarde si le nombre de bien placés monte ou descend.'],
-    hideout: { image: 'scene-hideout-celine', text: 'Ton cadeau est caché dans la salle de bain. Regarde bien l’image : c’est là qu’il t’attend.' },
+    hideout: { image: 'scene-hideout-celine', text: 'Ton cadeau est caché à l’étage. Regarde bien la photo : c’est là qu’il t’attend.' },
   },
   johan: {
     title: 'Le défi des savonnettes',
-    intro: 'Pour garder ses cachettes, Pompon te défie : 22 savonnettes sont rangées sur l’étagère de la salle de bain. À tour de rôle, vous en prenez 1, 2 ou 3 : tu commences. Celui qui prend la dernière savonnette a perdu. Pompon joue très bien, mais il existe une façon de le battre à tous les coups.',
+    intro: 'Pour garder ses cachettes, Pompon te défie : 22 savonnettes sont rangées sur l’étagère de Pompon. À tour de rôle, vous en prenez 1, 2 ou 3 : tu commences. Celui qui prend la dernière savonnette a perdu. Pompon joue très bien, mais il existe une façon de le battre à tous les coups.',
     hints: ['Ne joue pas au hasard : certains nombres de savonnettes restantes sont dangereux pour celui qui doit jouer. Regarde ce qui se passe quand il en reste 1, puis 2, 3 et 4.',
       'S’il reste 1 savonnette à Pompon, il perd. Pour lui en laisser 1, il faut qu’il en reste 5 avant son tour (il en prend 1, 2 ou 3, et tu complètes à 4). Remonte ce raisonnement : 5, 9, 13...',
       'Les nombres à laisser à Pompon sont 1, 5, 9, 13, 17 et 21. Prends donc 1 savonnette au premier coup, puis après chaque coup de Pompon, complète à 4 (il en prend 2, tu en prends 2).'],
-    hideout: { image: 'scene-hideout-johan', text: 'Ton cadeau est caché dans la salle de bain. Regarde bien l’image : c’est là qu’il t’attend.' },
+    hideout: { image: 'scene-hideout-johan', text: 'Ton cadeau est caché à l’étage. Regarde bien la photo : c’est là qu’il t’attend.' },
   },
 };
 

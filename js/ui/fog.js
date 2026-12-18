@@ -1,10 +1,13 @@
 // Buée sur un miroir : on l'essuie du doigt pour faire apparaître une image. Quand assez de buée est partie, onClear().
 import { el } from './dom.js';
 
-export function mountFog(container, { src, alt = '', threshold = 0.55, onClear }) {
+export function mountFog(container, { src, portraitSrc, alt = '', threshold = 0.55, onClear }) {
   const image = el('img', { class: 'fog-img', src, alt });
+  // Photo verticale si l'écran est en portrait : le navigateur change d'image quand on tourne le téléphone.
+  const picture = portraitSrc && portraitSrc !== src
+    ? el('picture', {}, el('source', { media: '(orientation: portrait)', srcset: portraitSrc }), image) : image;
   const canvas = el('canvas', { class: 'fog-canvas', 'aria-hidden': 'true' });
-  const box = el('div', { class: 'fog' }, image, canvas);
+  const box = el('div', { class: 'fog' }, picture, canvas);
   const skip = el('button', { type: 'button', class: 'btn fog-skip' }, 'Tout essuyer d’un coup');
   container.append(box, skip);
   let cleared = false; let last = null; let lastCheck = 0;
@@ -47,6 +50,8 @@ export function mountFog(container, { src, alt = '', threshold = 0.55, onClear }
   const end = () => { last = null; if (!cleared && coverage() >= threshold) clear(); };
   canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
   skip.addEventListener('click', clear);
-  if (image.complete && image.naturalWidth) paint(); else { paint(); image.addEventListener('load', paint, { once: true }); }
+  paint();
+  // Rechargé à chaque changement d'image (rotation de l'écran) : la buée est refaite aux bonnes proportions.
+  image.addEventListener('load', () => { if (!cleared) paint(); });
   return { clear };
 }

@@ -110,7 +110,7 @@ test('énigme : le message caché existe, n’est pas visible avec ls, et se tro
   assert.ok(text(sh.exec('ls -a')).includes('.message_de_pompon.txt'));
   const r = sh.exec('cat .message_de_pompon.txt');
   assert.ok(r.found && sh.isFound());
-  assert.match(text(r), /ton cadeau est dans ta\nchambre/);
+  assert.match(text(r), /ton cadeau est caché\nà l’étage/);
 });
 test('énigme : le message peut aussi être lu par grep -r, head, tail ou un chemin complet (vrais raccourcis de pro)', () => {
   for (const cmd of ['cat /atelier/hiver/decembre/.message_de_pompon.txt', 'head /atelier/hiver/decembre/.message_de_pompon.txt', 'tail /atelier/hiver/decembre/.message_de_pompon.txt', 'grep -r Bravo /atelier']) {

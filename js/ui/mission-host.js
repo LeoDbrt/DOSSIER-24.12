@@ -11,16 +11,17 @@ import { createAudioPlayer } from './audio.js';
 import { mountHints } from './hints-ui.js';
 import { mountQuitChoice } from './quit.js';
 import { mountTutorial } from './tutorial.js';
+import { photo } from './photo.js';
 
 function renderReward(box, mission) {
   clear(box).className = 'reward';
   if (mission.symbol) box.append(el('img', { src: img(`symbol-${mission.symbol}`), alt: '' }),
     el('p', { class: 'muted' }, 'Montre ce symbole à l’écran commun.'),
     el('p', { class: 'muted' }, TEXTS.rewardSymbolOrder));
-  if (mission.rewardImage) box.append(el('img', { class: 'hideout', src: img(mission.rewardImage), alt: '' }));
+  if (mission.rewardImage) box.append(photo(mission.rewardImage));
   if (mission.rewardText) box.append(el('p', { class: 'reward-text' }, mission.rewardText));
   // Code à taper sur l'écran commun pour montrer un message à tout le monde (les appareils ne se parlent pas).
-  if (mission.giftImage) box.append(el('h2', {}, 'Ton cadeau t’attend !'), el('img', { class: 'hideout', src: img(mission.giftImage), alt: '' }), el('p', {}, mission.giftText));
+  if (mission.giftImage) box.append(el('h2', {}, 'Ton cadeau t’attend !'), photo(mission.giftImage), el('p', {}, mission.giftText));
   if (mission.giftTagNote) box.append(el('p', { class: 'gift-tag-note' }, mission.giftTagNote));
   if (mission.tvCode) box.append(el('p', { class: 'muted' }, mission.tvCodeLabel ?? 'Code à taper sur l’écran commun pour montrer ce message à tout le monde :'), el('div', { class: 'tv-code' }, mission.tvCode));
   if (mission.digit !== undefined) box.append(el('div', { class: 'digit' }, String(mission.digit)),

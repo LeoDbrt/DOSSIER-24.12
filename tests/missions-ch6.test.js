@@ -6,7 +6,7 @@ import { SUSPECTS, EVIDENCES } from '../data/suspects.js';
 import { remainingSuspects } from '../js/lib/suspects.js';
 import { PROOFS, BOOT_CODE, PRINTS_CODE, PLANNING_CODE, ALIBI_CODE, CAVE_CODE, EXIT_CODE, FINAL_CODES } from '../data/config.js';
 import { ACCUSATION, CASE_CLOSED, FINALS, CAVE, NIM } from '../data/ch6.js';
-import { IMAGES } from '../data/assets.js';
+import { IMAGES, IMAGES_PORTRAIT } from '../data/assets.js';
 import { MATERIAL } from '../data/material.js';
 import { satisfies, solutions, isSolution } from '../js/lib/sequence.js';
 import { acceptCode } from '../js/pages/tv.js';
@@ -43,7 +43,7 @@ test('chapitre 6 : une énigme finale par adulte (Terry, Céline, Johan), aucune
   assert.deepEqual(Object.fromEntries(ch6.map((x) => [x.player, x.kind])), { terry: 'terminal', celine: 'mastermind', johan: 'nim' });
   for (const x of ch6) assert.ok(existsSync(`js/missions/${x.id}.js`), x.id);
 });
-test('énigmes finales : chaque cachette (chambre de Terry, salle de bain pour Céline et Johan) a une image connue et un code TV à 3 chiffres unique', () => {
+test('énigmes finales : chaque cachette (à l’étage, sans nommer la pièce) a une photo connue, en version paysage et portrait et un code TV à 3 chiffres unique', () => {
   const codes = Object.values(FINAL_CODES);
   assert.equal(codes.length, 3);
   for (const who of ['terry', 'celine', 'johan']) {
@@ -51,8 +51,9 @@ test('énigmes finales : chaque cachette (chambre de Terry, salle de bain pour C
     assert.ok(FINALS[who].hideout.image in IMAGES, who);
     assert.ok(existsSync(IMAGES[FINALS[who].hideout.image]), who);
     assert.ok(FINALS[who].hideout.text.length > 20);
-    assert.match(FINALS[who].hideout.text, who === 'terry' ? /chambre/ : /salle de bain/, who);
-    assert.ok(!/grenier|étage/.test(FINALS[who].hideout.text), who);
+    assert.ok(existsSync(IMAGES_PORTRAIT[FINALS[who].hideout.image]), who);
+    assert.match(FINALS[who].hideout.text, /à l’étage/, who);
+    assert.ok(!/chambre|salle de bain|grenier|sous-sol|salon|cuisine|entrée/.test(FINALS[who].hideout.text), who);
   }
   const others = [...Object.values(PROOFS).flat(), BOOT_CODE, PRINTS_CODE, PLANNING_CODE, ALIBI_CODE, CAVE_CODE, EXIT_CODE, '56431'];
   for (const c of codes) assert.ok(!others.includes(c), `code déjà utilisé : ${c}`);
@@ -175,4 +176,17 @@ test('impression : une étiquette par cadeau, avec le bon code', () => {
   const src = readFileSync('js/pages/print.js', 'utf8');
   assert.ok(src.includes('FINAL_CODES') && src.includes('gift-tag'));
   assert.ok(readFileSync('data/material.js', 'utf8').includes('étiquette'));
+});
+test('photos de cachette : chaque cachette a sa photo paysage ET sa photo portrait, et la TV annonce seulement « à l’étage »', () => {
+  const ids = ['charly', 'lou', 'terry', 'celine', 'johan'].map((w) => `scene-hideout-${w}`);
+  assert.deepEqual(Object.keys(IMAGES_PORTRAIT).sort(), [...ids].sort());
+  for (const id of ids) {
+    assert.match(IMAGES[id], /^assets\/img\/photos\/\w+-horizontal\.jpg$/, id);
+    assert.match(IMAGES_PORTRAIT[id], /^assets\/img\/photos\/\w+-vertical\.jpg$/, id);
+    assert.ok(existsSync(IMAGES[id]) && existsSync(IMAGES_PORTRAIT[id]), id);
+  }
+  const tv = readFileSync('js/pages/tv.js', 'utf8');
+  const gifts = tv.slice(tv.indexOf('function giftsPanel'), tv.indexOf('function cavePanel'));
+  assert.match(gifts, /à l’étage/);
+  assert.ok(!/chambre|salle de bain/.test(gifts));
 });

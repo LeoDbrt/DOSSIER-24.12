@@ -1,7 +1,7 @@
 // Énigme finale de Céline : un Mastermind avec des flacons de salle de bain, puis la buée d'un miroir à essuyer.
-// Réussir donne la cachette du cadeau (dans la salle de bain). La combinaison change à chaque partie.
+// Réussir donne la cachette du cadeau (à l’étage). La combinaison change à chaque partie.
 import { el, clear } from '../ui/dom.js';
-import { img } from '../../data/assets.js';
+import { img, imgPortrait } from '../../data/assets.js';
 import { FINALS, MASTERMIND } from '../../data/ch6.js';
 import { randomSecret, score, isWin } from '../lib/mastermind.js';
 import { mountFog } from '../ui/fog.js';
@@ -52,7 +52,7 @@ export function mountMastermind(root, { done }, rng = Math.random) {
   const mirror = () => {
     clear(root);
     root.append(el('p', { class: 'intro' }, M.mirror));
-    mountFog(root, { src: img(FINALS.celine.hideout.image), alt: 'Ce que cache le miroir', onClear: () => done() });
+    mountFog(root, { src: img(FINALS.celine.hideout.image), portraitSrc: imgPortrait(FINALS.celine.hideout.image), alt: 'Ce que cache le miroir', onClear: () => done() });
   };
   const test = () => {
     if (!slots.every(Boolean)) return;

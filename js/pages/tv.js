@@ -223,7 +223,7 @@ export function bootTv(win = window) {
     const open = (id) => found.includes(`gift-${id}`);
     panel.classList.add('compact');
     panel.append(el('h2', {}, 'Trois cadeaux à retrouver'),
-      el('p', { class: 'help' }, 'Terry, Céline et Johan ont chacun une dernière énigme sur leur téléphone. Chaque cadeau porte une étiquette avec un code à 3 chiffres : une fois le cadeau en main, tapez son code ici.'),
+      el('p', { class: 'help' }, 'Terry, Céline et Johan ont chacun une dernière énigme sur leur téléphone. Les cadeaux sont cachés à l’étage. Chaque cadeau porte une étiquette avec un code à 3 chiffres : une fois le cadeau en main, tapez son code ici.'),
       el('div', { class: 'proofs' }, FINALISTS.map(([id, name]) => el('div', { class: `proof${open(id) ? ' done' : ''}`, 'data-gift': id },
         el('strong', {}, `Cadeau de ${name}`), el('span', {}, open(id) ? '✓ Retrouvé' : 'Code à 3 chiffres')))));
     stopKeypad = mountKeypad(panel, { mode: 'digits', max: 3,

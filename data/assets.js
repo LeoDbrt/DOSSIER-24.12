@@ -12,12 +12,12 @@ export const IMAGES = {
   'symbol-mitten': 'assets/img/symbols/mitten.svg',
   'symbol-moon': 'assets/img/symbols/moon.svg',
   'scene-letter': 'assets/img/scenes/letter.svg',
-  'scene-hideout-charly': 'assets/img/scenes/hideout-charly.svg',
-  'scene-hideout-lou': 'assets/img/scenes/hideout-lou.svg',
+  'scene-hideout-charly': 'assets/img/photos/charly-horizontal.jpg',
+  'scene-hideout-lou': 'assets/img/photos/lou-horizontal.jpg',
   'scene-boot': 'assets/img/scenes/boot.svg',
-  'scene-hideout-terry': 'assets/img/scenes/hideout-terry.svg',
-  'scene-hideout-celine': 'assets/img/scenes/hideout-celine.svg',
-  'scene-hideout-johan': 'assets/img/scenes/hideout-johan.svg',
+  'scene-hideout-terry': 'assets/img/photos/terry-horizontal.jpg',
+  'scene-hideout-celine': 'assets/img/photos/celine-horizontal.jpg',
+  'scene-hideout-johan': 'assets/img/photos/johan-horizontal.jpg',
   'scene-bonus-1': 'assets/img/scenes/bonus-1.svg',
   'scene-bonus-2': 'assets/img/scenes/bonus-2.svg',
   'scene-workshop': 'assets/img/scenes/workshop.svg',
@@ -46,6 +46,14 @@ export const IMAGES = {
   'avatar-ours': 'assets/img/avatars/ours.svg',
   'avatar-assistant': 'assets/img/avatars/assistant.svg',
 };
+// Version verticale des photos de cachette : affichée quand l'écran est en portrait (la version de IMAGES sert en paysage).
+export const IMAGES_PORTRAIT = {
+  'scene-hideout-charly': 'assets/img/photos/charly-vertical.jpg',
+  'scene-hideout-lou': 'assets/img/photos/lou-vertical.jpg',
+  'scene-hideout-terry': 'assets/img/photos/terry-vertical.jpg',
+  'scene-hideout-celine': 'assets/img/photos/celine-vertical.jpg',
+  'scene-hideout-johan': 'assets/img/photos/johan-vertical.jpg',
+};
 export const AUDIO = {
   'voice-ch1-charly-intro': 'assets/audio/voice-ch1-charly-intro.mp3',
   'voice-ch2-charly-intro': 'assets/audio/voice-ch2-charly-intro.mp3',
@@ -58,6 +66,9 @@ export const AUDIO = {
 export function img(id) {
   if (!(id in IMAGES)) throw new Error(`image inconnue : ${id}`);
   return IMAGES[id];
+}
+export function imgPortrait(id) {
+  return IMAGES_PORTRAIT[id] ?? img(id);
 }
 export function audio(id) {
   if (!(id in AUDIO)) throw new Error(`son inconnu : ${id}`);

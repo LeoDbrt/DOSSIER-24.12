@@ -2,13 +2,13 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { MISSIONS } from '../data/missions.js';
-import { IMAGES, AUDIO } from '../data/assets.js';
+import { IMAGES, IMAGES_PORTRAIT, AUDIO } from '../data/assets.js';
 import { VOICE_BUTTONS } from '../data/voices.js';
 
 const problems = [];
 for (const m of MISSIONS) if (m.draft) problems.push(`mission en brouillon : ${m.id}`);
 // Les voix ne sont réclamées que si les boutons audio de Charly sont activés (VOICE_BUTTONS).
-for (const [id, path] of Object.entries(VOICE_BUTTONS ? { ...IMAGES, ...AUDIO } : IMAGES)) {
+for (const [id, path] of Object.entries(VOICE_BUTTONS ? { ...IMAGES, ...IMAGES_PORTRAIT, ...AUDIO } : { ...IMAGES, ...IMAGES_PORTRAIT })) {
   if (!existsSync(path)) problems.push(`fichier manquant : ${path} (${id})`);
 }
 

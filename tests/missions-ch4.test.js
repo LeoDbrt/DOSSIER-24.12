@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { MISSIONS } from '../data/missions.js';
 import { CODE_ORDER } from '../data/config.js';
 import { CODE_WORD, CAESAR_EXAMPLE, GRID, SOIN_DIGIT, MELODY_PARTS, EXTRACTS, EXTRACT_ORDER, ASSISTANT, MAZES } from '../data/ch4.js';
-import { IMAGES, AUDIO } from '../data/assets.js';
+import { IMAGES, IMAGES_PORTRAIT, AUDIO } from '../data/assets.js';
 import { VOICES } from '../data/voices.js';
 import { MATERIAL } from '../data/material.js';
 import { caesarShift, findCaesarShift } from '../js/lib/ciphers.js';
@@ -116,7 +116,9 @@ test('Charly : trois étoiles cachées parmi les images, tuto animé pour Charly
 });
 test('Lou : l’image de la cachette de son cadeau existe', () => {
   assert.equal(m('ch4-lou').giftImage, 'scene-hideout-lou');
-  assert.match(m('ch4-lou').giftText, /chambre/);
+  assert.match(m('ch4-lou').giftText, /à l’étage/);
+  assert.doesNotMatch(m('ch4-lou').giftText, /chambre|salle de bain|salon/);
+  assert.ok(existsSync(IMAGES_PORTRAIT['scene-hideout-lou']));
   assert.doesNotMatch(m('ch4-lou').giftText + MATERIAL.find((x) => x.id === 'lou-gift').detail, /grenier/);
   assert.ok(IMAGES['scene-hideout-lou']);
   assert.ok(existsSync(IMAGES['scene-hideout-lou']));

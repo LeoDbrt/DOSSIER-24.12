@@ -291,3 +291,7 @@ input.answer { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.
 .logic-grid .cell { border-radius: 16px; } .piano-key { border-color: #8fa89b; }
 .steps-field, .ghost-field, .converter, .facts { border-radius: 28px; }
 .reward .digit { text-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+
+/* Photos de cachette : portrait ou paysage selon l'écran, toujours entières et sans dépasser la hauteur de l'écran. */
+.photo { display: block; margin: 0 auto; }
+.reward .hideout, .center-block .hideout { width: auto; max-width: 100%; height: auto; max-height: min(70vh, 70dvh); margin-inline: auto; display: block; object-fit: contain; }

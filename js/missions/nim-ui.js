@@ -1,4 +1,4 @@
-// Énigme finale de Johan : le jeu des savonnettes (Nim) contre Pompon. Gagner donne la cachette du cadeau (salle de bain).
+// Énigme finale de Johan : le jeu des savonnettes (Nim) contre Pompon. Gagner donne la cachette du cadeau (à l’étage).
 import { el, clear } from '../ui/dom.js';
 import { FINALS, NIM } from '../../data/ch6.js';
 import { pomponMove } from '../lib/nim.js';
