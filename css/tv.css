@@ -89,7 +89,7 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .suspect-panel ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
 .suspect-card { display: flex; flex-direction: column; justify-content: space-between; gap: .25rem; min-height: 6rem; padding: .6rem .7rem; border-radius: 20px; background: transparent; border: 2px dashed rgba(185, 211, 197, .35); color: var(--muted); text-align: left; }
 .suspect-card div { display: flex; flex-direction: column; line-height: 1.2; }
-.suspect-card strong { font-size: 1.05rem; } .suspect-card span { display: none; }
+.suspect-card strong { font-size: .92rem; line-height: 1.2; } .suspect-card span { display: none; }
 .suspect-card.found { border: 2px solid transparent; background: var(--card); color: var(--text); }
 .suspect-card.cleared { background: transparent; border: 2px solid rgba(185, 211, 197, .2); }
 .suspect-card.cleared div { opacity: .45; } .suspect-card.cleared strong { text-decoration: line-through; }

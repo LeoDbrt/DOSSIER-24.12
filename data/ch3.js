@@ -99,7 +99,7 @@ export const TIMELINES = {
 // Les 3 bandes utiles viennent des chronologies ci-dessus (lignes non données sur la page) ; les 3 autres sont du décor.
 export const DECOY_STRIPS = [
   { id: 's-lune', mark: 'moon', lines: ['18 h : les rennes reçoivent leur avoine.', '19 h : le Père Noël vérifie la liste des cadeaux.'] },
-  { id: 's-moufle', mark: 'mitten', lines: ['20 h : concert de la lutine popstar.', '20 h 30 : thé chaud pour tous les lutins.'] },
+  { id: 's-moufle', mark: 'mitten', lines: ['20 h : concert de Cannelle, la lutine popstar.', '20 h 30 : thé chaud pour tous les lutins.'] },
   { id: 's-bougie', mark: 'candle', lines: ['23 h : le veilleur souffle les bougies de l’atelier.', 'Minuit : sieste du Père Noël.'] },
 ];
 const useful = (player, id) => ({ id, mark: TIMELINES[player].mark, player, place: TIMELINES[player].place,

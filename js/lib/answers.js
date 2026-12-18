@@ -83,7 +83,7 @@ function tvCodes(n) {
   }
   if (n === 6) {
     const who = { terry: 'Terry', celine: 'Céline', johan: 'Johan' };
-    return [{ label: `Accusation : désigner ${ACCUSATION.culprit === 'pompon' ? 'Pompon' : ACCUSATION.culprit} (le technicien est refusé), puis la conclusion de l’enquête s’affiche`, code: 'Pompon' },
+    return [{ label: `Accusation : désigner ${ACCUSATION.culprit === 'pompon' ? 'Pompon' : ACCUSATION.culprit} (Boulon, le technicien, est refusé), puis la conclusion de l’enquête s’affiche`, code: 'Pompon' },
       ...Object.entries(FINAL_CODES).map(([id, code]) => ({ label: `Étiquette du cadeau de ${who[id]} (à écrire sur le cadeau, tapée à la TV une fois le cadeau en main)`, code })),
       { label: 'Porte du sous-sol : le code s’affiche à la TV quand les trois cadeaux sont retrouvés', code: CAVE_CODE }];
   }
