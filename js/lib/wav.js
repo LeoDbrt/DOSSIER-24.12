@@ -1,8 +1,12 @@
 // Génère un fichier WAV (mono, 16 bits) à partir d'une suite de notes : lisible par un simple <audio>,
 // donc fiable sur tous les téléphones (le Web Audio est coupé par le mode silencieux des iPhone).
-export function melodyToWav(notes, { stepSec = 0.5, sampleRate = 22050 } = {}) {
-  const perNote = Math.round(stepSec * sampleRate);
-  const total = perNote * notes.length;
+// stepSec = durée d'un pas ; noteSec = durée sonore de la note dans ce pas (le reste est du silence, par défaut tout le pas) ;
+// leadSec = silence au tout début (laisse au téléphone le temps de lancer le son avant la première note).
+export function melodyToWav(notes, { stepSec = 0.5, sampleRate = 22050, noteSec = stepSec, leadSec = 0 } = {}) {
+  const perStep = Math.round(stepSec * sampleRate);
+  const perNote = Math.min(perStep, Math.round(noteSec * sampleRate));
+  const lead = Math.round(leadSec * sampleRate);
+  const total = lead + perStep * notes.length;
   const data = new Int16Array(total);
   notes.forEach((n, i) => {
     for (let k = 0; k < perNote; k++) {
@@ -10,7 +14,7 @@ export function melodyToWav(notes, { stepSec = 0.5, sampleRate = 22050 } = {}) {
       const attack = Math.min(1, k / (0.02 * sampleRate));
       const release = Math.min(1, (perNote - k) / (0.12 * sampleRate));
       const tone = Math.sin(2 * Math.PI * n.hz * t) * 0.7 + Math.sin(4 * Math.PI * n.hz * t) * 0.2;
-      data[i * perNote + k] = Math.round(tone * attack * release * 0.5 * 32767);
+      data[lead + i * perStep + k] = Math.round(tone * attack * release * 0.5 * 32767);
     }
   });
   const buffer = new ArrayBuffer(44 + data.length * 2);
