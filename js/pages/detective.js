@@ -27,6 +27,7 @@ export function bootDetective(win = window) {
   let stopMissions = () => {};
 
   if (link.chapter) state.openChapter(link.chapter);
+  if (link.substitute) state.revealSubstitute(link.substitute);
   if (link.final) { showFinal(); return; }
   route();
 

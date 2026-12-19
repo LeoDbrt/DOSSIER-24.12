@@ -9,13 +9,19 @@ import { feedback, say } from './common.js';
 
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 
-export function mountMastermind(root, { done }, rng = Math.random) {
+export function mountMastermind(root, { mission, state, done }, rng = Math.random) {
   const M = MASTERMIND;
   const ids = M.products.map((p) => p.id);
   const product = (id) => M.products.find((p) => p.id === id);
-  let secret = randomSecret(ids, M.size, rng);
+  // Reprise après rechargement : même combinaison secrète, mêmes essais (sinon on repart d'une partie neuve).
+  const keepKey = 'game';
+  const saved = state?.draft(mission.id, keepKey, null);
+  const valid = saved && Array.isArray(saved.secret) && saved.secret.length === M.size && saved.secret.every((x) => ids.includes(x))
+    && Array.isArray(saved.tries) && saved.tries.every((t) => Array.isArray(t.guess) && t.guess.every((x) => ids.includes(x)));
+  let secret = valid ? saved.secret : randomSecret(ids, M.size, rng);
   let slots = Array(M.size).fill(null);
-  let tries = [];
+  let tries = valid ? saved.tries : [];
+  const keep = (won = false) => state?.saveDraft(mission.id, keepKey, { secret, tries, won });
 
   const chip = (id, cls = '') => {
     const p = product(id);
@@ -58,12 +64,13 @@ export function mountMastermind(root, { done }, rng = Math.random) {
     if (!slots.every(Boolean)) return;
     const result = score(secret, slots);
     tries.push({ guess: [...slots], ...result });
-    if (isWin(result, M.size)) { mirror(); return; }
+    if (isWin(result, M.size)) { keep(true); mirror(); return; }
     slots = Array(M.size).fill(null);
     if (tries.length >= M.maxTries) {
       say(msg, M.lost);
       secret = randomSecret(ids, M.size, rng); tries = [];
-    } else say(msg, `${plural(result.well, 'flacon bien placé', 'flacons bien placés')}, ${plural(result.misplaced, 'flacon mal placé', 'flacons mal placés')}.`, true);
+      keep();
+    } else { keep(); say(msg, `${plural(result.well, 'flacon bien placé', 'flacons bien placés')}, ${plural(result.misplaced, 'flacon mal placé', 'flacons mal placés')}.`, true); }
     draw();
   };
   testBtn.addEventListener('click', test);
@@ -76,5 +83,6 @@ export function mountMastermind(root, { done }, rng = Math.random) {
     el('div', { class: 'mm-actions' }, testBtn, clearBtn), msg,
     count, history);
   draw();
+  if (valid && saved.won) mirror();
   return () => {};
 }

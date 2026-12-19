@@ -9,7 +9,7 @@ import { melodyToWav } from '../lib/wav.js';
 import { createTapGuard } from '../lib/tapguard.js';
 import { feedback, say } from './common.js';
 
-export function mount(root, { done, audio: audioPlayer }) {
+export function mount(root, { mission, state, done, audio: audioPlayer }) {
   const guard = createTapGuard(400);
   const msg = feedback();
   const urls = EXTRACTS.map((x) => URL.createObjectURL(new Blob([melodyToWav(x.notes.map((n) => NOTES[n]), { stepSec: 0.3 })], { type: 'audio/wav' })));
@@ -23,7 +23,8 @@ export function mount(root, { done, audio: audioPlayer }) {
     el('button', { type: 'button', class: 'btn note-play', 'aria-label': `Écouter l’${x.label.toLowerCase()}`, onclick: () => play(i) },
       el('img', { src: img('ui-play'), alt: '' }), el('span', {}, String(i + 1)))));
   const boardBox = el('div', { class: 'order-board' });
-  const board = mountOrderBoard(boardBox, { items: EXTRACTS, emptyText: 'Touche un extrait pour le poser ici.', lineLabel: 'Ma mélodie, du début à la fin' });
+  const board = mountOrderBoard(boardBox, { items: EXTRACTS, emptyText: 'Touche un extrait pour le poser ici.', lineLabel: 'Ma mélodie, du début à la fin',
+    initial: state.draft(mission.id, 'order', []), onChange: (o) => state.saveDraft(mission.id, 'order', o) });
   const submit = () => {
     if (!guard()) return;
     const order = board.order();

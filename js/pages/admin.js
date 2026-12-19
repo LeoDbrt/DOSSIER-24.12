@@ -6,7 +6,7 @@ import { createAudioPlayer } from '../ui/audio.js';
 import { answerSheet } from '../lib/answers.js';
 import { runDiagnostics } from '../lib/diagnostics.js';
 import { prepareSimulation } from '../lib/simulation.js';
-import { buildPlayerLink, buildChapterLink, buildFinalLink } from '../lib/links.js';
+import { buildPlayerLink, buildChapterLink, buildFinalLink, buildSubstituteLink } from '../lib/links.js';
 import { melodyToWav } from '../lib/wav.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
@@ -30,6 +30,7 @@ export function bootAdmin(win = window) {
     return [
       card('À garder sous la main',
         el('p', {}, 'Code pour quitter le jeu (Charly et Lou) : ', el('strong', { class: 'code' }, EXIT_CODE)),
+        el('p', {}, 'Si Charly quitte le jeu : fais scanner à Terry le QR « Charly parti » (section QR codes), puis tape le code ci-dessus sur la carte qui apparaît. Sans ce QR, Terry ne voit rien de tout ça.'),
         el('p', {}, 'Code de la porte du sous-sol (QR de l’atelier secret) : ', el('strong', { class: 'code' }, CAVE_CODE)),
         el('ul', {}, PLAYERS.filter((p) => p.giftAtMinute).map((p) => el('li', {}, `Cadeau de ${p.firstName} : vers ${p.giftAtMinute} min`)),
           el('li', {}, 'Les autres cadeaux : à la fin, puis les 2 bonus')),
@@ -91,6 +92,7 @@ export function bootAdmin(win = window) {
         el('button', { type: 'button', class: 'action no-print', onclick: () => win.print() }, 'Imprimer les QR codes'),
         qrGroup('Joueurs', PLAYERS.map((p) => qrFigure(p.firstName, buildPlayerLink(base, p.id)))),
         qrGroup('Chapitres (secours si la TV pose problème)', CHAPTERS.map((c) => qrFigure(`Chapitre ${c.n}`, buildChapterLink(base, c.n)))),
+        qrGroup('Si un joueur quitte le jeu : à faire scanner au remplaçant', [qrFigure('Charly parti', buildSubstituteLink(base, 'charly'))]),
         qrGroup('Porte du sous-sol', qrFigure('Atelier secret', buildFinalLink(base)))),
       card('Voix du Père Noël',
         VOICE_BUTTONS

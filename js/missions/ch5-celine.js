@@ -5,17 +5,18 @@ import { LIAR } from '../../data/ch5.js';
 import { createTapGuard } from '../lib/tapguard.js';
 import { feedback, say } from './common.js';
 
-export function mount(root, { done }) {
+export function mount(root, { mission, state, done }) {
   const guard = createTapGuard(400);
   const msg = feedback();
-  let chosen = null;
+  let chosen = LIAR.statements.find((s) => s.who === state.draft(mission.id, 'who')) ?? null;
   const buttons = LIAR.statements.map((s) => {
-    const btn = el('button', { type: 'button', class: 'pick statement', 'aria-pressed': 'false', 'data-who': s.who },
+    const btn = el('button', { type: 'button', class: 'pick statement', 'aria-pressed': String(chosen === s), 'data-who': s.who },
       el('strong', {}, SUSPECTS.find((x) => x.id === s.who).label), el('span', {}, `« ${s.text} »`));
     btn.addEventListener('click', () => {
-      chosen = s;
+      chosen = s; state.saveDraft(mission.id, 'who', s.who);
       buttons.forEach((b) => { const on = b === btn; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('flagged', on); });
     });
+    btn.classList.toggle('flagged', chosen === s);
     return btn;
   });
   const submit = () => {

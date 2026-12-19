@@ -389,10 +389,11 @@ export function createShell({ fs, user, host, home, target, banner = [] }) {
     const word = /(\S*)$/.exec(line)[1];
     const before = line.slice(0, line.length - word.length);
     const first = /(^|[|;&]\s*)$/.test(before);
+    // Tab ne complète jamais le nom d'une commande : l'enfant doit la connaître. Seuls les fichiers, dossiers et arguments se complètent.
+    if (first && !word.includes('/')) return { line, options: [], base: before };
     let options;
     let dirPart = '';
-    if (first && !word.includes('/')) options = COMMANDS.filter((x) => x.startsWith(word));
-    else {
+    {
       const slash = word.lastIndexOf('/');
       dirPart = slash >= 0 ? word.slice(0, slash + 1) : '';
       const base = word.slice(slash + 1);
@@ -400,7 +401,7 @@ export function createShell({ fs, user, host, home, target, banner = [] }) {
       options = dir.ok && isDir(dir.node) ? Object.keys(dir.node).filter((n) => n.startsWith(base) && (!n.startsWith('.') || base.startsWith('.'))).sort(byName) : [];
     }
     if (!options.length) return { line, options: [], base: before + dirPart };
-    const dirs = options.map((o) => { if (first && !word.includes('/')) return false; const d = walk(`${dirPart}${o}`.replace(/^~/, home)); return d.ok && isDir(d.node); });
+    const dirs = options.map((o) => { const d = walk(`${dirPart}${o}`.replace(/^~/, home)); return d.ok && isDir(d.node); });
     if (options.length === 1) return { line: `${before}${dirPart}${options[0]}${dirs[0] ? '/' : ' '}`, options: [], base: before + dirPart };
     let prefix = options[0];
     for (const o of options) while (!o.startsWith(prefix)) prefix = prefix.slice(0, -1);

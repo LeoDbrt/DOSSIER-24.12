@@ -8,14 +8,16 @@ const NEXT = { '': 'no', no: 'yes', yes: '' };
 const SYMBOL = { '': '', no: '✗', yes: '✓' };
 const NAME = { '': 'vide', no: 'impossible', yes: 'choisi' };
 
-export function mount(root, { done }) {
+export function mount(root, { mission, state, done }) {
   const guard = createTapGuard(400);
   const msg = feedback();
-  const state = Object.fromEntries(GRID.rows.map((r) => [r, Object.fromEntries(GRID.cols.map((c) => [c, '']))]));
+  const marks = Object.fromEntries(GRID.rows.map((r) => [r, Object.fromEntries(GRID.cols.map((c) => [c, '']))]));
+  const saved = state.draft(mission.id, 'grid', {});
+  for (const r of GRID.rows) for (const c of GRID.cols) if (['no', 'yes'].includes(saved?.[r]?.[c])) marks[r][c] = saved[r][c];
   const cell = (r, c) => {
     const b = el('button', { type: 'button', class: 'cell' });
-    const draw = () => { b.textContent = SYMBOL[state[r][c]]; b.dataset.state = state[r][c]; b.setAttribute('aria-label', `${r}, ${GRID.colLabels[c]} : ${NAME[state[r][c]]}`); };
-    b.addEventListener('click', () => { state[r][c] = NEXT[state[r][c]]; draw(); });
+    const draw = () => { b.textContent = SYMBOL[marks[r][c]]; b.dataset.state = marks[r][c]; b.setAttribute('aria-label', `${r}, ${GRID.colLabels[c]} : ${NAME[marks[r][c]]}`); };
+    b.addEventListener('click', () => { marks[r][c] = NEXT[marks[r][c]]; state.saveDraft(mission.id, 'grid', marks); draw(); });
     draw();
     return b;
   };
@@ -24,7 +26,7 @@ export function mount(root, { done }) {
     el('tbody', {}, GRID.rows.map((r) => el('tr', {}, el('th', { scope: 'row' }, r), GRID.cols.map((c) => el('td', {}, cell(r, c)))))));
   const submit = () => {
     if (!guard()) return;
-    const picked = GRID.rows.map((r) => GRID.cols.filter((c) => state[r][c] === 'yes'));
+    const picked = GRID.rows.map((r) => GRID.cols.filter((c) => marks[r][c] === 'yes'));
     if (picked.some((p) => p.length !== 1)) return say(msg, 'Mets un ✓ pour chaque renne : un seul soin par renne.');
     if (GRID.rows.every((r, i) => picked[i][0] === GRID.solution[r])) { say(msg, 'Tous les rennes sont bichonnés !', true); setTimeout(() => done(), 700); }
     else say(msg, 'Pas encore. Relis les indices un par un et barre d’abord ce qui est impossible.');

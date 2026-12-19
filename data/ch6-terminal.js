@@ -30,7 +30,7 @@ export const TERMINAL = {
           'Bon courage, détective !'),
         '.bashrc': t('# ~/.bashrc : réglages du terminal de Terry', 'export PS1="\\u@\\h:\\w\\$ "', 'alias ll="ls -l"', 'alias la="ls -a"'),
         '.profile': t('# ~/.profile : exécuté à la connexion', 'if [ -n "$BASH_VERSION" ]; then', '  . "$HOME/.bashrc"', 'fi'),
-        '.bash_history': t('ls', 'cd /atelier', 'ls', 'cat plan.txt', 'cd hiver', 'ls', 'cd decembre', 'ls -a', 'cat .message_de_pompon.txt', 'exit'),
+        '.bash_history': t('whoami', 'pwd', 'ls', 'cat LISEZMOI.txt', 'cd Documents', 'ls', 'cat liste_cadeaux.txt', 'cd ..', 'clear', 'exit'),
         Documents: {
           'liste_cadeaux.txt': t(
             'LISTE DES CADEAUX (copie du registre)', '',

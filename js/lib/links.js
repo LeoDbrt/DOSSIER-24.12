@@ -8,6 +8,8 @@ const page = (base, query) => {
 };
 export const buildPlayerLink = (base, playerId) => page(base, { p: playerId });
 export const buildChapterLink = (base, chapter) => page(base, { c: chapter });
+// Lien de l'organisateur : si un joueur quitte le jeu, ce QR fait apparaître chez le remplaçant la mission en plus.
+export const buildSubstituteLink = (base, playerId) => page(base, { s: playerId });
 export const buildFinalLink = (base) => page(base, { f: 'cave' });
 
 export function parseLink(url) {
@@ -18,6 +20,8 @@ export function parseLink(url) {
   if (p && PLAYER_IDS.includes(p)) out.playerId = p;
   const c = params.get('c');
   if (c && /^[1-6]$/.test(c)) out.chapter = Number(c);
+  const sub = params.get('s');
+  if (sub && PLAYER_IDS.includes(sub)) out.substitute = sub;
   if (params.get('f') === 'cave') out.final = true;
   return out;
 }

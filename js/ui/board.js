@@ -30,7 +30,7 @@ export function createBoard(store) {
     discovered: () => store.get(key, []),
     reset() { store.remove(key); },
     // À l'écran, seuls les suspects restent affichés ; la preuve qui écarte un lutin est notée sur sa fiche.
-    render(container) {
+    render(container, { hideMarks = false } = {}) {
       const discovered = store.get(key, []);
       const view = boardView(discovered);
       const slots = view.find((s) => s.id === 'suspects').slots;
@@ -47,7 +47,7 @@ export function createBoard(store) {
             proof ? el('em', {}, 'Écarté', el('small', {}, proofNames.find((p) => p.id === proof.id).label))
               // Au-delà de deux preuves on les compte : la liste ferait déborder la fiche hors de l'écran.
               : discovered.includes('accusation') && slot.found && left === 1 ? el('em', { class: 'mark' }, 'Coupable', el('small', {}, 'Accusé par l’équipe'))
-              : slot.marks.length ? el('em', { class: 'mark' }, 'Piste', el('small', {}, slot.marks.length > 2 ? `${slot.marks.length} preuves` : slot.marks.map((id) => proofNames.find((p) => p.id === id).label).join(', '))) : null);
+              : !hideMarks && slot.marks.length ? el('em', { class: 'mark' }, 'Piste', el('small', {}, slot.marks.length > 2 ? `${slot.marks.length} preuves` : slot.marks.map((id) => proofNames.find((p) => p.id === id).label).join(', '))) : null);
         })));
     },
   };

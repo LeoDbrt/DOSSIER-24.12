@@ -8,13 +8,13 @@ import { isCorrectOrder } from '../lib/ordering.js';
 import { createTapGuard } from '../lib/tapguard.js';
 import { feedback, say } from './common.js';
 
-export function mount(root, { mission, done }) {
+export function mount(root, { mission, state, done }) {
   const t = TIMELINES[mission.timeline];
   const strip = STRIPS.find((s) => s.player === mission.timeline);
   const guard = createTapGuard(400);
   const msg = feedback();
   const boardBox = el('div', { class: 'order-board' });
-  const board = mountOrderBoard(boardBox, { items: t.events });
+  const board = mountOrderBoard(boardBox, { items: t.events, initial: state.draft(mission.id, 'order', []), onChange: (o) => state.saveDraft(mission.id, 'order', o) });
   const given = t.clues.find((c) => c.given);
   const submit = () => {
     if (!guard()) return;

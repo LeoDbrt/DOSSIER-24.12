@@ -4,10 +4,13 @@ import { FINALS, NIM } from '../../data/ch6.js';
 import { pomponMove } from '../lib/nim.js';
 import { feedback, say } from './common.js';
 
-export function mountNim(root, { done }, rng = Math.random) {
-  let left = NIM.start;
+export function mountNim(root, { mission, state, done }, rng = Math.random) {
+  const saved = state?.draft(mission.id, 'game', null);
+  const valid = saved && Number.isInteger(saved.left) && saved.left > 1 && saved.left <= NIM.start && Array.isArray(saved.log);
+  let left = valid ? saved.left : NIM.start;
   let busy = false;
-  let log = [];
+  let log = valid ? saved.log.filter((l) => typeof l === 'string') : [];
+  const keep = () => state?.saveDraft(mission.id, 'game', { left, log });
   const timers = [];
   const msg = feedback();
   const info = (text) => { msg.textContent = text; msg.className = 'feedback'; };
@@ -27,7 +30,7 @@ export function mountNim(root, { done }, rng = Math.random) {
     for (let n = 1; n <= NIM.max; n++) buttons.append(el('button', { type: 'button', class: 'btn primary nim-take', disabled: busy || n > left, onclick: () => take(n) }, `Prendre ${n}`));
     log.forEach((l) => history.append(el('li', {}, l)));
   };
-  const restart = () => { left = NIM.start; log = []; busy = false; draw(); };
+  const restart = () => { left = NIM.start; log = []; busy = false; keep(); draw(); };
 
   function take(n) {
     if (busy || n > left) return;
@@ -37,7 +40,7 @@ export function mountNim(root, { done }, rng = Math.random) {
     busy = true; info('Pompon réfléchit…'); log.push(`Toi : ${n}`); draw();
     timers.push(setTimeout(() => {
       const m = pomponMove(left, rng, NIM.max);
-      left -= m; log[log.length - 1] += `, Pompon : ${m}`; busy = false; info(`Pompon en prend ${m}.`); draw();
+      left -= m; log[log.length - 1] += `, Pompon : ${m}`; busy = false; info(`Pompon en prend ${m}.`); keep(); draw();
     }, 700));
   }
 

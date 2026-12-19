@@ -106,6 +106,18 @@ export function bootTv(win = window) {
       }))));
   }
 
+  // Moment fort : un message plein écran, qui se ferme tout seul (ou d'un clic). Pas de son : la TV reste calme.
+  function moment(title, text, ms = 5000) {
+    const stage = win.document.getElementById('stage');
+    if (!stage) return;
+    const veil = el('div', { class: 'moment-veil', role: 'status' }, el('h2', {}, title), el('p', {}, text));
+    stage.append(veil);
+    let gone = false;
+    const bye = () => { if (gone) return; gone = true; veil.classList.add('leaving'); setTimeout(() => veil.remove(), 500); };
+    veil.addEventListener('click', bye);
+    setTimeout(bye, ms);
+  }
+
   // Annonce de la botte : le message apparaît en grand au milieu de l'écran avec un jingle, puis rétrécit jusqu'à sa carte.
   // Tout vit DANS la scène 1920x1080 (mise à l'échelle par stage.js) : l'annonce suit donc la taille de la fenêtre comme le reste.
   // La carte n'a jamais de hauteur imposée : son fond suit son texte, à toutes les tailles.
@@ -166,7 +178,8 @@ export function bootTv(win = window) {
 
   function accusePanel(panel) {
     const found = board.discovered();
-    const marks = (id) => EVIDENCES.filter((e) => found.includes(e.id) && e.marks?.includes(id)).map((e) => EVIDENCE_LABEL[e.id]);
+    // Les preuves sont rappelées sans dire vers qui elles pointent : c'est aux joueurs de raisonner.
+    const recap = CHAPTER_PROOFS[5].filter((id) => found.includes(id)).map((id) => EVIDENCE_LABEL[id]);
     let chosen = null;
     const message = el('p', { class: 'verdict-msg', role: 'alert' });
     const go = el('button', { type: 'button', class: 'big-btn accuse-go', disabled: 'true' }, 'J’accuse !');
@@ -178,8 +191,7 @@ export function bootTv(win = window) {
           for (const c of cards) { const on = c.dataset.suspect === id; c.classList.toggle('chosen', on); c.setAttribute('aria-pressed', String(on)); }
         } },
         el('img', { src: img(`silhouette-${id}`), alt: '' }),
-        el('strong', {}, s.label), el('span', { class: 'place' }, s.place),
-        el('ul', { class: 'marks' }, marks(id).map((m) => el('li', {}, m))));
+        el('strong', {}, s.label), el('span', { class: 'place' }, s.place));
       return card;
     });
     go.addEventListener('click', () => {
@@ -193,6 +205,7 @@ export function bootTv(win = window) {
       }
     });
     panel.append(el('h2', {}, ACCUSATION.title), el('p', { class: 'help' }, ACCUSATION.intro),
+      el('ul', { class: 'marks recap' }, recap.map((m) => el('li', {}, m))),
       el('div', { class: 'accuse-row' }, cards), message, go);
   }
 
@@ -200,9 +213,10 @@ export function bootTv(win = window) {
     const line = el('p', { class: 'confess-line', 'aria-live': 'polite' });
     const dots = el('ol', { class: 'confess-dots', 'aria-hidden': 'true' }, CASE_CLOSED.lines.map(() => el('li')));
     const next = el('button', { type: 'button', class: 'big-btn confess-next', hidden: 'true' }, 'Continuer');
+    const skip = el('button', { type: 'button', class: 'confess-skip' }, 'Passer');
     const stage = el('div', { class: 'confess-stage' }, line, dots);
     panel.append(el('h2', {}, CASE_CLOSED.title),
-      el('div', { class: 'confess' }, el('img', { class: 'confess-img', src: img('silhouette-pompon'), alt: '' }), stage), next);
+      el('div', { class: 'confess' }, el('img', { class: 'confess-img', src: img('silhouette-pompon'), alt: '' }), stage), next, skip);
     next.addEventListener('click', () => setVerdict('gifts', 'Trois cadeaux à retrouver !'));
     let timers = [], index = -1;
     stopKeypad = () => { timers.forEach(clearTimeout); timers = []; };
@@ -213,8 +227,14 @@ export function bootTv(win = window) {
     };
     const step = () => {
       if (index + 1 < CASE_CLOSED.lines.length) { show(index + 1); timers.push(setTimeout(step, CASE_CLOSED.lineMs)); }
-      else { next.hidden = false; next.removeAttribute('hidden'); }
+      else { next.hidden = false; next.removeAttribute('hidden'); skip.hidden = true; }
     };
+    // « Passer » : on saute directement à la fin de l'aveu (le texte reste lisible), puis « Continuer » apparaît.
+    skip.addEventListener('click', () => {
+      timers.forEach(clearTimeout); timers = [];
+      show(CASE_CLOSED.lines.length - 1);
+      next.hidden = false; next.removeAttribute('hidden'); skip.hidden = true;
+    });
     // Cliquer sur le texte passe à la phrase suivante (le meneur peut accélérer).
     stage.addEventListener('click', () => { if (index >= 0 && next.hidden) { timers.forEach(clearTimeout); timers = []; step(); } });
     step();
@@ -255,7 +275,7 @@ export function bootTv(win = window) {
       panel.append(el('h2', {}, 'Ouvrez le registre avec vos 5 symboles'), el('p', { class: 'help' }, TEXTS.tvSymbolsOrder));
       stopKeypad = mountKeypad(panel, { mode: 'symbols', symbols: KEYPAD_SYMBOLS, max: 5, unique: true,
         submit: (v) => acceptCode('registry', v),
-        onOk: () => { board.discover('registry', 'suspects-open', ...REGISTRY_SYMBOLS.map((s) => `sym-${s}`)); goChapter(2, 'Le registre est ouvert !'); } });
+        onOk: () => { board.discover('registry', 'suspects-open', ...REGISTRY_SYMBOLS.map((s) => `sym-${s}`)); goChapter(2, 'Le registre est ouvert !'); moment('Le registre est ouvert…', 'Cinq lutins sont suspects. L’un d’eux a modifié les adresses des cadeaux.'); } });
     } else if (CHAPTER_PROOFS[chapter]) {
       const ids = CHAPTER_PROOFS[chapter];
       const found = board.discovered();
@@ -324,6 +344,7 @@ export function bootTv(win = window) {
         el('span', { class: 'band', 'aria-hidden': 'true' }),
         el('header', { class: 'bar' },
           el('p', { class: 'kicker' }, `Chapitre ${chapter} sur ${CHAPTERS.length}`), el('h1', {}, CHAPTERS[chapter - 1].title),
+          el('p', { class: 'hook' }, CHAPTERS[chapter - 1].hook),
           el('ol', { class: 'steps', 'aria-hidden': 'true' }, CHAPTERS.map((c) =>
             el('li', { class: c.n < chapter ? 'done' : c.n === chapter ? 'now' : '' })))),
         scanCard),
@@ -338,7 +359,7 @@ export function bootTv(win = window) {
         el('button', { type: 'button', onclick: () => goChapter(chapter - 1) }, '‹ Précédent'),
         el('button', { type: 'button', onclick: () => goChapter(chapter + 1) }, 'Suivant ›'),
         el('button', { type: 'button', onclick: () => { view = 'wall'; save(); render(); } }, 'Accueil')));
-    board.render(suspects);
+    board.render(suspects, { hideMarks: chapter === 6 && verdictStage() === 'accuse' });
     if (hasEntry) entryPanel(panel);
   }
 

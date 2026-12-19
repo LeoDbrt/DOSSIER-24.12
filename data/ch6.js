@@ -4,11 +4,11 @@
 // Accusation : il ne reste que deux suspects. La TV demande « qui accusez-vous ? ».
 export const ACCUSATION = {
   title: 'L’accusation',
-  intro: 'Vos cinq preuves du chapitre 5 sont réunies. Il reste deux suspects. Discutez ensemble, puis désignez le coupable.',
+  intro: 'Vos cinq preuves du chapitre 5 sont réunies. Il reste deux suspects. Discutez ensemble : qui accusez-vous, et pourquoi ? Dites à voix haute quelle preuve vous convainc, puis désignez le coupable.',
   options: ['technicien', 'pompon'],
   culprit: 'pompon',
   wrong: {
-    technicien: 'Pas lui ! À 21 h 35, le veilleur l’a croisé devant la salle des serveurs, pendant que des bottes résonnaient dans les coulisses. Regardez les preuves de Pompon.',
+    technicien: 'Pas lui ! À 21 h 35, le veilleur l’a croisé devant la salle des serveurs, pendant que des bottes résonnaient dans les coulisses. Relisez vos preuves.',
   },
 };
 

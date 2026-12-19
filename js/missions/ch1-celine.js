@@ -4,18 +4,21 @@ import { isSymbolSet } from '../lib/symbols.js';
 import { createTapGuard } from '../lib/tapguard.js';
 import { feedback, say } from './common.js';
 
-export function mount(root, { mission, done }) {
+export function mount(root, { mission, state, done }) {
   const guard = createTapGuard(400);
-  const selected = new Set();
+  const known = new Set(mission.letter.map((l) => l.id));
+  const selected = new Set(state.draft(mission.id, 'selected', []).filter((id) => known.has(id)));
+  const keep = () => state.saveDraft(mission.id, 'selected', [...selected]);
   const msg = feedback();
   const lines = mission.letter.map((line, i) => {
-    const btn = el('button', { type: 'button', class: 'letter-line', 'aria-pressed': 'false' },
+    const btn = el('button', { type: 'button', class: 'letter-line', 'aria-pressed': String(selected.has(line.id)) },
       el('span', { class: 'line-no' }, String(i + 1)), el('span', {}, line.text));
     btn.addEventListener('click', () => {
       if (selected.has(line.id)) selected.delete(line.id); else selected.add(line.id);
-      btn.setAttribute('aria-pressed', String(selected.has(line.id)));
+      btn.setAttribute('aria-pressed', String(selected.has(line.id))); keep();
       btn.classList.toggle('flagged', selected.has(line.id));
     });
+    btn.classList.toggle('flagged', selected.has(line.id));
     return btn;
   });
   const expected = mission.letter.filter((l) => l.wrong).map((l) => l.id);

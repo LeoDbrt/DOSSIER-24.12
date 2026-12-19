@@ -39,7 +39,10 @@ export async function mountMissions(container, { chapter, player, state }) {
   clear(container);
   const audioPlayer = createAudioPlayer();
   const cleanups = [() => audioPlayer.stop()];
-  const list = missionsFor(player.id, chapter);
+  // Mission « en plus » d'un joueur parti : invisible tant que l'organisateur n'a pas fait scanner le QR de remplacement.
+  const hiddenSubstitute = (m) => Boolean(m.substituteFor) && !m.unlockWord && !state.isMissionDone(m.id)
+    && !state.isSubstituteUnlocked(m.id) && !state.isSubstituteRevealed(m.substituteFor);
+  const list = missionsFor(player.id, chapter).filter((m) => !hiddenSubstitute(m));
   if (list.length === 0) container.append(el('p', { class: 'muted' }, 'Rien à faire ici pour le moment. Écoute les autres !'));
   async function mountOne(mission, card) {
     clear(card);
@@ -61,9 +64,19 @@ export async function mountMissions(container, { chapter, player, state }) {
         clear(card); const r = el('div'); card.append(r); renderReward(r, mission);
         if (result.afterReward) result.afterReward(card);
       };
+      // Champs de texte : ce que le joueur a déjà écrit revient après un rechargement (le brouillon part à la réussite).
+      const restoreInputs = () => {
+        const fields = [...body.querySelectorAll('input[type="text"], input[type="tel"], input:not([type])')];
+        const saved = state.draft(mission.id, 'inputs', []);
+        fields.forEach((f, i) => {
+          if (typeof saved[i] === 'string' && !f.value) f.value = saved[i];
+          f.addEventListener('input', () => state.saveDraft(mission.id, 'inputs', fields.map((x) => x.value)));
+        });
+      };
       const cleanup = mod.mount(body, { mission, state, player, audio: audioPlayer, done,
         askQuit: (target, onContinue) => mountQuitChoice(target, { player, state, onContinue }) });
       if (typeof cleanup === 'function') cleanups.push(cleanup);
+      restoreInputs();
       if (mission.player === 'charly') openTuto();
     } catch (err) {
       console.error(`Mission ${mission.id} : chargement impossible`, err);

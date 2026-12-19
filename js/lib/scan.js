@@ -13,7 +13,7 @@ export function resolveScan(text, currentHref) {
     && directory(target.pathname) === directory(here.pathname) && target.pathname.endsWith('/detective.html');
   if (!sameSite) return refuse();
   const link = parseLink(target.href);
-  if (!link.playerId && !link.chapter && !link.final) return refuse();
+  if (!link.playerId && !link.chapter && !link.final && !link.substitute) return refuse();
   return { ok: true, url: target.href };
 }
 

@@ -97,7 +97,11 @@ test('terminal : la complétion avec Tab', () => {
   assert.deepEqual(sh.complete('cat M').options, []);
   assert.equal(sh.complete('cd /at').line, 'cd /atelier/');
   assert.ok(sh.complete('ls -a .b').options.length >= 2);
-  assert.equal(sh.complete('wh').line, 'whoami ');
+  // Tab ne complète jamais une commande, ni après un | ou un ;
+  assert.deepEqual(sh.complete('wh'), { line: 'wh', options: [], base: '' });
+  assert.equal(sh.complete('ca').line, 'ca');
+  assert.equal(sh.complete('ls | gr').line, 'ls | gr');
+  assert.equal(sh.complete('ls; ca').options.length, 0);
 });
 
 // ---- l'énigme elle-même ----
@@ -117,6 +121,11 @@ test('énigme : le message peut aussi être lu par grep -r, head, tail ou un che
     const sh = shell();
     assert.ok(sh.exec(cmd).found, cmd);
   }
+});
+test('énigme : l’historique du terminal ne contient pas le chemin de la solution', () => {
+  const sh = shell();
+  const history = text(sh.exec('cat .bash_history'));
+  for (const spoil of ['atelier', 'hiver', 'decembre', 'message_de_pompon', 'plan.txt']) assert.ok(!history.includes(spoil), spoil);
 });
 test('énigme : find, ls et les autres fichiers ne déclenchent pas la réussite', () => {
   const sh = shell();
