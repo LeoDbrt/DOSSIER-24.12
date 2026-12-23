@@ -23,6 +23,7 @@ import { SUSPECTS, EVIDENCES } from '../../data/suspects.js';
 import { mountStage, STAGE_W, STAGE_H } from '../lib/stage.js';
 import { consumeReset } from '../lib/reset.js';
 import { mountIntro, introWanted } from '../ui/intro.js';
+import { mountDialogue, preloadVoices } from '../ui/dialogue.js';
 
 const REGISTRY_SYMBOLS = MISSIONS.filter((m) => m.chapter === 1).map((m) => m.symbol);
 const DECOYS = ['candle', 'candy', 'sled', 'mitten', 'moon'];
@@ -98,7 +99,8 @@ export function bootTv(win = window) {
           el('h1', {}, 'Le Grand Jeu de Noël'),
           el('p', { class: 'sub' }, 'Chaque détective scanne son code avec son téléphone ou sa tablette.'),
           el('button', { type: 'button', class: 'big-btn', onclick: () => { view = 'play'; chapter = 1; save(); render(); } }, 'Commencer l’enquête'),
-          el('button', { type: 'button', class: 'replay-intro', onclick: () => playIntro() }, 'Revoir l’introduction'))),
+          el('button', { type: 'button', class: 'replay-intro', onclick: () => playIntro() }, 'Revoir l’introduction'),
+          el('button', { type: 'button', class: 'replay-intro', onclick: () => playDialogue() }, 'Revoir le message du Père Noël'))),
       el('div', { class: 'wall-grid' }, PLAYERS.map((p) => {
         const qr = el('div', { class: 'qr' });
         queueMicrotask(() => renderQr(qr, buildPlayerLink(base, p.id), 240));
@@ -368,7 +370,13 @@ export function bootTv(win = window) {
   // Petit film d'introduction (sans parole) : joué sur l'accueil au premier lancement, puis à la demande.
   function playIntro() {
     clear(app);
-    mountIntro(win, app, { onDone: () => { store.set('tv.introSeen', true); render(); } });
+    preloadVoices(win); // la voix du Père Noël se charge pendant le film
+    mountIntro(win, app, { onDone: () => { store.set('tv.introSeen', true); playDialogue(); } });
+  }
+  // Puis le Père Noël explique l'histoire et les règles, avant les QR codes. Il parle même quand le film est sauté.
+  function playDialogue() {
+    clear(app);
+    mountDialogue(win, app, { onDone: () => { store.set('tv.santaSeen', true); render(); } });
   }
 
   win.document.addEventListener('keydown', (e) => {
@@ -384,5 +392,6 @@ export function bootTv(win = window) {
   } catch { /* adresse illisible : on garde le comportement normal */ }
   const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   if (view === 'wall' && !jump && introWanted({ seen: store.get('tv.introSeen', false), forced, reducedMotion })) playIntro();
+  else if (view === 'wall' && !jump && !store.get('tv.santaSeen', false)) playDialogue();
   else render();
 }

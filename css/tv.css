@@ -209,3 +209,41 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .moment-veil p { margin: 0; font-size: 2.2rem; line-height: 1.35; max-width: 56rem; }
 .moment-veil.leaving { opacity: 0; transition: opacity .5s; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .moment-veil { animation: none; } }
+
+/* Dialogue du Père Noël : personnage à gauche, image à droite, bulle en bas. */
+.say { position: absolute; inset: 0; overflow: hidden; background: var(--bg2); cursor: pointer; user-select: none; }
+.say::before { content: ""; position: absolute; left: 380px; top: -420px; width: 1500px; height: 1500px; border-radius: 50%; background: var(--bg); }
+.say-hill { position: absolute; left: -200px; right: -200px; bottom: -620px; height: 1000px; border-radius: 50%; background: var(--pale); }
+.say-santa { position: absolute; left: 90px; bottom: 250px; width: 700px; height: 788px; transition: transform .5s ease-out; animation: say-breathe 4s ease-in-out infinite; transform-origin: 50% 100%; }
+.santa-svg { display: block; width: 100%; height: 100%; }
+.santa-svg .eyes { transform-box: fill-box; transform-origin: center; animation: say-blink 4.6s infinite; }
+.santa-svg .mouth { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(.75); transition: transform .15s; }
+.talking .santa-svg .mouth { animation: say-talk .34s ease-in-out infinite alternate; }
+.say-prop { position: absolute; left: 960px; top: 80px; width: 780px; height: 580px; display: grid; place-items: center; }
+.say-draw { width: 720px; height: 560px; border-radius: 72px; background: var(--cream); box-shadow: var(--shadow-card); display: grid; place-items: center; animation: say-pop .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+.say-draw svg { width: 560px; height: 452px; display: block; }
+.say.solo .say-santa { transform: translateX(520px); }
+.say-bubble { position: absolute; left: 120px; right: 120px; bottom: 56px; min-height: 332px; box-sizing: border-box; padding: 58px 72px 34px; background: #fff; color: var(--ink); border-radius: 64px; box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.say-name { position: absolute; left: 64px; top: -34px; padding: 10px 34px; font-family: var(--font-title); font-size: 34px; font-weight: 700; color: var(--cream); background: var(--red); border-radius: var(--pill); }
+.say-text { margin: 0; font-family: var(--font-title); font-size: 54px; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+.say-rest { visibility: hidden; }
+.say-foot { display: flex; align-items: center; gap: 28px; }
+.say-dots { display: flex; gap: 12px; margin-right: auto; }
+.say-dots i { width: 16px; height: 16px; border-radius: 50%; background: var(--line); }
+.say-dots i.past { background: var(--green); } .say-dots i.on { background: var(--gold); width: 44px; border-radius: 8px; }
+.say-back { font: inherit; font-size: 1.3rem; font-weight: 600; color: var(--ink-soft); background: none; border: 0; padding: 14px 20px; cursor: pointer; }
+.say-back[hidden] { display: none; }
+.intro-skip.say-skip { top: 40px; right: 48px; bottom: auto; }
+.say-names { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; max-width: 760px; }
+.say-names li { padding: 18px 48px; font-family: var(--font-title); font-size: 60px; font-weight: 700; color: var(--ink); background: var(--gold); border-radius: var(--pill); animation: say-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+.say .gone { animation: say-gone .5s ease-in forwards; transform-box: fill-box; transform-origin: center; }
+.say .tap, .say .slot { transform-box: fill-box; transform-origin: center; animation: say-pop .4s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes say-breathe { 50% { scale: 1 1.012; } }
+@keyframes say-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
+@keyframes say-talk { from { transform: scaleY(.35); } to { transform: scaleY(1.1); } }
+@keyframes say-pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes say-gone { to { opacity: 0; transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .say *, .say-santa { animation: none !important; transition: none; } .say .gone { display: none; } }
+.say.waiting .say-next { animation: say-call 1.2s ease-in-out infinite alternate; }
+@keyframes say-call { to { transform: scale(1.07); } }

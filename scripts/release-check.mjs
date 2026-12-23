@@ -4,6 +4,7 @@ import { join, extname } from 'node:path';
 import { MISSIONS } from '../data/missions.js';
 import { IMAGES, IMAGES_PORTRAIT, AUDIO } from '../data/assets.js';
 import { VOICE_BUTTONS } from '../data/voices.js';
+import { SANTA_LINES } from '../data/dialogue.js';
 
 const problems = [];
 for (const m of MISSIONS) if (m.draft) problems.push(`mission en brouillon : ${m.id}`);
@@ -11,6 +12,7 @@ for (const m of MISSIONS) if (m.draft) problems.push(`mission en brouillon : ${m
 for (const [id, path] of Object.entries(VOICE_BUTTONS ? { ...IMAGES, ...IMAGES_PORTRAIT, ...AUDIO } : { ...IMAGES, ...IMAGES_PORTRAIT })) {
   if (!existsSync(path)) problems.push(`fichier manquant : ${path} (${id})`);
 }
+for (const { audio } of SANTA_LINES) if (audio && !existsSync(audio)) problems.push(`fichier manquant : ${audio} (voix du Père Noël)`);
 
 const emoji = /\p{Extended_Pictographic}/u;
 function walk(dir) {
