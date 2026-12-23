@@ -357,7 +357,7 @@ export function bootTv(win = window) {
 
   // Pompon démasqué : il avoue avec sa voix, puis on passe aux trois derniers cadeaux.
   function playConfession() {
-    music.stop(); clear(app);
+    music.stop(3); clear(app); // la musique s'efface lentement sous les grelots
     talking = mountDialogue(win, app, { sfx, who: POMPON, onDone: () => { talking = null; setVerdict('gifts', 'Trois cadeaux à retrouver !'); } });
   }
 

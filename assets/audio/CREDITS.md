@@ -11,6 +11,6 @@ Tous ces sons viennent de pixabay.com. Ils ont été recoupés, adoucis et mixé
 - Code juste : « Correct », chrisiex1 (156911)
 - Code faux : « Wrong Answer », Universfield (126515)
 - Chapitre réussi : « Festive Chime », DRAGON-STUDIO (439612)
-- Coupable démasqué : « Tada Fanfare A », freesound_community (6313)
+- Coupable démasqué : les grelots et « Magic Twinkle » ci-dessus, mélangés
 
 Les voix du Père Noël (santa-01 à santa-10) et de Pompon (pompon-01 à pompon-09) ont été générées par Léo avec ElevenLabs.

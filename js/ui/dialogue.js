@@ -6,6 +6,7 @@ import { SILENT } from './sfx.js';
 import { SANTA_SVG } from './santa.js';
 import { POMPON_SVG } from './pompon.js';
 import { SANTA_NAME, SANTA_LINES, POMPON_NAME, POMPON_LINES } from '../../data/dialogue.js';
+import { MOUTHS, MOUTH_S } from '../../data/mouths.js';
 import { PLAYERS } from '../../data/players.js';
 
 export const CHAR_MS = 32;
@@ -26,8 +27,9 @@ export function typedAt(voice, t) {
   }
   return done;
 }
-// La bouche bouge pendant les mots, les rires et les soupirs ; elle se ferme pendant les silences.
-export const speaksAt = (voice, t) => voice.some(([from, to]) => t >= from && t < to);
+// Forme de la bouche à la seconde t (0 fermée … 3 grande ouverte, 4 arrondie), calculée d'avance sur la voix. Un rien d'avance sur le son :
+// c'est ce que l'œil attend.
+export const mouthAt = (audio, t) => Number(MOUTHS[audio.match(/([a-z]+-\d+)\.mp3$/)?.[1]]?.[Math.floor((t + 0.03) / MOUTH_S)] ?? 0);
 
 // Les voix sont chargées une seule fois, à l'avance (pendant le petit film), pour partir sans attendre.
 // Chaque fichier est téléchargé en entier avant de créer le lecteur : dix lecteurs branchés directement sur les fichiers
@@ -135,7 +137,10 @@ export function mountDialogue(win, container, { who = SANTA, onDone = () => {}, 
   let sound = null; let turn = 0;
   const arm = setTimeout(() => { ready = true; }, 350); // un double-clic sur « Passer » du film ne saute pas la première bulle
 
-  const quiet = () => { turn += 1; clearInterval(timer); if (sound) { sound.pause(); sound = null; } root.classList.remove('talking'); };
+  const mouths = [...santa.querySelectorAll('[data-m]')]; let lips = -1;
+  const mouth = (m) => { if (m === lips) return; lips = m; for (const g of mouths) g.style.display = Number(g.dataset.m) === m ? 'inline' : 'none'; };
+  mouth(0);
+  const quiet = () => { turn += 1; clearInterval(timer); if (sound) { sound.pause(); sound = null; } mouth(0); };
   const write = (n) => { const t = typo(script.line().text); shown.textContent = t.slice(0, n); rest.textContent = t.slice(n); };
   const showAll = () => { script.finishTyping(); write(Infinity); };
 
@@ -143,11 +148,12 @@ export function mountDialogue(win, container, { who = SANTA, onDone = () => {}, 
   const typeAlone = () => {
     clearInterval(timer);
     if (script.typed || reduced) { showAll(); return; }
-    let n = 0; root.classList.add('talking'); write(0);
+    let n = 0; write(0);
     timer = setInterval(() => {
       n += 1;
       if (!script.typed) write(n);
-      if (script.typed || n >= script.line().text.length) { clearInterval(timer); root.classList.remove('talking'); showAll(); }
+      if (n % 3 === 0) mouth(/[\s.,…!?:]/.test(script.line().text[n] ?? ' ') ? 0 : [1, 2, 3, 2, 4][(n / 3) % 5]); // sans voix : bouche au rythme des lettres
+      if (script.typed || n >= script.line().text.length) { clearInterval(timer); mouth(0); showAll(); }
     }, CHAR_MS);
   };
   // Nappe très douce pendant tout le message : la voix ne surgit jamais d'un silence complet.
@@ -167,8 +173,8 @@ export function mountDialogue(win, container, { who = SANTA, onDone = () => {}, 
       const follow = () => {
         while (cues.length && clip.currentTime >= cues[0]) { cues.shift(); sfx.play('twinkle', { gain: 0.45 }); }
         if (!script.typed) write(typedAt(voice, clip.currentTime));
-        root.classList.toggle('talking', !clip.paused && speaksAt(voice, clip.currentTime));
-        if (clip.ended) { clearInterval(timer); showAll(); }
+        mouth(clip.paused ? 0 : mouthAt(audio, clip.currentTime));
+        if (clip.ended) { clearInterval(timer); mouth(0); showAll(); }
       };
       clip.play().then(() => { if (mine === turn) timer = setInterval(follow, 40); }, (err) => {
         if (mine !== turn) return;

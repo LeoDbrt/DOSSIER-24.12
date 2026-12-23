@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { createScript, typedAt, speaksAt } from '../js/ui/dialogue.js';
+import { createScript, typedAt, mouthAt } from '../js/ui/dialogue.js';
 import { SANTA_LINES, POMPON_LINES } from '../data/dialogue.js';
+import { MOUTHS, MOUTH_S } from '../data/mouths.js';
+import { SANTA_SVG } from '../js/ui/santa.js';
+import { POMPON_SVG } from '../js/ui/pompon.js';
 import { SUSPECTS } from '../data/suspects.js';
 import { PLAYERS } from '../data/players.js';
 
@@ -41,8 +44,17 @@ test('voix : chaque bulle a son fichier, et les bouts de phrase redonnent exacte
 test('voix : le texte avance avec le son, s’arrête pendant les silences', () => {
   const v = [[1, 2, 'abcd'], [2.2, 2.6, ''], [3, 4, 'efgh']];
   assert.equal(typedAt(v, 0), 0); assert.equal(typedAt(v, 1.5), 2); assert.equal(typedAt(v, 2.8), 5); assert.equal(typedAt(v, 3.5), 7);
-  assert.equal(speaksAt(v, 0.5), false); assert.equal(speaksAt(v, 2.4), true); assert.equal(speaksAt(v, 2.8), false);
 });
 test('aveux de Pompon : bulles courtes, sans emoji', () => {
   for (const { text } of POMPON_LINES) { assert.ok(text.length <= 105, text); assert.ok(!/\p{Extended_Pictographic}/u.test(text), text); }
+});
+test('bouche : chaque voix a ses formes, sur toute sa durée, et chaque personnage a les cinq dessins', () => {
+  for (const { audio, voice } of [...SANTA_LINES, ...POMPON_LINES]) {
+    const shapes = MOUTHS[audio.match(/([a-z]+-\d+)\.mp3/)[1]];
+    assert.match(shapes, /^[0-4]+$/, audio);
+    assert.ok(shapes.length * MOUTH_S >= voice.at(-1)[1], audio);
+    assert.ok(new Set(shapes).size >= 3, `${audio} : bouche trop monotone`);
+    assert.equal(mouthAt(audio, 999), 0, 'fermée après la fin');
+  }
+  for (const svg of [SANTA_SVG, POMPON_SVG]) for (const m of [0, 1, 2, 3, 4]) assert.ok(svg.includes(`data-m="${m}"`), m);
 });

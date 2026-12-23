@@ -206,8 +206,8 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .say-santa { position: absolute; left: 90px; bottom: 250px; width: 700px; height: 788px; transition: transform .5s ease-out; animation: say-breathe 4s ease-in-out infinite; transform-origin: 50% 100%; }
 .talker-svg { display: block; width: 100%; height: 100%; }
 .talker-svg .eyes { transform-box: fill-box; transform-origin: center; animation: say-blink 4.6s infinite; }
-.talker-svg .mouth { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(.75); transition: transform .15s; }
-.talking .talker-svg .mouth { animation: say-talk .34s ease-in-out infinite alternate; }
+/* Bouche : cinq dessins, un seul visible (js/ui/dialogue.js). */
+.talker-svg [data-m] { display: none; }
 .say-prop { position: absolute; left: 960px; top: 80px; width: 780px; height: 580px; display: grid; place-items: center; }
 .say-draw { width: 720px; height: 560px; border-radius: 72px; background: var(--cream); box-shadow: var(--shadow-card); display: grid; place-items: center; animation: say-pop .45s cubic-bezier(.3, 1.4, .5, 1) both; }
 .say-draw svg { width: 560px; height: 452px; display: block; }
@@ -230,7 +230,6 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .say .tap, .say .slot { transform-box: fill-box; transform-origin: center; animation: say-pop .4s cubic-bezier(.3, 1.4, .5, 1) both; }
 @keyframes say-breathe { 50% { scale: 1 1.012; } }
 @keyframes say-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
-@keyframes say-talk { from { transform: scaleY(.35); } to { transform: scaleY(1.1); } }
 @keyframes say-pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 @keyframes say-gone { to { opacity: 0; transform: scale(.4); } }
 @media (prefers-reduced-motion: reduce) { .say *, .say-santa { animation: none !important; transition: none; } .say .gone { display: none; } }

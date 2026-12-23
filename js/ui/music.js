@@ -2,7 +2,7 @@
 // Elle se tait pendant le film et le message du Père Noël, et s'efface un instant quand un autre son passe.
 // Touche M ou bouton « Musique » : pour les missions où Johan et Lou doivent écouter leur téléphone.
 export const LEVEL = 0.6;
-export const DUCKED = 0.2;
+export const DUCKED = 0.38;
 const FADE_IN = 4;
 
 export function createMusic(sfx, store, { every = 1000 } = {}) {
