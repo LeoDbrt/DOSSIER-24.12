@@ -18,8 +18,6 @@ export const IMAGES = {
   'scene-hideout-terry': 'assets/img/photos/terry-horizontal.jpg',
   'scene-hideout-celine': 'assets/img/photos/celine-horizontal.jpg',
   'scene-hideout-johan': 'assets/img/photos/johan-horizontal.jpg',
-  'scene-bonus-1': 'assets/img/scenes/bonus-1.svg',
-  'scene-bonus-2': 'assets/img/scenes/bonus-2.svg',
   'scene-workshop': 'assets/img/scenes/workshop.svg',
   'scene-north-map': 'assets/img/scenes/north-map.svg',
   'scene-sapin': 'assets/img/scenes/sapin.svg',

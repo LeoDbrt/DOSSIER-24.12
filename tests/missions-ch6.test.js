@@ -105,8 +105,7 @@ test('aveux de Pompon : ils commencent par son nom et ne révèlent aucune cache
 });
 
 test('atelier secret : deux cadeaux bonus avec image connue, et le code de la porte est à 4 chiffres', () => {
-  assert.equal(CAVE.gifts.length, 2);
-  for (const g of CAVE.gifts) { assert.ok(g.image in IMAGES); assert.ok(existsSync(IMAGES[g.image])); assert.ok(g.text.length > 20); assert.ok(!emoji.test(g.text)); }
+  assert.equal(CAVE.gifts, undefined, 'aucune image de cachette au sous-sol');
   assert.ok(CAVE.title.length > 5 && CAVE.welcome.length > 20 && CAVE.goodbye.length > 10);
   assert.ok(existsSync('js/ui/cave.js'));
 });

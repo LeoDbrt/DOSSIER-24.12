@@ -8,9 +8,6 @@ export function mountCave(app, { state } = {}) {
     el('h1', {}, CAVE.title),
     el('img', { class: 'cave-banner', src: img('scene-workshop'), alt: '' }),
     el('p', { class: 'cave-welcome' }, CAVE.welcome),
-    el('div', { class: 'cave-gifts' }, CAVE.gifts.map((g, i) => el('figure', { class: 'cave-gift', 'data-gift': g.id },
-      el('img', { src: img(g.image), alt: '' }),
-      el('figcaption', {}, el('strong', {}, `Cadeau bonus ${i + 1}`), el('span', {}, g.text))))),
     el('p', { class: 'cave-goodbye' }, CAVE.goodbye)));
   state?.completeMission?.('cave-open');
 }

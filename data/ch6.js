@@ -72,13 +72,9 @@ export const MASTERMIND = {
   lost: 'Pompon a remélangé tous les flacons. Une nouvelle combinaison t’attend : recommence !',
 };
 
-// Écran final : les deux cadeaux bonus, partagés. Les cachettes (images) sont provisoires.
+// Écran final : les deux cadeaux bonus, partagés. Aucune image de cachette : les joueurs fouillent le sous-sol.
 export const CAVE = {
   title: 'L’atelier secret de Pompon',
   welcome: 'Voici l’atelier secret de Pompon, là où il préparait ses surprises. Cherchez bien : deux cadeaux vous attendent.',
-  gifts: [
-    { id: 'bonus-1', image: 'scene-bonus-1', text: 'Premier cadeau pour toute la famille. Regardez bien l’image : il est caché là.' },
-    { id: 'bonus-2', image: 'scene-bonus-2', text: 'Deuxième cadeau pour toute la famille. Regardez bien l’image : il est caché là.' },
-  ],
   goodbye: 'Joyeux Noël à vous cinq ! Merci d’avoir sauvé les cadeaux.',
 };
