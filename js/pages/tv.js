@@ -186,15 +186,13 @@ export function bootTv(win = window) {
     const found = board.discovered();
     // Les preuves sont rappelées sans dire vers qui elles pointent : c'est aux joueurs de raisonner.
     const recap = CHAPTER_PROOFS[5].filter((id) => found.includes(id)).map((id) => EVIDENCE_LABEL[id]);
-    let chosen = null; let waiting = false;
+    let chosen = null;
     const message = el('p', { class: 'verdict-msg', role: 'alert' });
     const go = el('button', { type: 'button', class: 'big-btn accuse-go', disabled: 'true' }, 'J’accuse !');
     const cards = ACCUSATION.options.map((id) => {
       const s = SUSPECTS.find((x) => x.id === id);
       const card = el('button', { type: 'button', class: 'accuse-card', 'data-suspect': id, 'aria-pressed': 'false',
         onclick: () => {
-          if (waiting) return;
-          sfx.play('key');
           chosen = id; message.textContent = ''; go.disabled = false; go.removeAttribute('disabled');
           for (const c of cards) { const on = c.dataset.suspect === id; c.classList.toggle('chosen', on); c.setAttribute('aria-pressed', String(on)); }
         } },
@@ -203,24 +201,16 @@ export function bootTv(win = window) {
       return card;
     });
     go.addEventListener('click', () => {
-      if (!chosen || waiting) return;
-      const answer = () => {
-        waiting = false; panel.classList.remove('suspense');
-        if (acceptCode('accuse', { id: chosen }).ok) {
-          board.discover('accusation');
-          sfx.play('reveal');
-          setVerdict('solved', 'Le coupable est démasqué !');
-        } else {
-          sfx.play('wrong');
-          message.textContent = ACCUSATION.wrong[chosen] ?? 'Ce n’est pas lui. Relisez vos preuves.';
-          message.className = 'verdict-msg ko';
-        }
-      };
-      // Roulement de tambour avant la réponse. Sans son, la réponse vient tout de suite.
-      if (!sfx.play('roll')) { answer(); return; }
-      waiting = true; message.textContent = ''; panel.classList.add('suspense');
-      const timer = setTimeout(answer, 1750);
-      stopKeypad = () => clearTimeout(timer); // si le meneur change d'écran pendant le roulement
+      if (!chosen) return;
+      if (acceptCode('accuse', { id: chosen }).ok) {
+        board.discover('accusation');
+        sfx.play('reveal');
+        setVerdict('solved', 'Le coupable est démasqué !');
+      } else {
+        sfx.play('wrong');
+        message.textContent = ACCUSATION.wrong[chosen] ?? 'Ce n’est pas lui. Relisez vos preuves.';
+        message.className = 'verdict-msg ko';
+      }
     });
     panel.append(el('h2', {}, ACCUSATION.title), el('p', { class: 'help' }, ACCUSATION.intro),
       el('ul', { class: 'marks recap' }, recap.map((m) => el('li', {}, m))),
@@ -234,7 +224,7 @@ export function bootTv(win = window) {
     const skip = el('button', { type: 'button', class: 'confess-skip' }, 'Passer');
     const stage = el('div', { class: 'confess-stage' }, line, dots);
     panel.append(el('h2', {}, CASE_CLOSED.title),
-      el('div', { class: 'confess' }, el('img', { class: 'confess-img', src: img('silhouette-pompon'), alt: '' }), stage), next, skip);
+      el('div', { class: 'confess' }, el('img', { class: 'confess-img', src: img('scene-pompon'), alt: 'Pompon, le lutin farceur, un cadeau sous le bras' }), stage), next, skip);
     next.addEventListener('click', () => setVerdict('gifts', 'Trois cadeaux à retrouver !'));
     let timers = [], index = -1;
     stopKeypad = () => { timers.forEach(clearTimeout); timers = []; };
@@ -338,7 +328,7 @@ export function bootTv(win = window) {
     return true;
   }
 
-  const soundLabel = () => (sfx.muted() ? 'Bruitages : non' : 'Bruitages : oui');
+  const soundLabel = () => (sfx.muted() ? 'Sons : non' : 'Sons : oui');
   const soundButton = () => {
     const b = el('button', { type: 'button', onclick: () => { sfx.toggle(); b.textContent = soundLabel(); sfx.play('right'); b.blur(); } }, soundLabel());
     return b;
@@ -408,7 +398,7 @@ export function bootTv(win = window) {
     sfx.preload(); preloadVoices(win);
     if (win.navigator.userActivation?.hasBeenActive === true) { next(); return; }
     let gone = false;
-    const go = () => { if (gone) return; gone = true; win.removeEventListener('keydown', onKey); sfx.unlock().then(next); };
+    const go = () => { if (gone) return; gone = true; win.removeEventListener('keydown', onKey); Promise.all([sfx.unlock(), sfx.ready('film')]).then(next); };
     const onKey = (e) => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); go(); } };
     win.addEventListener('keydown', onKey);
     clear(app).append(el('main', { class: 'door', onclick: go },

@@ -1,21 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { SFX_NAMES, sfxPath, SILENT, createSfx } from '../js/ui/sfx.js';
-import { INTRO_CUES, INTRO_DURATION, TIMELINE, windAt } from '../js/ui/intro.js';
+import { FIRST_STEP, STEP_S, footPhase, TIMELINE } from '../js/ui/intro.js';
 
-test('bruitages : tous les fichiers existent', () => {
+test('sons : tous les fichiers existent, et leurs auteurs sont cités', () => {
   for (const n of SFX_NAMES) assert.ok(existsSync(sfxPath(n)), n);
+  assert.match(readFileSync('assets/audio/CREDITS.md', 'utf8'), /pixabay/);
 });
-test('film : chaque son est connu, tombe pendant le film, et un souffle accompagne chacun des 7 cadeaux', () => {
-  for (const c of INTRO_CUES) { assert.ok(SFX_NAMES.includes(c.name), c.name); assert.ok(c.t > 0 && c.t < INTRO_DURATION && c.gain > 0, `${c.name} ${c.t}`); }
-  assert.deepEqual(INTRO_CUES.filter((c) => c.name === 'poof').map((c) => c.t), [0, 1, 2, 3, 4, 5, 6].map(TIMELINE.vanish));
-  for (const c of INTRO_CUES.filter((x) => x.name === 'step')) assert.ok(c.t >= TIMELINE.walk[0] && c.t <= TIMELINE.walk[1], c.t);
+test('film : un pied touche la neige à chaque pas de la bande-son, pendant que le lutin marche', () => {
+  for (let i = 0; i < 14; i++) {
+    const t = FIRST_STEP + i * STEP_S;
+    assert.ok(Math.abs(Math.sin(footPhase(t))) < 1e-9, t);
+    assert.ok(t >= TIMELINE.walk[0] && t <= TIMELINE.walk[1], t);
+  }
 });
-test('film : le vent est plus fort dehors que dedans, et se tait pour le titre', () => {
-  assert.ok(windAt(3) > windAt(10) && windAt(19) > windAt(10)); assert.equal(windAt(27), 0);
-});
-test('bruitages : sans audio dans le navigateur, le jeu continue en silence', () => {
+test('sons : sans audio dans le navigateur, le jeu continue en silence', () => {
   assert.equal(createSfx({}, { get: () => false }), SILENT);
-  assert.equal(SILENT.play('key'), false); SILENT.loop('wind').level(1); SILENT.loop('wind').stop();
+  assert.equal(SILENT.play('right'), false); assert.equal(SILENT.track('film'), null);
 });

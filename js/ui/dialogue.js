@@ -96,10 +96,6 @@ function propNode(name, at) {
   return box;
 }
 
-// Bruitage de chaque élément qui bouge dans l'image, discret : la voix doit rester devant. (gamme montante pour les prénoms)
-const PROP_SOUNDS = { gifts: ['poof', 0.3, [1, 1.12, 0.94, 1.19, 1.06, 1.26, 0.89]], tv: ['key', 0.55, [1, 1.1, 1.2]],
-  symbols: ['pop', 0.4, [0.9, 1, 1.1, 1.2, 1.3]], names: ['ting', 0.35, [1, 1.125, 1.25, 1.5, 1.667]] };
-
 // Affiche le dialogue dans `container`. onDone() est appelé après la dernière bulle ou avec « Passer » (Échap).
 export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = () => {}, sfx = SILENT } = {}) {
   const script = createScript(lines);
@@ -139,8 +135,11 @@ export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = ()
       if (script.typed || n >= script.line().text.length) { clearInterval(timer); root.classList.remove('talking'); showAll(); }
     }, CHAR_MS);
   };
+  // Nappe très douce pendant tout le message : la voix ne surgit jamais d'un silence complet.
+  let bed = null;
   const speak = () => {
     quiet();
+    bed ??= sfx.track('bed', { loop: true, gain: 0.9, fadeIn: 2.5 });
     const mine = turn; const { audio, voice } = script.line();
     if (script.typed || reduced) showAll(); else write(0); // la fin du texte est invisible mais déjà placée : les mots ne sautent pas de ligne
     if (!audio || !voice || !clips.has(audio)) { typeAlone(); return; }
@@ -148,9 +147,10 @@ export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = ()
       if (mine !== turn) return;
       if (!clip) { typeAlone(); return; }
       sound = clip; clip.currentTime = 0;
-      const cues = [...(script.line().at ?? [])]; const [name, gain, rates] = PROP_SOUNDS[script.line().prop] ?? [];
+      // Un scintillement discret, un cadeau sur deux, quand ils s'effacent. Les autres images apparaissent sans bruit : la voix reste devant.
+      const cues = script.line().prop === 'gifts' ? (script.line().at ?? []).filter((_, i) => i % 2 === 0) : [];
       const follow = () => {
-        while (cues.length && clip.currentTime >= cues[0]) { cues.shift(); if (name) sfx.play(name, { gain, rate: rates[rates.length - cues.length - 1] ?? 1 }); }
+        while (cues.length && clip.currentTime >= cues[0]) { cues.shift(); sfx.play('twinkle', { gain: 0.45 }); }
         if (!script.typed) write(typedAt(voice, clip.currentTime));
         root.classList.toggle('talking', !clip.paused && speaksAt(voice, clip.currentTime));
         if (clip.ended) { clearInterval(timer); showAll(); }
@@ -171,14 +171,13 @@ export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = ()
     const line = script.line();
     prop.replaceChildren(...[propNode(line.prop, line.audio ? line.at : null)].filter(Boolean));
     root.classList.toggle('solo', !line.prop);
-    if (line.prop && line.prop !== 'names') sfx.play('pop', { gain: 0.5 });
     [...dots.children].forEach((d, i) => { d.className = i === script.index ? 'on' : i < script.index ? 'past' : ''; });
     back.hidden = script.index === 0;
     again.hidden = !line.audio;
     next.textContent = script.last ? 'C’est parti !' : 'Suivant';
     speak();
   };
-  const stop = () => { over = true; quiet(); clearTimeout(arm); win.removeEventListener('keydown', onKey); };
+  const stop = () => { over = true; quiet(); bed?.stop(2.5); clearTimeout(arm); win.removeEventListener('keydown', onKey); };
   const finish = () => { if (over) return; stop(); onDone(); };
   const forward = () => {
     if (over || !ready) return;

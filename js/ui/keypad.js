@@ -27,14 +27,12 @@ export function mountKeypad(container, { mode, symbols = [], max, submit, onOk =
   const settle = () => { clearTimeout(wipe); wipe = null; };
   const add = (v) => {
     settle(); const fresh = stale; stale = false;
-    const before = fresh ? [] : values;
     values = addAfterMiss(values, v, max, unique, fresh);
-    if (values.length > before.length) sfx.play('key', { rate: 1 + 0.06 * (values.length - 1) }); // la note monte à chaque case remplie
     message.textContent = '';
     draw();
   };
-  const erase = () => { if (values.length) sfx.play('erase'); settle(); stale = false; values = popValue(values); message.textContent = ''; draw(); };
-  const eraseAll = () => { if (values.length) sfx.play('erase', { rate: 0.8 }); settle(); stale = false; values = []; message.textContent = ''; draw(); };
+  const erase = () => { settle(); stale = false; values = popValue(values); message.textContent = ''; draw(); };
+  const eraseAll = () => { settle(); stale = false; values = []; message.textContent = ''; draw(); };
   const send = () => {
     settle();
     const result = submit(values);

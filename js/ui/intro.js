@@ -38,16 +38,11 @@ export const TIMELINE = {
   vanish: (i) => 11.6 + i * 0.5,   // le cadeau n° i disparaît (7 cadeaux : de 11,6 s à 14,6 s)
   walk: [16.5, 22.6],              // le lutin traverse la neige
 };
-// Bruitages du film, à la seconde près : { t, name, gain, rate }. Les pas tombent quand un pied du lutin touche la neige (t × 9 = n × π).
-export const INTRO_CUES = [
-  { t: 8.55, name: 'flick', gain: 0.8 }, { t: 9.65, name: 'flick', gain: 0.6, rate: 1.15 }, { t: 10.2, name: 'flick', gain: 0.8, rate: 0.9 }, { t: 10.65, name: 'dark', gain: 1 },
-  ...Array.from({ length: 7 }, (_, i) => ({ t: TIMELINE.vanish(i), name: 'poof', gain: 0.8, rate: [1, 1.12, 0.94, 1.19, 1.06, 1.26, 0.89][i] })),
-  ...Array.from({ length: 16 }, (_, i) => ({ t: ((49 + i) * Math.PI) / 9, name: 'step', gain: 0.95 - i * 0.05, rate: i % 2 ? 1.08 : 0.96 })),
-  { t: 23.9, name: 'title', gain: 0.9 },
-  ...Array.from({ length: 7 }, (_, i) => ({ t: 25.45 + i * 0.16, name: 'pop', gain: 0.45, rate: 0.9 + i * 0.07 })),
-];
-// Le vent : fort dehors, à peine audible dans le salon, puis il s'éteint avant le titre.
-export const windAt = (t) => keyframes(t, [[0, 0], [1, 0.9], [4.8, 0.9], [5.8, 0.18], [15.4, 0.18], [16.6, 0.8], [21.5, 0.8], [23.4, 0]]);
+// Un pied du lutin touche la neige toutes les STEP_S secondes à partir de FIRST_STEP : les pas de la bande-son (sfx-film.mp3) sont posés
+// exactement à ces instants. Changer une durée du film demande donc de refaire la bande-son.
+export const FIRST_STEP = 16.8;
+export const STEP_S = 0.42;
+export const footPhase = (t) => ((t - FIRST_STEP) / STEP_S) * Math.PI;
 
 export const GIFTS = [
   { x: 1000, y: 850, w: 120, h: 100, c: C.red, r: C.cream }, { x: 1125, y: 862, w: 100, h: 80, c: C.mint, r: C.gold },
@@ -251,7 +246,7 @@ function build(doc) {
       const open = prog(t, 16.0, 16.9);
       h.update(t, open);
       const sn = lin(t, TIMELINE.walk[0], TIMELINE.walk[1]);
-      const p = PATH(sn); const phase = t * 9;
+      const p = PATH(sn); const phase = footPhase(t);
       const bob = -Math.abs(Math.sin(phase)) * 6 * p.sc;
       lutin.setAttribute('transform', `translate(${p.x.toFixed(1)} ${(p.y + bob).toFixed(1)}) scale(${p.sc.toFixed(3)})`);
       legA.setAttribute('transform', `translate(-6 -48) rotate(${(Math.sin(phase) * 26).toFixed(1)})`);
@@ -317,24 +312,23 @@ export function mountIntro(win, container, { onDone = () => {}, autoplay = true,
   const skip = el('button', { type: 'button', class: 'intro-skip' }, 'Passer');
   const root = el('div', { class: 'intro', role: 'img', 'aria-label': 'Introduction : la nuit de Noël, les cadeaux disparaissent' }, svg, skip);
   container.append(root);
-  let raf = 0; let start = null; let over = false; let before = 0;
-  const wind = sfx.loop('wind');
+  let raf = 0; let start = null; let over = false; 
+  // La bande-son sert d'horloge : l'image la suit, donc rien ne se décale. Sans son, on se cale sur l'horloge du navigateur.
+  const sound = autoplay ? sfx.track('film') : null;
   const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(); } };
-  function stop() { over = true; wind.stop(); win.cancelAnimationFrame(raf); win.removeEventListener('keydown', onKey); }
-  function finish() { if (over) return; stop(); onDone(); }
+  function stop() { over = true; win.cancelAnimationFrame(raf); win.removeEventListener('keydown', onKey); }
+  // Film passé : la musique s'éteint en douceur. Film fini : on laisse mourir sa fin sous le message du Père Noël.
+  function finish(skipped = true) { if (over) return; stop(); if (skipped) sound?.stop(0.8); onDone(); }
   const tick = (now) => {
     if (over) return;
     if (start === null) start = now;
-    const t = (now - start) / 1000;
-    if (t >= INTRO_DURATION) { update(INTRO_DURATION - 0.001); finish(); return; }
-    // Si l'image a sauté (onglet caché), on ne rejoue pas d'un coup tous les sons manqués.
-    if (t - before < 0.5) for (const c of INTRO_CUES) if (c.t > before && c.t <= t) sfx.play(c.name, c);
-    wind.level(windAt(t)); before = t;
+    const t = sound ? sound.time() : (now - start) / 1000;
+    if (t >= INTRO_DURATION) { update(INTRO_DURATION - 0.001); finish(false); return; }
     update(t); raf = win.requestAnimationFrame(tick);
   };
-  skip.addEventListener('click', finish);
+  skip.addEventListener('click', () => finish());
   win.addEventListener('keydown', onKey);
   update(0);
   if (autoplay) raf = win.requestAnimationFrame(tick);
-  return { seek: update, stop: () => { stop(); root.remove(); } };
+  return { seek: update, stop: () => { stop(); sound?.stop(); root.remove(); } };
 }

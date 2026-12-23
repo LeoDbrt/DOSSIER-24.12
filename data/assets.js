@@ -23,6 +23,9 @@ export const IMAGES = {
   'scene-workshop': 'assets/img/scenes/workshop.svg',
   'scene-north-map': 'assets/img/scenes/north-map.svg',
   'scene-sapin': 'assets/img/scenes/sapin.svg',
+  // Pompon démasqué : montré seulement après la bonne accusation. Le petit dessin 'silhouette-pompon' (cartes imprimées, liste des suspects)
+  // ne change pas : sinon il se distinguerait des autres et trahirait le coupable.
+  'scene-pompon': 'assets/img/scenes/pompon-farceur.svg',
   'silhouette-sauveteur': 'assets/img/silhouettes/sauveteur.svg',
   'silhouette-popstar': 'assets/img/silhouettes/popstar.svg',
   'silhouette-technicien': 'assets/img/silhouettes/technicien.svg',
