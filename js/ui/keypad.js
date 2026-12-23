@@ -1,6 +1,7 @@
 // Clavier de l'écran commun : symboles (images) ou chiffres, souris et clavier physique.
 import { el, clear } from './dom.js';
 import { img } from '../../data/assets.js';
+import { SILENT } from './sfx.js';
 
 export const pushValue = (values, v, max, unique = false) =>
   (values.length >= max || (unique && values.includes(v)) ? values : [...values, v]);
@@ -9,7 +10,7 @@ export const popValue = (values) => values.slice(0, -1);
 export const addAfterMiss = (values, v, max, unique, stale) => pushValue(stale ? [] : values, v, max, unique);
 export const WRONG_CLEAR_MS = 2500;
 
-export function mountKeypad(container, { mode, symbols = [], max, submit, onOk = () => {}, unique = false }) {
+export function mountKeypad(container, { mode, symbols = [], max, submit, onOk = () => {}, unique = false, sfx = SILENT }) {
   let values = [];
   let stale = false; // vrai juste après un code refusé
   let wipe = null;
@@ -26,18 +27,21 @@ export function mountKeypad(container, { mode, symbols = [], max, submit, onOk =
   const settle = () => { clearTimeout(wipe); wipe = null; };
   const add = (v) => {
     settle(); const fresh = stale; stale = false;
+    const before = fresh ? [] : values;
     values = addAfterMiss(values, v, max, unique, fresh);
+    if (values.length > before.length) sfx.play('key', { rate: 1 + 0.06 * (values.length - 1) }); // la note monte à chaque case remplie
     message.textContent = '';
     draw();
   };
-  const erase = () => { settle(); stale = false; values = popValue(values); message.textContent = ''; draw(); };
-  const eraseAll = () => { settle(); stale = false; values = []; message.textContent = ''; draw(); };
+  const erase = () => { if (values.length) sfx.play('erase'); settle(); stale = false; values = popValue(values); message.textContent = ''; draw(); };
+  const eraseAll = () => { if (values.length) sfx.play('erase', { rate: 0.8 }); settle(); stale = false; values = []; message.textContent = ''; draw(); };
   const send = () => {
     settle();
     const result = submit(values);
     message.className = `kp-msg ${result.ok ? 'ok' : 'ko'}`;
     message.textContent = result.ok ? 'Bravo !' : (result.message ?? 'Pas tout à fait… essayez encore.');
     if (result.ok) { values = []; stale = false; draw(); onOk(result); return; }
+    sfx.play('wrong');
     // Code refusé : le message reste lisible, puis les cases se vident toutes seules.
     stale = true;
     wipe = setTimeout(() => { values = []; stale = false; wipe = null; draw(); }, WRONG_CLEAR_MS);

@@ -2,6 +2,7 @@
 // On avance au clic, avec Espace, Entrée ou la flèche droite ; jamais tout seul.
 // Un navigateur refuse de jouer un son tant que personne n'a touché la page : dans ce cas, le Père Noël attend un premier clic.
 import { el } from './dom.js';
+import { SILENT } from './sfx.js';
 import { SANTA_SVG } from './santa.js';
 import { SANTA_NAME, SANTA_LINES } from '../../data/dialogue.js';
 import { PLAYERS } from '../../data/players.js';
@@ -95,8 +96,12 @@ function propNode(name, at) {
   return box;
 }
 
+// Bruitage de chaque élément qui bouge dans l'image, discret : la voix doit rester devant. (gamme montante pour les prénoms)
+const PROP_SOUNDS = { gifts: ['poof', 0.3, [1, 1.12, 0.94, 1.19, 1.06, 1.26, 0.89]], tv: ['key', 0.55, [1, 1.1, 1.2]],
+  symbols: ['pop', 0.4, [0.9, 1, 1.1, 1.2, 1.3]], names: ['ting', 0.35, [1, 1.125, 1.25, 1.5, 1.667]] };
+
 // Affiche le dialogue dans `container`. onDone() est appelé après la dernière bulle ou avec « Passer » (Échap).
-export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = () => {} } = {}) {
+export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = () => {}, sfx = SILENT } = {}) {
   const script = createScript(lines);
   const reduced = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const santa = el('div', { class: 'say-santa' });
@@ -143,7 +148,9 @@ export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = ()
       if (mine !== turn) return;
       if (!clip) { typeAlone(); return; }
       sound = clip; clip.currentTime = 0;
+      const cues = [...(script.line().at ?? [])]; const [name, gain, rates] = PROP_SOUNDS[script.line().prop] ?? [];
       const follow = () => {
+        while (cues.length && clip.currentTime >= cues[0]) { cues.shift(); if (name) sfx.play(name, { gain, rate: rates[rates.length - cues.length - 1] ?? 1 }); }
         if (!script.typed) write(typedAt(voice, clip.currentTime));
         root.classList.toggle('talking', !clip.paused && speaksAt(voice, clip.currentTime));
         if (clip.ended) { clearInterval(timer); showAll(); }
@@ -164,6 +171,7 @@ export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = ()
     const line = script.line();
     prop.replaceChildren(...[propNode(line.prop, line.audio ? line.at : null)].filter(Boolean));
     root.classList.toggle('solo', !line.prop);
+    if (line.prop && line.prop !== 'names') sfx.play('pop', { gain: 0.5 });
     [...dots.children].forEach((d, i) => { d.className = i === script.index ? 'on' : i < script.index ? 'past' : ''; });
     back.hidden = script.index === 0;
     again.hidden = !line.audio;

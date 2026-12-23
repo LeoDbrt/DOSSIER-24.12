@@ -24,6 +24,7 @@ import { mountStage, STAGE_W, STAGE_H } from '../lib/stage.js';
 import { consumeReset } from '../lib/reset.js';
 import { mountIntro, introWanted } from '../ui/intro.js';
 import { mountDialogue, preloadVoices } from '../ui/dialogue.js';
+import { createSfx } from '../ui/sfx.js';
 
 const REGISTRY_SYMBOLS = MISSIONS.filter((m) => m.chapter === 1).map((m) => m.symbol);
 const DECOYS = ['candle', 'candy', 'sled', 'mitten', 'moon'];
@@ -73,6 +74,7 @@ export function bootTv(win = window) {
   mountStage(win, win.document.getElementById('stage'));
   const store = createStore();
   consumeReset(win, store);
+  const sfx = createSfx(win, store);
   const board = createBoard(store);
   // Répétition : ?ch6=cadeaux saute à l'étape voulue, avec les preuves des chapitres précédents déjà trouvées.
   const jump = consumeJump(win, store);
@@ -85,6 +87,8 @@ export function bootTv(win = window) {
   let announcing = false;
 
   const save = () => { store.set('tv.view', view); store.set('tv.chapter', chapter); };
+  // Passage au chapitre suivant après un code juste (les boutons « Précédent / Suivant » du meneur restent silencieux).
+  const winChapter = (n, message) => { sfx.play('chapter'); goChapter(n, message); };
   const goChapter = (n, message = '') => { chapter = Math.min(6, Math.max(1, n)); flash = message; save(); render(); };
 
   function renderWall() {
@@ -108,7 +112,7 @@ export function bootTv(win = window) {
       }))));
   }
 
-  // Moment fort : un message plein écran, qui se ferme tout seul (ou d'un clic). Pas de son : la TV reste calme.
+  // Moment fort : un message plein écran, qui se ferme tout seul (ou d'un clic).
   function moment(title, text, ms = 5000) {
     const stage = win.document.getElementById('stage');
     if (!stage) return;
@@ -182,13 +186,15 @@ export function bootTv(win = window) {
     const found = board.discovered();
     // Les preuves sont rappelées sans dire vers qui elles pointent : c'est aux joueurs de raisonner.
     const recap = CHAPTER_PROOFS[5].filter((id) => found.includes(id)).map((id) => EVIDENCE_LABEL[id]);
-    let chosen = null;
+    let chosen = null; let waiting = false;
     const message = el('p', { class: 'verdict-msg', role: 'alert' });
     const go = el('button', { type: 'button', class: 'big-btn accuse-go', disabled: 'true' }, 'J’accuse !');
     const cards = ACCUSATION.options.map((id) => {
       const s = SUSPECTS.find((x) => x.id === id);
       const card = el('button', { type: 'button', class: 'accuse-card', 'data-suspect': id, 'aria-pressed': 'false',
         onclick: () => {
+          if (waiting) return;
+          sfx.play('key');
           chosen = id; message.textContent = ''; go.disabled = false; go.removeAttribute('disabled');
           for (const c of cards) { const on = c.dataset.suspect === id; c.classList.toggle('chosen', on); c.setAttribute('aria-pressed', String(on)); }
         } },
@@ -197,14 +203,24 @@ export function bootTv(win = window) {
       return card;
     });
     go.addEventListener('click', () => {
-      if (!chosen) return;
-      if (acceptCode('accuse', { id: chosen }).ok) {
-        board.discover('accusation');
-        setVerdict('solved', 'Le coupable est démasqué !');
-      } else {
-        message.textContent = ACCUSATION.wrong[chosen] ?? 'Ce n’est pas lui. Relisez vos preuves.';
-        message.className = 'verdict-msg ko';
-      }
+      if (!chosen || waiting) return;
+      const answer = () => {
+        waiting = false; panel.classList.remove('suspense');
+        if (acceptCode('accuse', { id: chosen }).ok) {
+          board.discover('accusation');
+          sfx.play('reveal');
+          setVerdict('solved', 'Le coupable est démasqué !');
+        } else {
+          sfx.play('wrong');
+          message.textContent = ACCUSATION.wrong[chosen] ?? 'Ce n’est pas lui. Relisez vos preuves.';
+          message.className = 'verdict-msg ko';
+        }
+      };
+      // Roulement de tambour avant la réponse. Sans son, la réponse vient tout de suite.
+      if (!sfx.play('roll')) { answer(); return; }
+      waiting = true; message.textContent = ''; panel.classList.add('suspense');
+      const timer = setTimeout(answer, 1750);
+      stopKeypad = () => clearTimeout(timer); // si le meneur change d'écran pendant le roulement
     });
     panel.append(el('h2', {}, ACCUSATION.title), el('p', { class: 'help' }, ACCUSATION.intro),
       el('ul', { class: 'marks recap' }, recap.map((m) => el('li', {}, m))),
@@ -250,7 +266,7 @@ export function bootTv(win = window) {
       el('p', { class: 'help' }, 'Terry, Céline et Johan ont chacun une dernière énigme sur leur téléphone. Les cadeaux sont cachés à l’étage. Chaque cadeau porte une étiquette avec un code à 3 chiffres : une fois le cadeau en main, tapez son code ici.'),
       el('div', { class: 'proofs' }, FINALISTS.map(([id, name]) => el('div', { class: `proof${open(id) ? ' done' : ''}`, 'data-gift': id },
         el('strong', {}, `Cadeau de ${name}`), el('span', {}, open(id) ? '✓ Retrouvé' : 'Code à 3 chiffres')))));
-    stopKeypad = mountKeypad(panel, { mode: 'digits', max: 3,
+    stopKeypad = mountKeypad(panel, { sfx, mode: 'digits', max: 3,
       submit: (v) => {
         const typed = v.join('');
         const hit = FINALISTS.map(([id]) => id).find((id) => !open(id) && acceptCode('final', { id, answer: typed }).ok);
@@ -258,8 +274,8 @@ export function bootTv(win = window) {
       },
       onOk: ({ id }) => {
         board.discover(`gift-${id}`);
-        if (FINALISTS.every(([who]) => board.discovered().includes(`gift-${who}`))) setVerdict('cave', 'Tous les cadeaux sont retrouvés !');
-        else { flash = 'Cadeau noté !'; save(); render(); }
+        if (FINALISTS.every(([who]) => board.discovered().includes(`gift-${who}`))) { sfx.play('chapter'); setVerdict('cave', 'Tous les cadeaux sont retrouvés !'); }
+        else { sfx.play('right'); flash = 'Cadeau noté !'; save(); render(); }
       } });
   }
 
@@ -275,9 +291,9 @@ export function bootTv(win = window) {
     stopKeypad();
     if (chapter === 1) {
       panel.append(el('h2', {}, 'Ouvrez le registre avec vos 5 symboles'), el('p', { class: 'help' }, TEXTS.tvSymbolsOrder));
-      stopKeypad = mountKeypad(panel, { mode: 'symbols', symbols: KEYPAD_SYMBOLS, max: 5, unique: true,
+      stopKeypad = mountKeypad(panel, { sfx, mode: 'symbols', symbols: KEYPAD_SYMBOLS, max: 5, unique: true,
         submit: (v) => acceptCode('registry', v),
-        onOk: () => { board.discover('registry', 'suspects-open', ...REGISTRY_SYMBOLS.map((s) => `sym-${s}`)); goChapter(2, 'Le registre est ouvert !'); moment('Le registre est ouvert…', 'Cinq lutins sont suspects. L’un d’eux a modifié les adresses des cadeaux.'); } });
+        onOk: () => { board.discover('registry', 'suspects-open', ...REGISTRY_SYMBOLS.map((s) => `sym-${s}`)); winChapter(2, 'Le registre est ouvert !'); moment('Le registre est ouvert…', 'Cinq lutins sont suspects. L’un d’eux a modifié les adresses des cadeaux.'); } });
     } else if (CHAPTER_PROOFS[chapter]) {
       const ids = CHAPTER_PROOFS[chapter];
       const found = board.discovered();
@@ -299,7 +315,7 @@ export function bootTv(win = window) {
       const keypadHost = chapter === 5 ? el('div', { class: 'keypad-host' }) : panel;
       if (chapter === 5) panel.append(el('h2', {}, PROOF_PANELS[chapter].title), el('div', { class: 'ch5-left' }, info), keypadHost);
       else panel.append(el('h2', {}, PROOF_PANELS[chapter].title), ...info);
-      stopKeypad = mountKeypad(keypadHost, { mode: 'digits', max: 3,
+      stopKeypad = mountKeypad(keypadHost, { sfx, mode: 'digits', max: 3,
         submit: (v) => {
           const typed = v.join('');
           const hit = ids.find((id) => !board.discovered().includes(id) && acceptCode('proof', { id, answer: typed }).ok);
@@ -309,18 +325,24 @@ export function bootTv(win = window) {
         onOk: ({ id }) => {
           if (id === 'boot') { store.set('tv.bootNews', true); flash = 'Message du lutin !'; save(); render(); announceBoot(); return; }
           board.discover(id);
-          if (ids.every((p) => board.discovered().includes(p))) goChapter(chapter + 1, PROOF_PANELS[chapter].done);
-          else { flash = 'Preuve notée !'; save(); render(); }
+          if (ids.every((p) => board.discovered().includes(p))) winChapter(chapter + 1, PROOF_PANELS[chapter].done);
+          else { sfx.play('right'); flash = 'Preuve notée !'; save(); render(); }
         } });
     } else if (chapter === 4) {
       panel.append(el('h2', {}, 'Code secret du Pôle Nord'), el('p', { class: 'help' }, '5 chiffres, un par détective. Chacun lit le sien sur son téléphone, avec sa place dans le code.'));
-      stopKeypad = mountKeypad(panel, { mode: 'digits', max: 5,
+      stopKeypad = mountKeypad(panel, { sfx, mode: 'digits', max: 5,
         submit: (v) => acceptCode('ch5', v),
-        onOk: () => { board.discover(...[1, 2, 3, 4, 5].map((i) => `digit-${i}`)); goChapter(5, 'La carte du Pôle Nord s’ouvre.'); } });
+        onOk: () => { board.discover(...[1, 2, 3, 4, 5].map((i) => `digit-${i}`)); winChapter(5, 'La carte du Pôle Nord s’ouvre.'); } });
     } else if (chapter === 6) verdictPanel(panel);
     else return false;
     return true;
   }
+
+  const soundLabel = () => (sfx.muted() ? 'Bruitages : non' : 'Bruitages : oui');
+  const soundButton = () => {
+    const b = el('button', { type: 'button', onclick: () => { sfx.toggle(); b.textContent = soundLabel(); sfx.play('right'); b.blur(); } }, soundLabel());
+    return b;
+  };
 
   const qrBox = (size) => {
     const box = el('div', { class: 'qr' });
@@ -360,7 +382,8 @@ export function bootTv(win = window) {
       el('nav', { class: 'ctl' },
         el('button', { type: 'button', onclick: () => goChapter(chapter - 1) }, '‹ Précédent'),
         el('button', { type: 'button', onclick: () => goChapter(chapter + 1) }, 'Suivant ›'),
-        el('button', { type: 'button', onclick: () => { view = 'wall'; save(); render(); } }, 'Accueil')));
+        el('button', { type: 'button', onclick: () => { view = 'wall'; save(); render(); } }, 'Accueil'),
+        soundButton()));
     board.render(suspects, { hideMarks: chapter === 6 && verdictStage() === 'accuse' });
     if (hasEntry) entryPanel(panel);
   }
@@ -371,12 +394,28 @@ export function bootTv(win = window) {
   function playIntro() {
     clear(app);
     preloadVoices(win); // la voix du Père Noël se charge pendant le film
-    mountIntro(win, app, { onDone: () => { store.set('tv.introSeen', true); playDialogue(); } });
+    mountIntro(win, app, { sfx, onDone: () => { store.set('tv.introSeen', true); playDialogue(); } });
   }
   // Puis le Père Noël explique l'histoire et les règles, avant les QR codes. Il parle même quand le film est sauté.
   function playDialogue() {
     clear(app);
-    mountDialogue(win, app, { onDone: () => { store.set('tv.santaSeen', true); render(); } });
+    mountDialogue(win, app, { sfx, onDone: () => { store.set('tv.santaSeen', true); render(); } });
+  }
+
+  // Écran de départ. Un navigateur garde une page muette tant que personne ne l'a touchée : ce premier clic autorise le son du film.
+  // Il laisse aussi le temps d'installer tout le monde devant la TV avant de lancer.
+  function openWith(next) {
+    sfx.preload(); preloadVoices(win);
+    if (win.navigator.userActivation?.hasBeenActive === true) { next(); return; }
+    let gone = false;
+    const go = () => { if (gone) return; gone = true; win.removeEventListener('keydown', onKey); sfx.unlock().then(next); };
+    const onKey = (e) => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); go(); } };
+    win.addEventListener('keydown', onKey);
+    clear(app).append(el('main', { class: 'door', onclick: go },
+      el('div', { class: 'say-hill', 'aria-hidden': 'true' }), el('img', { class: 'door-tree', src: img('scene-sapin'), alt: '' }),
+      el('h1', {}, 'Le Grand Jeu de Noël'),
+      el('p', {}, 'Tout le monde est là ? Montez le son de la télé.'),
+      el('button', { type: 'button', class: 'big-btn' }, 'Commencer')));
   }
 
   win.document.addEventListener('keydown', (e) => {
@@ -391,7 +430,7 @@ export function bootTv(win = window) {
     if (forced) { url.searchParams.delete('intro'); win.history.replaceState(null, '', url.pathname + url.search + url.hash); }
   } catch { /* adresse illisible : on garde le comportement normal */ }
   const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  if (view === 'wall' && !jump && introWanted({ seen: store.get('tv.introSeen', false), forced, reducedMotion })) playIntro();
-  else if (view === 'wall' && !jump && !store.get('tv.santaSeen', false)) playDialogue();
-  else render();
+  if (view === 'wall' && !jump && introWanted({ seen: store.get('tv.introSeen', false), forced, reducedMotion })) openWith(playIntro);
+  else if (view === 'wall' && !jump && !store.get('tv.santaSeen', false)) openWith(playDialogue);
+  else { sfx.preload(); render(); }
 }

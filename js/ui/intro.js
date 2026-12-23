@@ -3,6 +3,7 @@
 // Tout est dessiné en SVG sur la scène 1920x1080 et calculé comme une fonction du temps : update(t) donne l'image à t secondes.
 // On peut donc l'afficher à n'importe quel instant (tests, captures) et elle reste fluide sur une vieille TV.
 import { el } from './dom.js';
+import { SILENT } from './sfx.js';
 
 export const INTRO_DURATION = 28;
 const NS = 'http://www.w3.org/2000/svg';
@@ -37,6 +38,17 @@ export const TIMELINE = {
   vanish: (i) => 11.6 + i * 0.5,   // le cadeau n° i disparaît (7 cadeaux : de 11,6 s à 14,6 s)
   walk: [16.5, 22.6],              // le lutin traverse la neige
 };
+// Bruitages du film, à la seconde près : { t, name, gain, rate }. Les pas tombent quand un pied du lutin touche la neige (t × 9 = n × π).
+export const INTRO_CUES = [
+  { t: 8.55, name: 'flick', gain: 0.8 }, { t: 9.65, name: 'flick', gain: 0.6, rate: 1.15 }, { t: 10.2, name: 'flick', gain: 0.8, rate: 0.9 }, { t: 10.65, name: 'dark', gain: 1 },
+  ...Array.from({ length: 7 }, (_, i) => ({ t: TIMELINE.vanish(i), name: 'poof', gain: 0.8, rate: [1, 1.12, 0.94, 1.19, 1.06, 1.26, 0.89][i] })),
+  ...Array.from({ length: 16 }, (_, i) => ({ t: ((49 + i) * Math.PI) / 9, name: 'step', gain: 0.95 - i * 0.05, rate: i % 2 ? 1.08 : 0.96 })),
+  { t: 23.9, name: 'title', gain: 0.9 },
+  ...Array.from({ length: 7 }, (_, i) => ({ t: 25.45 + i * 0.16, name: 'pop', gain: 0.45, rate: 0.9 + i * 0.07 })),
+];
+// Le vent : fort dehors, à peine audible dans le salon, puis il s'éteint avant le titre.
+export const windAt = (t) => keyframes(t, [[0, 0], [1, 0.9], [4.8, 0.9], [5.8, 0.18], [15.4, 0.18], [16.6, 0.8], [21.5, 0.8], [23.4, 0]]);
+
 export const GIFTS = [
   { x: 1000, y: 850, w: 120, h: 100, c: C.red, r: C.cream }, { x: 1125, y: 862, w: 100, h: 80, c: C.mint, r: C.gold },
   { x: 1420, y: 858, w: 130, h: 96, c: C.gold, r: C.red }, { x: 1560, y: 850, w: 110, h: 84, c: C.pine, r: C.gold },
@@ -300,20 +312,24 @@ function build(doc) {
 
 // Affiche l'introduction dans `container`. onDone() est appelé à la fin ou quand on la passe (bouton, Échap, Entrée, espace).
 // Renvoie { seek(t), stop() } : seek affiche l'image à t secondes (autoplay: false pour les captures).
-export function mountIntro(win, container, { onDone = () => {}, autoplay = true } = {}) {
+export function mountIntro(win, container, { onDone = () => {}, autoplay = true, sfx = SILENT } = {}) {
   const { svg, update } = build(win.document);
   const skip = el('button', { type: 'button', class: 'intro-skip' }, 'Passer');
   const root = el('div', { class: 'intro', role: 'img', 'aria-label': 'Introduction : la nuit de Noël, les cadeaux disparaissent' }, svg, skip);
   container.append(root);
-  let raf = 0; let start = null; let over = false;
+  let raf = 0; let start = null; let over = false; let before = 0;
+  const wind = sfx.loop('wind');
   const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(); } };
-  function stop() { over = true; win.cancelAnimationFrame(raf); win.removeEventListener('keydown', onKey); }
+  function stop() { over = true; wind.stop(); win.cancelAnimationFrame(raf); win.removeEventListener('keydown', onKey); }
   function finish() { if (over) return; stop(); onDone(); }
   const tick = (now) => {
     if (over) return;
     if (start === null) start = now;
     const t = (now - start) / 1000;
     if (t >= INTRO_DURATION) { update(INTRO_DURATION - 0.001); finish(); return; }
+    // Si l'image a sauté (onglet caché), on ne rejoue pas d'un coup tous les sons manqués.
+    if (t - before < 0.5) for (const c of INTRO_CUES) if (c.t > before && c.t <= t) sfx.play(c.name, c);
+    wind.level(windAt(t)); before = t;
     update(t); raf = win.requestAnimationFrame(tick);
   };
   skip.addEventListener('click', finish);
