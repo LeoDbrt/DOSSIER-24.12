@@ -4,7 +4,7 @@ import { join, extname } from 'node:path';
 import { MISSIONS } from '../data/missions.js';
 import { IMAGES, IMAGES_PORTRAIT, AUDIO } from '../data/assets.js';
 import { VOICE_BUTTONS } from '../data/voices.js';
-import { SANTA_LINES } from '../data/dialogue.js';
+import { SANTA_LINES, POMPON_LINES } from '../data/dialogue.js';
 import { SFX_NAMES, sfxPath } from '../js/ui/sfx.js';
 
 const problems = [];
@@ -13,7 +13,7 @@ for (const m of MISSIONS) if (m.draft) problems.push(`mission en brouillon : ${m
 for (const [id, path] of Object.entries(VOICE_BUTTONS ? { ...IMAGES, ...IMAGES_PORTRAIT, ...AUDIO } : { ...IMAGES, ...IMAGES_PORTRAIT })) {
   if (!existsSync(path)) problems.push(`fichier manquant : ${path} (${id})`);
 }
-for (const { audio } of SANTA_LINES) if (audio && !existsSync(audio)) problems.push(`fichier manquant : ${audio} (voix du Père Noël)`);
+for (const { audio } of [...SANTA_LINES, ...POMPON_LINES]) if (audio && !existsSync(audio)) problems.push(`fichier manquant : ${audio} (voix de la TV)`);
 for (const name of SFX_NAMES) if (!existsSync(sfxPath(name))) problems.push(`fichier manquant : ${sfxPath(name)} (bruitage)`);
 
 const emoji = /\p{Extended_Pictographic}/u;

@@ -8,7 +8,7 @@ import { MISSIONS } from '../../data/missions.js';
 import { PLAYERS } from '../../data/players.js';
 import { CHAPTERS } from '../../data/chapters.js';
 import { CODE_ORDER, PROOFS, CHAPTER_PROOFS, BOOT_CODE, FINAL_CODES, CAVE_CODE } from '../../data/config.js';
-import { ACCUSATION, CASE_CLOSED } from '../../data/ch6.js';
+import { ACCUSATION } from '../../data/ch6.js';
 import { ROOMS, ENVELOPE_ROOM, BOOT_NEWS, BOOT_ALERT } from '../../data/ch3.js';
 import { NOTES } from '../../data/notes.js';
 import { melodyToWav } from '../lib/wav.js';
@@ -23,8 +23,9 @@ import { SUSPECTS, EVIDENCES } from '../../data/suspects.js';
 import { mountStage, STAGE_W, STAGE_H } from '../lib/stage.js';
 import { consumeReset } from '../lib/reset.js';
 import { mountIntro, introWanted } from '../ui/intro.js';
-import { mountDialogue, preloadVoices } from '../ui/dialogue.js';
+import { mountDialogue, preloadVoices, SANTA, POMPON } from '../ui/dialogue.js';
 import { createSfx } from '../ui/sfx.js';
+import { createMusic } from '../ui/music.js';
 
 const REGISTRY_SYMBOLS = MISSIONS.filter((m) => m.chapter === 1).map((m) => m.symbol);
 const DECOYS = ['candle', 'candy', 'sled', 'mitten', 'moon'];
@@ -75,6 +76,8 @@ export function bootTv(win = window) {
   const store = createStore();
   consumeReset(win, store);
   const sfx = createSfx(win, store);
+  const music = createMusic(sfx, store);
+  sfx.onPlay(() => music.duck());
   const board = createBoard(store);
   // Répétition : ?ch6=cadeaux saute à l'étape voulue, avec les preuves des chapitres précédents déjà trouvées.
   const jump = consumeJump(win, store);
@@ -85,6 +88,7 @@ export function bootTv(win = window) {
   let flash = '';
   let stopKeypad = () => {};
   let announcing = false;
+  let talking = null; // dialogue en cours (Père Noël ou Pompon) : les flèches lui appartiennent
 
   const save = () => { store.set('tv.view', view); store.set('tv.chapter', chapter); };
   // Passage au chapitre suivant après un code juste (les boutons « Précédent / Suivant » du meneur restent silencieux).
@@ -104,7 +108,8 @@ export function bootTv(win = window) {
           el('p', { class: 'sub' }, 'Chaque détective scanne son code avec son téléphone ou sa tablette.'),
           el('button', { type: 'button', class: 'big-btn', onclick: () => { view = 'play'; chapter = 1; save(); render(); } }, 'Commencer l’enquête'),
           el('button', { type: 'button', class: 'replay-intro', onclick: () => playIntro() }, 'Revoir l’introduction'),
-          el('button', { type: 'button', class: 'replay-intro', onclick: () => playDialogue() }, 'Revoir le message du Père Noël'))),
+          el('button', { type: 'button', class: 'replay-intro', onclick: () => playDialogue() }, 'Revoir le message du Père Noël'),
+          musicButton('replay-intro'))),
       el('div', { class: 'wall-grid' }, PLAYERS.map((p) => {
         const qr = el('div', { class: 'qr' });
         queueMicrotask(() => renderQr(qr, buildPlayerLink(base, p.id), 240));
@@ -151,7 +156,7 @@ export function bootTv(win = window) {
     const jingle = new win.Audio(url);
     const timers = [];
     const ring = (left) => { jingle.currentTime = 0; Promise.resolve(jingle.play()).catch(() => {}); if (left > 1) timers.push(setTimeout(() => ring(left - 1), BOOT_ALERT.notes.length * 200 + 500)); };
-    ring(BOOT_ALERT.repeat);
+    ring(BOOT_ALERT.repeat); music.duck(BOOT_ALERT.showMs);
     let landed = false;
     const land = () => {
       if (landed) return;
@@ -169,6 +174,7 @@ export function bootTv(win = window) {
   }
 
   // Chapitre 6, « Le verdict » : quatre étapes (accuse -> solved -> gifts -> cave), mémorisées dans tv.verdict.
+  // « solved » n'est pas un panneau : Pompon avoue en plein écran (playConfession).
   // La carte de scan du chapitre n'apparaît qu'à partir des cadeaux : les énigmes finales ne s'ouvrent pas avant.
   const verdictStage = () => store.get('tv.verdict', 'accuse');
   const setVerdict = (next, message = '') => { store.set('tv.verdict', next); flash = message; save(); render(); };
@@ -177,7 +183,6 @@ export function bootTv(win = window) {
     const stage = verdictStage();
     panel.classList.add('verdict', `v-${stage}`);
     if (stage === 'accuse') accusePanel(panel);
-    else if (stage === 'solved') solvedPanel(panel);
     else if (stage === 'gifts') giftsPanel(panel);
     else cavePanel(panel);
   }
@@ -217,37 +222,6 @@ export function bootTv(win = window) {
       el('div', { class: 'accuse-row' }, cards), message, go);
   }
 
-  function solvedPanel(panel) {
-    const line = el('p', { class: 'confess-line', 'aria-live': 'polite' });
-    const dots = el('ol', { class: 'confess-dots', 'aria-hidden': 'true' }, CASE_CLOSED.lines.map(() => el('li')));
-    const next = el('button', { type: 'button', class: 'big-btn confess-next', hidden: 'true' }, 'Continuer');
-    const skip = el('button', { type: 'button', class: 'confess-skip' }, 'Passer');
-    const stage = el('div', { class: 'confess-stage' }, line, dots);
-    panel.append(el('h2', {}, CASE_CLOSED.title),
-      el('div', { class: 'confess' }, el('img', { class: 'confess-img', src: img('scene-pompon'), alt: 'Pompon, le lutin farceur, un cadeau sous le bras' }), stage), next, skip);
-    next.addEventListener('click', () => setVerdict('gifts', 'Trois cadeaux à retrouver !'));
-    let timers = [], index = -1;
-    stopKeypad = () => { timers.forEach(clearTimeout); timers = []; };
-    const show = (i) => {
-      index = i; line.textContent = CASE_CLOSED.lines[i];
-      line.classList.remove('in'); void line.offsetWidth; line.classList.add('in');
-      [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= i));
-    };
-    const step = () => {
-      if (index + 1 < CASE_CLOSED.lines.length) { show(index + 1); timers.push(setTimeout(step, CASE_CLOSED.lineMs)); }
-      else { next.hidden = false; next.removeAttribute('hidden'); skip.hidden = true; }
-    };
-    // « Passer » : on saute directement à la fin de l'aveu (le texte reste lisible), puis « Continuer » apparaît.
-    skip.addEventListener('click', () => {
-      timers.forEach(clearTimeout); timers = [];
-      show(CASE_CLOSED.lines.length - 1);
-      next.hidden = false; next.removeAttribute('hidden'); skip.hidden = true;
-    });
-    // Cliquer sur le texte passe à la phrase suivante (le meneur peut accélérer).
-    stage.addEventListener('click', () => { if (index >= 0 && next.hidden) { timers.forEach(clearTimeout); timers = []; step(); } });
-    step();
-  }
-
   function giftsPanel(panel) {
     const found = board.discovered();
     const open = (id) => found.includes(`gift-${id}`);
@@ -283,7 +257,7 @@ export function bootTv(win = window) {
       panel.append(el('h2', {}, 'Ouvrez le registre avec vos 5 symboles'), el('p', { class: 'help' }, TEXTS.tvSymbolsOrder));
       stopKeypad = mountKeypad(panel, { sfx, mode: 'symbols', symbols: KEYPAD_SYMBOLS, max: 5, unique: true,
         submit: (v) => acceptCode('registry', v),
-        onOk: () => { board.discover('registry', 'suspects-open', ...REGISTRY_SYMBOLS.map((s) => `sym-${s}`)); winChapter(2, 'Le registre est ouvert !'); moment('Le registre est ouvert…', 'Cinq lutins sont suspects. L’un d’eux a modifié les adresses des cadeaux.'); } });
+        onOk: () => { board.discover('registry', 'suspects-open', ...REGISTRY_SYMBOLS.map((s) => `sym-${s}`)); winChapter(2, 'Le registre est ouvert !'); moment('Le registre est ouvert…', 'Cinq lutins sont suspects. L’un d’eux a mélangé tous les cadeaux dans le registre.'); } });
     } else if (CHAPTER_PROOFS[chapter]) {
       const ids = CHAPTER_PROOFS[chapter];
       const found = board.discovered();
@@ -328,6 +302,9 @@ export function bootTv(win = window) {
     return true;
   }
 
+  const musicLabel = () => (music.on() ? 'Musique : oui (M)' : 'Musique : non (M)');
+  const toggleMusic = () => { music.toggle(); for (const b of app.querySelectorAll('.music-btn')) b.textContent = musicLabel(); };
+  const musicButton = (cls = '') => el('button', { type: 'button', class: `music-btn ${cls}`, onclick: (e) => { toggleMusic(); e.currentTarget.blur(); } }, musicLabel());
   const soundLabel = () => (sfx.muted() ? 'Sons : non' : 'Sons : oui');
   const soundButton = () => {
     const b = el('button', { type: 'button', onclick: () => { sfx.toggle(); b.textContent = soundLabel(); sfx.play('right'); b.blur(); } }, soundLabel());
@@ -373,23 +350,35 @@ export function bootTv(win = window) {
         el('button', { type: 'button', onclick: () => goChapter(chapter - 1) }, '‹ Précédent'),
         el('button', { type: 'button', onclick: () => goChapter(chapter + 1) }, 'Suivant ›'),
         el('button', { type: 'button', onclick: () => { view = 'wall'; save(); render(); } }, 'Accueil'),
-        soundButton()));
+        musicButton(), soundButton()));
     board.render(suspects, { hideMarks: chapter === 6 && verdictStage() === 'accuse' });
     if (hasEntry) entryPanel(panel);
   }
 
-  function render() { stopKeypad(); stopKeypad = () => {}; return view === 'wall' ? renderWall() : renderPlay(); }
+  // Pompon démasqué : il avoue avec sa voix, puis on passe aux trois derniers cadeaux.
+  function playConfession() {
+    music.stop(); clear(app);
+    talking = mountDialogue(win, app, { sfx, who: POMPON, onDone: () => { talking = null; setVerdict('gifts', 'Trois cadeaux à retrouver !'); } });
+  }
+
+  function render() {
+    stopKeypad(); stopKeypad = () => {}; talking?.stop(); talking = null;
+    if (view === 'play' && chapter === 6 && verdictStage() === 'solved') { playConfession(); return; }
+    if (view === 'play' && chapter === 6) preloadVoices(win, POMPON.lines);
+    music.start(); 
+    if (view === 'wall') renderWall(); else renderPlay();
+  }
 
   // Petit film d'introduction (sans parole) : joué sur l'accueil au premier lancement, puis à la demande.
   function playIntro() {
-    clear(app);
+    music.stop(); clear(app);
     preloadVoices(win); // la voix du Père Noël se charge pendant le film
     mountIntro(win, app, { sfx, onDone: () => { store.set('tv.introSeen', true); playDialogue(); } });
   }
   // Puis le Père Noël explique l'histoire et les règles, avant les QR codes. Il parle même quand le film est sauté.
   function playDialogue() {
-    clear(app);
-    mountDialogue(win, app, { sfx, onDone: () => { store.set('tv.santaSeen', true); render(); } });
+    music.stop(); clear(app);
+    talking = mountDialogue(win, app, { sfx, who: SANTA, onDone: () => { talking = null; store.set('tv.santaSeen', true); render(); } });
   }
 
   // Écran de départ. Un navigateur garde une page muette tant que personne ne l'a touchée : ce premier clic autorise le son du film.
@@ -409,7 +398,9 @@ export function bootTv(win = window) {
   }
 
   win.document.addEventListener('keydown', (e) => {
-    if (view !== 'play' || e.ctrlKey || e.altKey) return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if ((e.key === 'm' || e.key === 'M') && !e.repeat) { toggleMusic(); return; }
+    if (view !== 'play' || talking) return;
     if (e.key === 'ArrowRight' && chapter !== 1 && chapter !== 4) goChapter(chapter + 1);
     if (e.key === 'ArrowLeft' && chapter !== 1 && chapter !== 4) goChapter(chapter - 1);
   });

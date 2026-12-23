@@ -171,16 +171,6 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .verdict-msg.ko { color: #ffb3a8; }
 .accuse-go { background: var(--red); padding: .6rem 2.4rem; font-size: 1.6rem; }
 
-.confess { display: flex; align-items: center; justify-content: center; gap: 2.2rem; width: 100%; }
-.confess-img { width: 19rem; height: 25rem; box-sizing: border-box; padding: 1rem .6rem .6rem; background: var(--pale); border-radius: 2.6rem; object-fit: contain; flex: none; animation: pompon-in .7s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 50% 100%; }
-.confess-stage { flex: 0 1 24rem; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1rem; cursor: pointer; }
-.confess-line { margin: 0; min-height: 9.5rem; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 2.1rem; line-height: 1.3; font-weight: 700; color: var(--gold); }
-.confess-line.in { animation: confess-in .8s ease-out both; }
-.confess-dots { display: flex; gap: .6rem; list-style: none; margin: 0; padding: 0; }
-.confess-dots li { width: 1rem; height: 1rem; border-radius: 50%; background: var(--card); } .confess-dots li.on { background: var(--gold); }
-@keyframes confess-in { from { opacity: 0; transform: translateY(.6rem); } }
-@keyframes pompon-in { from { opacity: 0; transform: translateY(3rem) scale(.8); } }
-@media (prefers-reduced-motion: reduce) { .confess-line.in, .confess-img { animation: none; } }
 
 .cave-intro { margin: 0; max-width: 40rem; font-size: 1.5rem; line-height: 1.35; }
 .cave-code { display: flex; gap: 1rem; justify-content: center; }
@@ -203,8 +193,6 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .accuse-row { margin-top: .4rem; }
 .marks.recap { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
 .marks.recap li { font-size: 1rem; font-weight: 700; color: var(--gold); border: 2px solid var(--gold); border-radius: 999px; padding: .1rem .7rem; }
-.confess-skip { font: inherit; font-size: 1.1rem; color: var(--muted); background: transparent; border: 2px solid var(--card); border-radius: 999px; padding: .3rem 1.4rem; cursor: pointer; }
-.confess-skip[hidden] { display: none; }
 .moment-veil { position: absolute; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; text-align: center; padding: 0 8rem; cursor: pointer; background: rgba(14, 45, 33, .95); animation: veil-in .5s ease-out both; }
 .moment-veil h2 { margin: 0; font-size: 4.4rem; color: var(--gold); }
 .moment-veil p { margin: 0; font-size: 2.2rem; line-height: 1.35; max-width: 56rem; }
@@ -216,10 +204,10 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .say::before { content: ""; position: absolute; left: 380px; top: -420px; width: 1500px; height: 1500px; border-radius: 50%; background: var(--bg); }
 .say-hill { position: absolute; left: -200px; right: -200px; bottom: -620px; height: 1000px; border-radius: 50%; background: var(--pale); }
 .say-santa { position: absolute; left: 90px; bottom: 250px; width: 700px; height: 788px; transition: transform .5s ease-out; animation: say-breathe 4s ease-in-out infinite; transform-origin: 50% 100%; }
-.santa-svg { display: block; width: 100%; height: 100%; }
-.santa-svg .eyes { transform-box: fill-box; transform-origin: center; animation: say-blink 4.6s infinite; }
-.santa-svg .mouth { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(.75); transition: transform .15s; }
-.talking .santa-svg .mouth { animation: say-talk .34s ease-in-out infinite alternate; }
+.talker-svg { display: block; width: 100%; height: 100%; }
+.talker-svg .eyes { transform-box: fill-box; transform-origin: center; animation: say-blink 4.6s infinite; }
+.talker-svg .mouth { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(.75); transition: transform .15s; }
+.talking .talker-svg .mouth { animation: say-talk .34s ease-in-out infinite alternate; }
 .say-prop { position: absolute; left: 960px; top: 80px; width: 780px; height: 580px; display: grid; place-items: center; }
 .say-draw { width: 720px; height: 560px; border-radius: 72px; background: var(--cream); box-shadow: var(--shadow-card); display: grid; place-items: center; animation: say-pop .45s cubic-bezier(.3, 1.4, .5, 1) both; }
 .say-draw svg { width: 560px; height: 452px; display: block; }
@@ -256,4 +244,13 @@ body.tv { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: 
 .door h1 { margin: 0; font-size: 116px; color: var(--cream); } .door p { margin: 0; font-size: 36px; color: var(--muted); }
 .door .big-btn { margin-top: 18px; font-size: 44px; padding: 26px 84px; animation: say-call 1.2s ease-in-out infinite alternate; }
 .door-tree { position: absolute !important; left: 50%; bottom: 40px; width: 380px; height: auto; transform: translateX(-50%); }
-@media (prefers-reduced-motion: reduce) { .door .big-btn, @media (prefers-reduced-motion: reduce) { .door .big-btn { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .door .big-btn { animation: none; } }
+.say .scribble path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: say-write .8s ease-out forwards; }
+.say .scribble path:nth-child(2) { animation-delay: .5s; } .say .scribble path:nth-child(3) { animation-delay: 1s; }
+@keyframes say-write { to { stroke-dashoffset: 0; } }
+/* Pompon : en pied, debout sur sa bulle, pour qu'on voie ses jambes rayées et ses chaussons. */
+.who-pompon .say-santa { left: 330px; bottom: 366px; width: 500px; height: 672px; animation: pompon-in .7s cubic-bezier(.3, 1.4, .5, 1) both, say-breathe 2.4s ease-in-out .7s infinite; }
+.who-pompon.solo .say-santa { transform: translateX(380px); }
+.who-pompon::before { left: 210px; background: #8FD0B8; } /* fond clair : son costume vert foncé doit ressortir */
+@keyframes pompon-in { from { opacity: 0; translate: 0 160px; } }
+@media (prefers-reduced-motion: reduce) { .say .scribble path { stroke-dashoffset: 0; } }

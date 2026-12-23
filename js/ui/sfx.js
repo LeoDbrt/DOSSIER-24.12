@@ -1,18 +1,19 @@
 // Sons de l'écran commun (TV seulement : les téléphones ont leurs propres missions sonores, on ne mélange pas).
 // Fichiers assets/audio/sfx-*.mp3, montés à partir de sons de pixabay.com (liste dans assets/audio/CREDITS.md).
 //  film : toute la bande-son du petit film (musique, lumières, cadeaux, pas), mixée d'avance avec les distances ; bed : nappe très douce
-//  sous le message du Père Noël. Un son qui manque ou un navigateur sans audio ne bloque jamais le jeu.
-export const SFX_NAMES = ['film', 'bed', 'twinkle', 'right', 'wrong', 'chapter', 'reveal'];
+//  sous le message du Père Noël ; music : musique de fond du jeu (js/ui/music.js). Un son qui manque ou un navigateur sans audio ne bloque jamais le jeu.
+export const SFX_NAMES = ['film', 'bed', 'twinkle', 'right', 'wrong', 'chapter', 'reveal', 'music'];
 export const sfxPath = (name) => `assets/audio/sfx-${name}.mp3`;
 const MASTER = 0.95;
 
 // Sons muets : valeur par défaut des écrans qui en acceptent (tests, son indisponible).
-export const SILENT = { play: () => false, track: () => null, unlock: () => Promise.resolve(), ready: () => Promise.resolve(), preload() {}, muted: () => false, toggle: () => false };
+export const SILENT = { play: () => false, track: () => null, unlock: () => Promise.resolve(), ready: () => Promise.resolve(), preload() {}, muted: () => false, toggle: () => false, onPlay() {} };
 
 export function createSfx(win, store) {
   const Ctx = win.AudioContext ?? win.webkitAudioContext;
   if (!Ctx) return SILENT;
   const buffers = new Map(); const loads = new Map();
+  let heard = () => {};
   let ctx = null; let master = null; let waking = false;
   let muted = Boolean(store.get('tv.muted', false));
 
@@ -44,11 +45,14 @@ export function createSfx(win, store) {
   };
   return {
     preload, unlock,
+    // Prévenu à chaque son court (la musique de fond s'efface un instant).
+    onPlay(fn) { heard = fn; },
     // Attend qu'un son soit chargé, mais jamais plus de `ms`.
     ready: (name, ms = 3000) => { preload(); return Promise.race([loads.get(name), new Promise((ok) => { setTimeout(ok, ms); })]); },
     // Joue un son court. Renvoie false s'il n'a pas pu partir (muet, pas chargé, bloqué).
     play(name, { gain = 1 } = {}) {
       const s = source(name, gain);
+      if (s) heard(name);
       s?.node.start();
       return Boolean(s);
     },
@@ -61,6 +65,11 @@ export function createSfx(win, store) {
       s.node.loop = loop; s.node.start(from);
       return {
         time: () => ctx.currentTime - from,
+        level(v, seconds = 0.5) {
+          if (over) return;
+          const now = ctx.currentTime; const g = s.volume.gain; const current = g.value;
+          g.cancelScheduledValues(now); g.setValueAtTime(current, now); g.linearRampToValueAtTime(v, now + seconds);
+        },
         stop(fade = 0.6) { if (over) return; over = true; s.volume.gain.cancelScheduledValues(ctx.currentTime); s.volume.gain.setTargetAtTime(0, ctx.currentTime, fade / 4); s.node.stop(ctx.currentTime + fade * 1.5); },
       };
     },

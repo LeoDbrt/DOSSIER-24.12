@@ -1,13 +1,16 @@
-// Dialogue du Père Noël sur l'écran commun : une bulle à la fois, dite par sa voix, le texte s'écrit en même temps.
+// Dialogue sur l'écran commun (le Père Noël au début, Pompon quand il avoue) : une bulle à la fois, dite par sa voix, le texte s'écrit en même temps.
 // On avance au clic, avec Espace, Entrée ou la flèche droite ; jamais tout seul.
-// Un navigateur refuse de jouer un son tant que personne n'a touché la page : dans ce cas, le Père Noël attend un premier clic.
+// Un navigateur refuse de jouer un son tant que personne n'a touché la page : dans ce cas, le personnage attend un premier clic.
 import { el } from './dom.js';
 import { SILENT } from './sfx.js';
 import { SANTA_SVG } from './santa.js';
-import { SANTA_NAME, SANTA_LINES } from '../../data/dialogue.js';
+import { POMPON_SVG } from './pompon.js';
+import { SANTA_NAME, SANTA_LINES, POMPON_NAME, POMPON_LINES } from '../../data/dialogue.js';
 import { PLAYERS } from '../../data/players.js';
 
 export const CHAR_MS = 32;
+export const SANTA = { id: 'santa', name: SANTA_NAME, svg: SANTA_SVG, lines: SANTA_LINES, calling: 'Le Père Noël vous appelle…', last: 'C’est parti !' };
+export const POMPON = { id: 'pompon', name: POMPON_NAME, svg: POMPON_SVG, lines: POMPON_LINES, calling: 'Pompon a quelque chose à vous dire…', last: 'Continuer' };
 
 // Espaces insécables avant ! ? : ; pour qu'un signe ne se retrouve jamais seul au début d'une ligne.
 export const typo = (t) => t.replace(/ ([!?:;])/g, '\u00a0$1').replace('Il me faut', 'Il\u00a0me\u00a0faut').replace('j’ai besoin', 'j’ai\u00a0besoin');
@@ -84,12 +87,23 @@ const PROPS = {
     const x = i < 3 ? 100 + i * 160 : 180 + (i - 3) * 160; const y = i < 3 ? 120 : 290;
     return `<g class="slot" style="animation-delay:${at?.[i] ?? 0.3 + i * 0.22}s"><rect x="${x - 68}" y="${y - 68}" width="136" height="136" rx="30" fill="${C.pine}"/><text x="${x}" y="${y + 30}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="88" fill="${C.cream}">?</text></g>`;
   }).join('')),
+  // Pompon : l'horloge à 21 h 35, le registre gribouillé, les cadeaux retrouvés, les deux en plus, la porte de l'atelier.
+  clock: () => svg(520, 420, `<circle cx="260" cy="206" r="176" fill="${C.brown}"/><circle cx="260" cy="206" r="148" fill="${C.cream}"/>${Array.from({ length: 12 }, (_, i) => `<rect x="254" y="72" width="12" height="${i % 3 ? 16 : 30}" rx="6" fill="${C.ink}" transform="rotate(${i * 30} 260 206)"/>`).join('')}<rect x="250" y="126" width="20" height="92" rx="10" fill="${C.ink}" transform="rotate(287.5 260 206)"/><rect x="253" y="92" width="14" height="126" rx="7" fill="${C.red}" transform="rotate(210 260 206)"/><circle cx="260" cy="206" r="15" fill="${C.gold}"/>`),
+  boots: () => svg(520, 420, `${[[60, 0], [250, 26]].map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M36 120 H136 V250 C176 262 214 280 214 318 V340 H36 Z" fill="${C.pine}"/><path d="M108 120 H136 V250 C176 262 214 280 214 318 V340 H186 V318 C186 290 150 276 108 262 Z" fill="${C.deep}"/><rect x="28" y="332" width="194" height="26" rx="12" fill="${C.ink}"/><rect x="24" y="100" width="124" height="42" rx="20" fill="${C.gold}"/><rect x="36" y="228" width="100" height="16" fill="${C.red}"/></g>`).join('')}<g class="notes" fill="${C.red}"><g><ellipse cx="258" cy="92" rx="17" ry="13"/><rect x="267" y="30" width="8" height="62"/><path d="M267 30 C288 36 296 48 292 66 C288 54 280 50 267 50 Z"/></g><g fill="${C.gold}"><ellipse cx="428" cy="84" rx="15" ry="11"/><ellipse cx="474" cy="74" rx="15" ry="11"/><path d="M435 24 L489 12 V74 H481 V34 L443 43 V84 H435 Z"/></g></g>`),
+  mess: () => svg(520, 420, `<path d="M260 92 C200 58 110 58 40 84 V356 C110 330 200 330 260 364 C320 330 410 330 480 356 V84 C410 58 320 58 260 92 Z" fill="${C.brownDark}"/><path d="M252 104 C196 74 120 74 58 96 V334 C122 312 196 314 252 342 Z" fill="${C.pale}"/><path d="M268 104 C324 74 400 74 462 96 V334 C398 312 324 314 268 342 Z" fill="#fff"/><g stroke="${C.mint}" stroke-width="9" stroke-linecap="round" fill="none"><path d="M88 138 Q150 122 222 146"/><path d="M88 186 Q150 170 222 194"/><path d="M88 234 Q150 218 222 242"/><path d="M88 282 Q150 266 222 290"/></g><g class="scribble" stroke="${C.red}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"><path pathLength="1" d="M296 150 L326 120 L340 168 L370 116 L386 166 L416 118 L434 156"/><path pathLength="1" d="M300 222 C330 180 350 250 320 246 C296 240 344 186 374 212 C404 240 366 268 360 236 C356 204 412 190 434 226"/><path pathLength="1" d="M304 286 L430 296 M322 306 L418 268"/></g>`),
+  found: (at) => svg(520, 420, [[C.gold, C.red], [C.red, C.gold], [C.pine, C.gold], [C.mint, C.red], [C.gold, C.pine]].map(([c, r], i) => {
+    const x = i < 2 ? 180 + i * 160 : 100 + (i - 2) * 160; const y = i < 2 ? 190 : 370;
+    return `<g class="slot" style="animation-delay:${at?.[i] ?? i * 0.2}s">${gift(0, 0, c, r).replace('translate(0 0)', `translate(${x} ${y}) scale(1.250)`)}</g>`;
+  }).join('')),
+  two: (at) => svg(520, 420, [[C.red, C.gold], [C.pine, C.gold]].map(([c, r], i) =>
+    `<g class="slot" style="animation-delay:${at?.[i] ?? 0.3 + i * 0.3}s">${gift(0, 0, c, r).replace('translate(0 0)', `translate(${146 + i * 228} 336) scale(2.100)`)}</g>`).join('')),
+  door: () => svg(520, 420, `<rect x="130" y="20" width="260" height="386" rx="26" fill="${C.brownDark}"/><path d="M156 406 V150 C156 86 200 46 260 46 C320 46 364 86 364 150 V406 Z" fill="${C.brown}"/><g stroke="${C.brownDark}" stroke-width="7"><path d="M208 64 V406"/><path d="M260 46 V406"/><path d="M312 64 V406"/></g><rect x="156" y="150" width="208" height="20" fill="${C.ink}"/><rect x="156" y="326" width="208" height="20" fill="${C.ink}"/><rect x="288" y="222" width="56" height="74" rx="14" fill="${C.gold}"/><circle cx="316" cy="248" r="11" fill="${C.ink}"/><path d="M311 252 H321 L326 280 H306 Z" fill="${C.ink}"/>`),
 };
 
 function propNode(name, at) {
   if (!name) return null;
-  if (name === 'names') {
-    return el('ul', { class: 'say-names' }, PLAYERS.map((p, i) => el('li', { style: `animation-delay:${at?.[i] ?? 0.2 + i * 0.35}s` }, p.firstName)));
+  if (name === 'names' || name === 'finalists') {
+    return el('ul', { class: 'say-names' }, PLAYERS.filter((p) => name === 'names' || !p.canQuit).map((p, i) => el('li', { style: `animation-delay:${at?.[i] ?? 0.2 + i * 0.35}s` }, p.firstName)));
   }
   const box = el('div', { class: 'say-draw' });
   box.innerHTML = PROPS[name](at); // dessins fixes, écrits plus haut dans ce fichier
@@ -97,11 +111,12 @@ function propNode(name, at) {
 }
 
 // Affiche le dialogue dans `container`. onDone() est appelé après la dernière bulle ou avec « Passer » (Échap).
-export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = () => {}, sfx = SILENT } = {}) {
+export function mountDialogue(win, container, { who = SANTA, onDone = () => {}, sfx = SILENT } = {}) {
+  const { lines } = who;
   const script = createScript(lines);
   const reduced = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const santa = el('div', { class: 'say-santa' });
-  santa.innerHTML = SANTA_SVG;
+  santa.innerHTML = who.svg;
   const prop = el('div', { class: 'say-prop' });
   const shown = el('span', {}); const rest = el('span', { class: 'say-rest' });
   const text = el('p', { class: 'say-text', 'aria-live': 'polite' }, shown, rest);
@@ -110,8 +125,8 @@ export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = ()
   const again = el('button', { type: 'button', class: 'say-back' }, 'Réécouter');
   const next = el('button', { type: 'button', class: 'big-btn say-next' }, 'Suivant');
   const skip = el('button', { type: 'button', class: 'intro-skip say-skip' }, 'Passer');
-  const bubble = el('div', { class: 'say-bubble' }, el('strong', { class: 'say-name' }, SANTA_NAME), text, el('div', { class: 'say-foot' }, dots, back, again, next));
-  const root = el('div', { class: 'say' }, el('div', { class: 'say-hill', 'aria-hidden': 'true' }), prop, santa, bubble, skip);
+  const bubble = el('div', { class: 'say-bubble' }, el('strong', { class: 'say-name' }, who.name), text, el('div', { class: 'say-foot' }, dots, back, again, next));
+  const root = el('div', { class: `say who-${who.id}` }, el('div', { class: 'say-hill', 'aria-hidden': 'true' }), prop, santa, bubble, skip);
   container.append(root);
   preloadVoices(win, lines);
 
@@ -164,7 +179,7 @@ export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = ()
   // Le navigateur bloque le son : on attend un clic au lieu de parler dans le vide.
   const hold = () => {
     quiet(); waiting = true; root.classList.add('waiting');
-    shown.textContent = 'Le Père Noël vous appelle…'; rest.textContent = '';
+    shown.textContent = who.calling; rest.textContent = '';
     again.hidden = true; next.textContent = 'Répondre';
   };
   const draw = () => {
@@ -174,7 +189,7 @@ export function mountDialogue(win, container, { lines = SANTA_LINES, onDone = ()
     [...dots.children].forEach((d, i) => { d.className = i === script.index ? 'on' : i < script.index ? 'past' : ''; });
     back.hidden = script.index === 0;
     again.hidden = !line.audio;
-    next.textContent = script.last ? 'C’est parti !' : 'Suivant';
+    next.textContent = script.last ? who.last : 'Suivant';
     speak();
   };
   const stop = () => { over = true; quiet(); bed?.stop(2.5); clearTimeout(arm); win.removeEventListener('keydown', onKey); };

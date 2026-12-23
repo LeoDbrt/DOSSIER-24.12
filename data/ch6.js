@@ -12,20 +12,7 @@ export const ACCUSATION = {
   },
 };
 
-// Conclusion de l'enquête : une phrase à la fois, lue par le Pôle Nord (pas de voix, pas de musique). Pas de cachette ici.
-export const CASE_CLOSED = {
-  title: 'Affaire résolue !',
-  lineMs: 5500,
-  lines: [
-    'Le coupable, c’est Pompon, le lutin apprenti !',
-    'Il avait menti sur son alibi : à 21 h 35, il ne dormait pas, il était dans les coulisses de la scène.',
-    'Ses bottes, la piste de pas partie de la scène des lutins, la berceuse qu’il fredonne : tout menait à lui.',
-    'Il préparait une surprise de Noël. À 22 h, en changeant les adresses des cadeaux, il a brouillé tout le registre du Pôle Nord.',
-    'Les cadeaux sont cachés dans la maison, protégés par ses défis : un pour chacun, et deux pour toute la famille.',
-    'Terry, Céline et Johan ont chacun une dernière mission pour retrouver le leur.',
-    'Quand chaque cadeau sera retrouvé, l’atelier secret de Pompon s’ouvrira.',
-  ],
-};
+// Conclusion de l'enquête : les aveux de Pompon, avec sa voix, sont dans data/dialogue.js (POMPON_LINES).
 
 // Les trois énigmes finales.
 //  - Terry : un terminal simulé (données dans data/ch6-terminal.js), cadeau caché à l’étage.

@@ -7,7 +7,6 @@ import { resolveScan } from '../js/lib/scan.js';
 import { addAfterMiss, pushValue } from '../js/ui/keypad.js';
 import { CHAPTERS } from '../data/chapters.js';
 import { ACCUSATION } from '../data/ch6.js';
-import { CASE_CLOSED } from '../data/ch6.js';
 
 test('brouillon : sauvegardé par mission et par champ, effacé à la réussite', () => {
   const g = createGameState(createStore(null));
@@ -47,5 +46,4 @@ test('chapitres : chacun a une accroche lisible, sans emoji', () => {
 });
 test('accusation : le texte ne désigne pas le coupable à la place des joueurs', () => {
   assert.ok(!ACCUSATION.wrong.technicien.includes('preuves de Pompon'));
-  assert.ok(CASE_CLOSED.lines.length > 0);
 });

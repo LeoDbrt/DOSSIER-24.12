@@ -5,7 +5,8 @@ import { MISSIONS } from '../data/missions.js';
 import { SUSPECTS, EVIDENCES } from '../data/suspects.js';
 import { remainingSuspects } from '../js/lib/suspects.js';
 import { PROOFS, BOOT_CODE, PRINTS_CODE, PLANNING_CODE, ALIBI_CODE, CAVE_CODE, EXIT_CODE, FINAL_CODES } from '../data/config.js';
-import { ACCUSATION, CASE_CLOSED, FINALS, CAVE, NIM } from '../data/ch6.js';
+import { ACCUSATION, FINALS, CAVE, NIM } from '../data/ch6.js';
+import { POMPON_LINES } from '../data/dialogue.js';
 import { IMAGES, IMAGES_PORTRAIT } from '../data/assets.js';
 import { MATERIAL } from '../data/material.js';
 import { satisfies, solutions, isSolution } from '../js/lib/sequence.js';
@@ -97,19 +98,9 @@ test('codes des cadeaux : la TV accepte le bon code de chacun, et seulement le s
   assert.equal(acceptCode('final', null).ok, false);
 });
 
-test('conclusion de l’enquête : des phrases courtes, sans emoji, sans musique, qui tiennent en moins d’une minute', () => {
-  assert.ok(CASE_CLOSED.lines.length >= 5 && CASE_CLOSED.lines.length <= 9);
-  for (const l of CASE_CLOSED.lines) { assert.ok(l.length > 10 && l.length <= 130, l); assert.ok(!emoji.test(l), l); }
-  assert.ok(CASE_CLOSED.lineMs >= 3000 && CASE_CLOSED.lineMs <= 7000);
-  assert.ok(CASE_CLOSED.lines.length * CASE_CLOSED.lineMs <= 60000);
-  assert.ok(CASE_CLOSED.lines[0].includes('Pompon'), 'la première phrase désigne le coupable');
-  assert.equal(CASE_CLOSED.notes, undefined, 'plus de berceuse sur cet écran');
-  const tv = readFileSync('js/pages/tv.js', 'utf8');
-  const solved = tv.slice(tv.indexOf('function solvedPanel'), tv.indexOf('function giftsPanel'));
-  assert.ok(solved.length > 200 && !/Audio|melodyToWav|\.play\(/.test(solved), 'aucun son dans l’écran de conclusion');
-});
-test('conclusion : elle ne révèle aucune cachette (les cachettes arrivent avec les énigmes)', () => {
-  const text = CASE_CLOSED.lines.join(' ').toLowerCase();
+test('aveux de Pompon : ils commencent par son nom et ne révèlent aucune cachette', () => {
+  assert.ok(POMPON_LINES[0].text.includes('Pompon'), 'la première bulle désigne le coupable');
+  const text = POMPON_LINES.map((l) => l.text).join(' ').toLowerCase().replace('derrière la scène', '');
   for (const word of ['sous-sol', 'grenier', 'armoire', 'cave', 'étage', 'derrière', 'chambre', 'salle de bain']) assert.ok(!text.includes(word), word);
 });
 
@@ -137,7 +128,7 @@ test('feuille de réponses : le chapitre 6 donne l’accusation, les trois énig
 test('TV : chapitre 6 construit en quatre étapes, avec la conclusion sur la scène 1920×1080', () => {
   const src = readFileSync('js/pages/tv.js', 'utf8');
   for (const stage of ["'accuse'", "'solved'", "'gifts'", "'cave'"]) assert.ok(src.includes(stage), stage);
-  assert.ok(src.includes('CASE_CLOSED') && src.includes('ACCUSATION') && src.includes('CAVE_CODE'));
+  assert.ok(src.includes('playConfession') && src.includes('ACCUSATION') && src.includes('CAVE_CODE'));
 });
 test('cave.js : pas d’exception à prévoir dans le test de publication', () => {
   const src = readFileSync('tests/publish.test.js', 'utf8');

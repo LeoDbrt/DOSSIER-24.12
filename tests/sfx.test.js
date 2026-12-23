@@ -19,3 +19,10 @@ test('sons : sans audio dans le navigateur, le jeu continue en silence', () => {
   assert.equal(createSfx({}, { get: () => false }), SILENT);
   assert.equal(SILENT.play('right'), false); assert.equal(SILENT.track('film'), null);
 });
+test('styles : chaque accolade ouverte est refermée (sinon tout ce qui suit est ignoré)', () => {
+  for (const f of ['css/base.css', 'css/tv.css', 'css/mobile.css', 'css/admin.css']) {
+    const css = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''); let depth = 0;
+    for (const c of css) { if (c === '{') depth += 1; if (c === '}') depth -= 1; assert.ok(depth >= 0 && depth <= 2, f); }
+    assert.equal(depth, 0, f);
+  }
+});
